@@ -1,30 +1,26 @@
-import React, { useState } from 'react'
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-  DialogDescription,
-} from '@/components/ui/dialog'
-import { Button } from '@/components/ui/button'
-import { Play, Clock, Sparkles, Video } from 'lucide-react'
+import React from 'react'
+import { Clock, Sparkles } from 'lucide-react'
 import { useInView } from '@/hooks/useInView'
 
 /**
- * Secção de Boas-Vindas da Home — fundo Marfim #FAF8F5, layout editorial em 2 colunas.
- * Player placeholder (trocar por <video> ou embed real quando o vídeo existir:
- * basta substituir o conteúdo interno de VIDEO_PLACEHOLDER por um player real
- * e remover o modal de "em breve").
+ * Secção de Boas-Vindas da Home — fundo Marfim #FAF8F5, layout editorial.
+ * Proporções: vídeo grande (2/3 em desktop) + texto compacto (1/3) ao lado.
+ * Em mobile, o vídeo fica acima e o texto abaixo.
+ *
+ * VÍDEO DE EXEMPLO: o <video> abaixo toca um MP4 público de demonstração
+ * (Big Buck Bunny) só para mostrar tamanho e comportamento do player.
+ * TROCAR PELO VÍDEO REAL DA DRA. JACQUELINE: substituir o `src` do <source>
+ * (ou usar um embed) e a miniatura `VIDEO_POSTER_URL`.
  */
 
-const VIDEO_THUMBNAIL_URL =
+const VIDEO_POSTER_URL =
   'https://img.usecurling.com/p/1280/720?q=lawyer%20woman%20portrait&color=orange'
-const VIDEO_THUMBNAIL_URL_2X =
-  'https://img.usecurling.com/p/1280/720?q=lawyer%20woman%20portrait&color=orange'
+// TODO(vídeo real): trocar pelo MP4 da mensagem da Dra. Jacqueline.
+const VIDEO_SAMPLE_SRC =
+  'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4'
 const VIDEO_DURATION = '01:45'
 
 export const WelcomeSection: React.FC = () => {
-  const [videoModalOpen, setVideoModalOpen] = useState(false)
   const { ref, inView } = useInView<HTMLDivElement>()
 
   return (
@@ -43,66 +39,40 @@ export const WelcomeSection: React.FC = () => {
       />
 
       <div ref={ref} className={`max-w-7xl mx-auto ${inView ? 'animate-fade-in-up' : 'opacity-0'}`}>
-        {/* Card compacto: ~1/3 da largura (player) + coluna de texto maior (~2/3) */}
+        {/* Vídeo ocupa 2/3 da largura (desktop); texto compacto ocupa 1/3 */}
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 lg:gap-12 xl:gap-14 items-center">
-          {/* ══ COLUNA ESQUERDA — PLAYER DE VÍDEO COMPACTO (1/3) ══ */}
-          <div className="order-1 w-full max-w-[340px] mx-auto lg:mx-0 lg:max-w-none">
+          {/* ══ COLUNA ESQUERDA — PLAYER DE VÍDEO (2/3) ══ */}
+          <div className="order-1 lg:col-span-2 w-full">
             <div className="relative w-full aspect-video rounded-2xl overflow-hidden border border-[#D4933B] shadow-[0_8px_28px_rgba(69,44,38,0.12)] bg-[#452C26]">
-              {/* Miniatura da Dra. Jacqueline (mesma foto do HeroBanner, moldura 16:9) */}
-              <img
-                src={VIDEO_THUMBNAIL_URL}
-                srcSet={`${VIDEO_THUMBNAIL_URL_2X} 1280w`}
-                sizes="(max-width: 1024px) 100vw, 360px"
-                alt="Miniatura do vídeo de boas-vindas com a Dra. Jacqueline Jabour Vilalba"
+              <video
+                className="absolute inset-0 w-full h-full object-cover bg-[#452C26]"
+                controls
+                preload="metadata"
+                poster={VIDEO_POSTER_URL}
                 width={1280}
                 height={720}
-                loading="lazy"
-                decoding="async"
-                className="absolute inset-0 w-full h-full object-cover object-top filter contrast-[1.04] brightness-[0.9]"
-              />
-
-              {/* Degradê de legibilidade para o play e a etiqueta */}
-              <div
-                className="absolute inset-0 pointer-events-none"
-                style={{
-                  background:
-                    'radial-gradient(ellipse at center, rgba(69,44,38,0.15) 0%, rgba(69,44,38,0.55) 100%)',
-                }}
-                aria-hidden="true"
-              />
-
-              {/* Botão de play dourado centralizado */}
-              <button
-                type="button"
-                onClick={() => setVideoModalOpen(true)}
-                aria-label={`Reproduzir mensagem de boas-vindas da Dra. Jacqueline Jabour Vilalba, duração ${VIDEO_DURATION}`}
-                className="group absolute inset-0 flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D4933B] focus-visible:ring-offset-2 focus-visible:ring-offset-[#FAF8F5] rounded-2xl"
+                playsInline
+                aria-label={`Mensagem de boas-vindas da Dra. Jacqueline Jabour Vilalba, duração ${VIDEO_DURATION}`}
               >
-                <span className="relative flex items-center justify-center w-12 h-12 sm:w-14 sm:h-14 rounded-full bg-[#D4933B] text-[#1E120F] shadow-[0_6px_24px_rgba(212,147,59,0.5)] transition-transform duration-200 ease-out group-hover:scale-105 group-active:scale-95 motion-safe:group-hover:scale-105">
-                  {/* Halo suave ao redor do play */}
-                  <span
-                    className="absolute inset-0 rounded-full bg-[#D4933B]/30 blur-md pointer-events-none"
-                    aria-hidden="true"
-                  />
-                  <Play className="relative w-5 h-5 sm:w-6 sm:h-6 fill-[#1E120F] text-[#1E120F] translate-x-0.5" />
-                </span>
-              </button>
+                <source src={VIDEO_SAMPLE_SRC} type="video/mp4" />
+                Seu navegador não suporta a reprodução de vídeo.
+              </video>
 
-              {/* Etiqueta de duração no canto inferior direito */}
-              <div className="absolute bottom-2.5 right-2.5 inline-flex items-center gap-1 bg-[#1E120F]/80 backdrop-blur-sm text-white text-[11px] font-semibold px-2 py-1 rounded-md border border-[#D4933B]/40">
-                <Clock className="w-3 h-3 text-[#D4933B]" aria-hidden="true" />
-                <span>{VIDEO_DURATION}</span>
+              {/* Legenda curta no canto superior esquerdo */}
+              <div className="pointer-events-none absolute top-2.5 left-2.5 text-[10px] sm:text-[11px] font-medium text-white/90 bg-[#1E120F]/60 backdrop-blur-sm px-2 py-1 rounded-md border border-white/10">
+                Mensagem de Boas-Vindas
               </div>
 
-              {/* Legenda curta no canto inferior esquerdo */}
-              <div className="absolute bottom-2.5 left-2.5 text-[10px] sm:text-[11px] font-medium text-white/90 bg-[#1E120F]/60 backdrop-blur-sm px-2 py-1 rounded-md border border-white/10">
-                Mensagem de Boas-Vindas
+              {/* Etiqueta de duração no canto superior direito */}
+              <div className="pointer-events-none absolute top-2.5 right-2.5 inline-flex items-center gap-1 bg-[#1E120F]/80 backdrop-blur-sm text-white text-[11px] font-semibold px-2 py-1 rounded-md border border-[#D4933B]/40">
+                <Clock className="w-3 h-3 text-[#D4933B]" aria-hidden="true" />
+                <span>{VIDEO_DURATION}</span>
               </div>
             </div>
           </div>
 
-          {/* ══ COLUNA DIREITA — TEXTO EDITORIAL (2/3) ══ */}
-          <div className="order-2 lg:col-span-2 flex flex-col items-start space-y-5 sm:space-y-6">
+          {/* ══ COLUNA DIREITA — TEXTO EDITORIAL COMPACTO (1/3) ══ */}
+          <div className="order-2 lg:col-span-1 flex flex-col items-start space-y-4 sm:space-y-5">
             {/* Selo dourado */}
             <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#D4933B] text-[#1E120F] text-xs font-bold tracking-[0.14em] uppercase shadow-sm">
               <Sparkles className="w-3.5 h-3.5" aria-hidden="true" />
@@ -112,13 +82,13 @@ export const WelcomeSection: React.FC = () => {
             {/* Título serifado Castanho-Café */}
             <h2
               id="boas-vindas-titulo"
-              className="font-serif font-bold text-3xl sm:text-4xl text-[#452C26] tracking-tight leading-[1.15] text-balance"
+              className="font-serif font-bold text-2xl sm:text-3xl text-[#452C26] tracking-tight leading-[1.15] text-balance"
             >
               Uma Mensagem de Boas-Vindas da Dra. Jacqueline
             </h2>
 
             {/* Texto acolhedor direcionado aos 3 perfis */}
-            <div className="space-y-3.5 text-[#2D3748] text-base sm:text-lg leading-relaxed max-w-xl">
+            <div className="space-y-3 text-[#2D3748] text-sm sm:text-base leading-relaxed">
               <p>
                 Antes de qualquer aula, um convite: sinta-se em casa. Esta plataforma nasceu do
                 desejo de tornar o Direito acessível, humano e verdadeiramente útil — para quem
@@ -129,58 +99,29 @@ export const WelcomeSection: React.FC = () => {
                 <strong className="font-semibold text-[#452C26]">Advogados</strong>, aqui você
                 encontra prática refinada e segurança técnica para crescer com autoridade.{' '}
                 <strong className="font-semibold text-[#452C26]">Imigrantes e famílias</strong>,
-                encontram orientação clara e acolhedora para cada etapa dessa jornada — com a
-                serenidade de quem entende o peso de cada decisão.
+                encontram orientação clara e acolhedora para cada etapa dessa jornada.
               </p>
-              <p className="text-sm sm:text-base text-[#2D3748]/90 italic">
-                Assistir à mensagem abaixo é o primeiro passo para caminhar conosco.
+              <p className="text-[#2D3748]/90 italic">
+                Assistir à mensagem ao lado é o primeiro passo para caminhar conosco.
               </p>
             </div>
 
             {/* Assinatura caligráfica dourada */}
             <div className="pt-1 flex flex-col items-start gap-1">
               <span
-                className="text-[#D4933B] text-4xl sm:text-[2.75rem] leading-none select-none"
+                className="text-[#D4933B] text-3xl sm:text-4xl leading-none select-none"
                 style={{ fontFamily: "'Great Vibes', cursive" }}
                 aria-hidden="true"
               >
                 Dra. Jacqueline Jabour Vilalba
               </span>
-              <span className="text-[11px] sm:text-xs font-semibold tracking-[0.16em] uppercase text-[#452C26]/70 font-sans">
+              <span className="text-[11px] font-semibold tracking-[0.16em] uppercase text-[#452C26]/70 font-sans">
                 Coordenação Acadêmica · JV - Academy
               </span>
             </div>
           </div>
         </div>
       </div>
-
-      {/* ══ MODAL: vídeo indisponível por enquanto ══ */}
-      <Dialog open={videoModalOpen} onOpenChange={setVideoModalOpen}>
-        <DialogContent className="sm:max-w-md bg-white border border-[#D4933B]/30 rounded-2xl p-6">
-          <DialogHeader className="text-left space-y-1.5">
-            <div className="w-10 h-10 rounded-xl bg-[#D4933B]/15 text-[#D4933B] flex items-center justify-center mb-1">
-              <Video className="w-5 h-5" aria-hidden="true" />
-            </div>
-            <DialogTitle className="font-serif font-bold text-2xl text-[#452C26]">
-              Vídeo em Preparação
-            </DialogTitle>
-            <DialogDescription className="text-xs sm:text-sm text-[#2D3748]">
-              A mensagem de boas-vindas da Dra. Jacqueline estará disponível em breve. Enquanto
-              isso, explore as formações e conheça todo o conteúdo que preparamos para você.
-            </DialogDescription>
-          </DialogHeader>
-
-          <div className="pt-2">
-            <Button
-              type="button"
-              onClick={() => setVideoModalOpen(false)}
-              className="w-full bg-[#D4933B] hover:bg-[#BE7F2F] text-[#1E120F] font-bold rounded-xl h-11"
-            >
-              Entendi
-            </Button>
-          </div>
-        </DialogContent>
-      </Dialog>
     </section>
   )
 }
