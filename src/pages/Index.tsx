@@ -1,0 +1,81 @@
+import React, { useState, useMemo, useEffect } from 'react'
+import { Header } from '@/components/Header'
+import { HeroBanner } from '@/components/HeroBanner'
+import { CoursesShowcase } from '@/components/CoursesShowcase'
+import { AboutAndComplementarySections } from '@/components/AboutAndComplementarySections'
+import { FooterTrustBar } from '@/components/FooterTrustBar'
+import { ActionModals } from '@/components/ActionModals'
+import { COURSES_DATA, type Course, type CourseProfile } from '@/data/courses'
+
+const Index: React.FC = () => {
+  const [selectedProfile, setSelectedProfile] = useState<CourseProfile | null>(null)
+  const [studentAreaOpen, setStudentAreaOpen] = useState(false)
+  const [consultantOpen, setConsultantOpen] = useState(false)
+  const [enrollCourse, setEnrollCourse] = useState<Course | null>(null)
+
+  useEffect(() => {
+    document.title = 'JV - Academy | Domine a Prática Jurídica com Autoridade'
+  }, [])
+
+  // Alterna ou define o perfil selecionado
+  const handleSelectProfile = (profile: CourseProfile) => {
+    if (selectedProfile === profile) {
+      // Se clicar na mesma aba ativa, desativa e volta a mostrar todos
+      setSelectedProfile(null)
+    } else {
+      setSelectedProfile(profile)
+    }
+  }
+
+  // Cursos filtrados dinamicamente em tempo real (crossfade / re-render limpo)
+  const filteredCourses = useMemo(() => {
+    if (!selectedProfile) return COURSES_DATA
+    return COURSES_DATA.filter((course) => course.profile === selectedProfile)
+  }, [selectedProfile])
+
+  return (
+    <div className="min-h-dvh flex flex-col bg-[#FAF8F5] text-[#2D3748]">
+      {/* 1. Cabeçalho Superior Exato */}
+      <Header
+        onOpenStudentArea={() => setStudentAreaOpen(true)}
+        onOpenEnrollModal={() => setEnrollCourse(COURSES_DATA[0])}
+      />
+
+      {/* Conteúdo Principal */}
+      <main id="main" tabIndex={-1} className="flex-1 flex flex-col focus:outline-none">
+        {/* 2. Banner Principal (Hero Exato) com textura geométrica dourada e triagem */}
+        <HeroBanner
+          selectedProfile={selectedProfile}
+          onSelectProfile={handleSelectProfile}
+          onOpenConsultantModal={() => setConsultantOpen(true)}
+        />
+
+        {/* 3. Vitrine "Formações em Destaque" com cartões, caixas 3D, estrelas e botão esmeralda */}
+        <CoursesShowcase
+          courses={filteredCourses}
+          selectedProfile={selectedProfile}
+          onClearFilter={() => setSelectedProfile(null)}
+          onEnrollCourse={(course) => setEnrollCourse(course)}
+        />
+
+        {/* 4. Seções Complementares (Sobre a Dra. Jacqueline, Conteúdos Gratuitos, Mentoria) */}
+        <AboutAndComplementarySections />
+      </main>
+
+      {/* 5. Rodapé - Barra de Confiança Exata */}
+      <FooterTrustBar />
+
+      {/* Modais de Ação (Área do Aluno, Falar com Consultor, Matrícula) */}
+      <ActionModals
+        studentAreaOpen={studentAreaOpen}
+        onCloseStudentArea={() => setStudentAreaOpen(false)}
+        consultantOpen={consultantOpen}
+        onCloseConsultant={() => setConsultantOpen(false)}
+        enrollCourse={enrollCourse}
+        onCloseEnroll={() => setEnrollCourse(null)}
+      />
+    </div>
+  )
+}
+
+export default Index
