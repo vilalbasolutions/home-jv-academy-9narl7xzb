@@ -1,242 +1,299 @@
 import React, { useMemo, useState } from 'react'
-import { useSearchParams } from 'react-router-dom'
-import { Search, Users, BookOpen, GraduationCap } from 'lucide-react'
-import { Button } from '@/components/ui/button'
-import { Input } from '@/components/ui/input'
+import { useNavigate } from 'react-router-dom'
+import { Search, ChevronDown } from 'lucide-react'
+import { Header } from '@/components/Header'
 import { CatalogCard } from '@/components/CatalogCard'
-import { cn } from '@/lib/utils'
-import { COURSES_DATA, type CourseFormat, type CourseProfile } from '@/data/courses'
+import {
+  COURSES_DATA,
+  FORMAT_LABELS,
+  PROFILE_LABELS,
+  type CourseFormat,
+  type CourseProfile,
+} from '@/data/courses'
 import { useSelectedProfile } from '@/hooks/use-selected-profile'
+import { cn } from '@/lib/utils'
 
-const PROFILE_OPTIONS: { id: CourseProfile | 'all'; label: string }[] = [
-  { id: 'all', label: 'Todos' },
-  { id: 'advogado', label: 'Sou Advogado(a)' },
-  { id: 'imigrante', label: 'Sou Imigrante' },
-  { id: 'familia-maes', label: 'Família & Mães' },
+const FORMATS: CourseFormat[] = Object.keys(FORMAT_LABELS) as CourseFormat[]
+
+const PROFILE_OPTIONS: { value: CourseProfile | 'all'; label: string }[] = [
+  { value: 'all', label: 'Todos' },
+  { value: 'advogado', label: PROFILE_LABELS.advogado },
+  { value: 'imigrante', label: PROFILE_LABELS.imigrante },
+  { value: 'familia-maes', label: PROFILE_LABELS['familia-maes'] },
 ]
 
-const FORMAT_OPTIONS: { id: CourseFormat | 'all'; label: string }[] = [
-  { id: 'all', label: 'Todos os Formatos' },
-  { id: 'formacao-completa', label: 'Formações Completas & Especializações' },
-  { id: 'guia-rapido', label: 'Guias Práticos & Formulários' },
-]
+const CatalogPage: React.FC = () => {
+  const navigate = useNavigate()
+  const { selectedProfile, setSelectedProfile } = useSelectedProfile()
+  const [formatFilter, setFormatFilter] = useState<CourseFormat | 'all'>('all')
+  const [searchQuery, setSearchQuery] = useState('')
 
-const isCourseFormat = (value: string | null): value is CourseFormat =>
-  value === 'formacao-completa' || value === 'guia-rapido'
-
-const normalize = (value: string) =>
-  value
-    .toLowerCase()
-    .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '')
-
-interface CatalogPageProps {
-  /** Perfil ativo partilhado com a Home (localStorage). Opcional: quando omitido,
-   * o valor é lido/escrito diretamente no hook partilhado use-selected-profile. */
-  selectedProfile?: CourseProfile | null
-  onChangeProfile?: (p: CourseProfile | null) => void
-}
-
-export const CatalogPage: React.FC<CatalogPageProps> = (props) => {
-  // Props opcionais com fallback no hook partilhado (mesma chave localStorage
-  // 'jv-academy-selected-profile'), mantendo a sincronização Home ↔ catálogo
-  const fallback = useSelectedProfile()
-  const selectedProfile = props.selectedProfile ?? fallback.selectedProfile
-  const onChangeProfile = props.onChangeProfile ?? fallback.setSelectedProfile
-  const [searchParams, setSearchParams] = useSearchParams()
-  const [search, setSearch] = useState('')
-
-  // Formato vem da URL (?formato=...); perfil do estado partilhado Home ↔ Catálogo
-  const formatParam = searchParams.get('formato')
-  const format: CourseFormat | 'all' = isCourseFormat(formatParam) ? formatParam : 'all'
-
-  const handleFormat = (value: CourseFormat | 'all') => {
-    const next = new URLSearchParams(searchParams)
-    if (value === 'all') next.delete('formato')
-    else next.set('formato', value)
-    setSearchParams(next, { replace: true })
-  }
-
-  const clearFilters = () => {
-    onChangeProfile(null)
-    setSearchParams({}, { replace: true })
-    setSearch('')
-  }
+  const activeProfile: CourseProfile | 'all' = selectedProfile ?? 'all'
 
   const filteredCourses = useMemo(() => {
-    const query = normalize(search.trim())
-    return COURSES_DATA.filter((course) => {
-      const matchesProfile = !selectedProfile || course.profiles.includes(selectedProfile)
-      const matchesFormat = format === 'all' || course.format === format
-      const haystack = normalize(
-        `${course.title} ${course.objective} ${course.subtitle} ${course.shortTitle}`,
-      )
-      const matchesSearch = !query || haystack.includes(query)
-      return matchesProfile && matchesFormat && matchesSearch
-    })
-  }, [selectedProfile, format, search])
+    let courses = COURSES_DATA
 
-  const hasFilters = Boolean(selectedProfile) || format !== 'all' || search.trim().length > 0
+    if (activeProfile !== 'all') {
+      courses = courses.filter((course) => course.profiles.includes(activeProfile))
+    }
+
+    if (formatFilter !== 'all') {
+      courses = courses.filter((course) => course.format === formatFilter)
+    }
+
+    const query = searchQuery.trim().toLowerCase()
+    if (query) {
+      courses = courses.filter(
+        (course) =>
+          course.title.toLowerCase().includes(query) ||
+          course.shortTitle.toLowerCase().includes(query) ||
+          course.subtitle.toLowerCase().includes(query) ||
+          course.category.toLowerCase().includes(query) ||
+          course.objective.toLowerCase().includes(query),
+      )
+    }
+
+    return courses
+  }, [activeProfile, formatFilter, searchQuery])
 
   return (
-    <main id="main" className="flex-1 bg-[#FAF8F5]">
-      {/* ── TOPO COMPACTO #452C26: filtros duplos + busca ──────────────── */}
-      <section className="w-full bg-[#452C26] border-b border-[#D4933B]/20 px-4 sm:px-6 lg:px-8 pt-9 pb-8">
-        <div className="max-w-7xl mx-auto space-y-6">
-          <div className="flex flex-col gap-2">
-            <div className="inline-flex items-center gap-2 text-[#D4933B] text-xs font-bold tracking-widest uppercase">
-              <BookOpen className="w-3.5 h-3.5" aria-hidden="true" />
-              Catálogo Completo
-            </div>
-            <h1 className="font-serif font-bold text-3xl sm:text-4xl text-white tracking-tight">
-              Cursos JV - Academy
-            </h1>
-            <p className="text-sm text-[#FAF8F5]/85 max-w-2xl">
-              Formações completas e guias práticos em Direito de Família e Imigração, coordenados
-              pela Dra. Jacqueline Jabour Vilalba.
-            </p>
-          </div>
+    <div className="flex flex-col min-h-dvh bg-[#FAF8F5]">
+      <Header />
 
-          {/* Filtro por perfil (sincronizado com a Home) */}
-          <div>
-            <div className="flex items-center gap-2 text-xs font-semibold text-[#D4933B] uppercase tracking-wider mb-2">
-              <Users className="w-3.5 h-3.5" aria-hidden="true" />
-              <span>Filtrar por perfil</span>
-            </div>
-            <div
-              className="flex flex-wrap gap-2"
-              role="group"
-              aria-label="Filtrar cursos por perfil"
-            >
-              {PROFILE_OPTIONS.map((option) => {
-                const active =
-                  option.id === 'all' ? selectedProfile === null : selectedProfile === option.id
-                return (
-                  <button
-                    key={option.id}
-                    type="button"
-                    aria-pressed={active}
-                    onClick={() => onChangeProfile(option.id === 'all' ? null : option.id)}
-                    className={cn(
-                      'px-4 py-2 rounded-full text-xs sm:text-sm font-semibold border transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D4933B] focus-visible:ring-offset-2 focus-visible:ring-offset-[#452C26]',
-                      active
-                        ? 'bg-[#D4933B] text-[#1E120F] border-[#D4933B] shadow-md'
-                        : 'bg-transparent text-white/90 border-white/25 hover:border-[#D4933B] hover:text-[#D4933B]',
-                    )}
-                  >
-                    {option.label}
-                  </button>
-                )
-              })}
-            </div>
-          </div>
+      {/* ── BANNER DO CATÁLOGO (#452C26, 240px) ─────────────────────────── */}
+      <section
+        className="relative w-full bg-[#452C26] overflow-hidden"
+        aria-labelledby="catalogo-titulo"
+      >
+        {/* Linhas geométricas douradas finas nas laterais (opacidade 10%) */}
+        <div
+          className="absolute inset-y-0 left-0 w-56 pointer-events-none opacity-10"
+          aria-hidden="true"
+          style={{
+            backgroundImage:
+              'repeating-linear-gradient(115deg, transparent 0 22px, #D4933B 22px 23px)',
+          }}
+        />
+        <div
+          className="absolute inset-y-0 right-0 w-56 pointer-events-none opacity-10"
+          aria-hidden="true"
+          style={{
+            backgroundImage:
+              'repeating-linear-gradient(65deg, transparent 0 22px, #D4933B 22px 23px)',
+          }}
+        />
+        {/* Brilho radial quente sutil à direita */}
+        <div
+          className="absolute top-0 right-0 w-[560px] h-full pointer-events-none opacity-[0.07]"
+          aria-hidden="true"
+          style={{ background: 'radial-gradient(circle at 75% 40%, #E9B15C 0%, transparent 65%)' }}
+        />
 
-          {/* Filtro por formato + busca por palavra-chave */}
-          <div className="flex flex-col lg:flex-row lg:items-end gap-4 lg:gap-6">
-            <div className="flex-1">
-              <div className="flex items-center gap-2 text-xs font-semibold text-[#D4933B] uppercase tracking-wider mb-2">
-                <GraduationCap className="w-3.5 h-3.5" aria-hidden="true" />
-                <span>Filtrar por formato</span>
-              </div>
-              <div
-                className="flex flex-wrap gap-2"
-                role="group"
-                aria-label="Filtrar cursos por formato"
+        <div className="max-w-[1200px] mx-auto px-6 relative h-[240px] flex items-center">
+          <div className="grid grid-cols-1 lg:grid-cols-10 gap-8 items-center w-full">
+            {/* Coluna esquerda (60%) */}
+            <div className="lg:col-span-6">
+              <span
+                className="inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-[#452C26] text-[11px] font-bold uppercase tracking-wider shadow-sm"
+                style={{ backgroundColor: '#D4933B' }}
               >
-                {FORMAT_OPTIONS.map((option) => {
-                  const active = format === option.id
-                  return (
-                    <button
-                      key={option.id}
-                      type="button"
-                      aria-pressed={active}
-                      onClick={() => handleFormat(option.id)}
+                <span aria-hidden="true">★</span>
+                Catálogo de Formações &amp; Guias
+              </span>
+
+              <h1
+                id="catalogo-titulo"
+                className="font-serif font-bold text-white text-4xl tracking-tight leading-tight mt-2.5"
+                style={{ fontSize: 36 }}
+              >
+                Catálogo de Formações
+              </h1>
+
+              <p
+                className="text-[#FAF8F5]/85 text-sm leading-relaxed mt-2"
+                style={{ maxWidth: 520 }}
+              >
+                Soluções práticas em Direito de Família, Imigração e Prática Jurídica coordenadas
+                pela Dra. Jacqueline Jabour Vilalba.
+              </p>
+            </div>
+
+            {/* Coluna direita (40%): cartão editorial translúcido de curadoria */}
+            <div className="lg:col-span-4 lg:justify-self-end w-full max-w-[380px]">
+              <div
+                className="rounded-xl p-[18px] pl-[22px] pr-[22px] relative overflow-hidden"
+                style={{
+                  backgroundColor: 'rgba(255, 255, 255, 0.04)',
+                  border: '1px solid rgba(212, 147, 59, 0.35)',
+                  borderRadius: 12,
+                }}
+              >
+                <p
+                  className="text-[#D4933B] font-bold uppercase"
+                  style={{ fontSize: 10, letterSpacing: 1 }}
+                >
+                  Curadoria Dra. Jacqueline Jabour Vilalba
+                </p>
+
+                <div className="grid grid-cols-3 items-stretch mt-3 -mx-1.5" role="list">
+                  {[
+                    { value: '★ 4.9/5', label: 'Avaliação' },
+                    { value: 'Minutas', label: '& Checklists' },
+                    { value: '+100 pts', label: 'Fidelidade JV' },
+                  ].map((item, idx) => (
+                    <div
+                      key={item.value}
+                      role="listitem"
                       className={cn(
-                        'px-4 py-2 rounded-full text-xs sm:text-sm font-semibold border transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D4933B] focus-visible:ring-offset-2 focus-visible:ring-offset-[#452C26]',
-                        active
-                          ? 'bg-[#D4933B] text-[#1E120F] border-[#D4933B] shadow-md'
-                          : 'bg-transparent text-white/90 border-white/25 hover:border-[#D4933B] hover:text-[#D4933B]',
+                        'flex flex-col items-center justify-start text-center px-1.5 py-1',
+                        idx > 0 && 'border-l border-[#D4933B]/30',
                       )}
                     >
-                      {option.label}
-                    </button>
-                  )
-                })}
+                      <span className="text-[#D4933B] font-bold text-sm whitespace-nowrap">
+                        {item.value}
+                      </span>
+                      <span className="text-[#FAF8F5]/70 text-[10px] leading-tight mt-0.5">
+                        {item.label}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+
+                <p
+                  className="text-right text-[#D4933B]/80 -mb-1 mt-2"
+                  style={{ fontFamily: "'Great Vibes', cursive", fontSize: 20 }}
+                  aria-hidden="true"
+                >
+                  Dra. Jacqueline Jabour Vilalba
+                </p>
               </div>
             </div>
-
-            <div className="w-full lg:max-w-sm">
-              <label
-                htmlFor="catalogo-busca"
-                className="flex items-center gap-2 text-xs font-semibold text-[#D4933B] uppercase tracking-wider mb-2"
-              >
-                <Search className="w-3.5 h-3.5" aria-hidden="true" />
-                <span>Busca rápida</span>
-              </label>
-              <Input
-                id="catalogo-busca"
-                type="search"
-                value={search}
-                onChange={(e) => setSearch(e.target.value)}
-                placeholder='Ex: "CPCJ", "Visto", "Regulação Parental"...'
-                autoComplete="off"
-                className="bg-white/10 border-white/25 text-white placeholder:text-white/50 focus-visible:ring-[#D4933B] focus-visible:border-[#D4933B] h-11 rounded-xl"
-              />
-            </div>
           </div>
         </div>
       </section>
 
-      {/* ── GRADE DE CURSOS ────────────────────────────────────────────── */}
-      <section className="w-full py-12 sm:py-16 px-4 sm:px-6 lg:px-8">
-        <div className="max-w-7xl mx-auto">
-          <div className="flex items-center justify-between mb-8 gap-4 flex-wrap">
-            <p className="text-sm text-[#2D3748]" aria-live="polite">
-              <strong className="text-[#452C26]">{filteredCourses.length}</strong>{' '}
-              {filteredCourses.length === 1 ? 'curso encontrado' : 'cursos encontrados'}
-              {hasFilters && <span className="text-[#2D3748]/70"> com os filtros ativos</span>}
-            </p>
-            {hasFilters && (
-              <button
-                type="button"
-                onClick={clearFilters}
-                className="text-xs font-semibold text-[#D4933B] hover:text-[#BE7F2F] underline underline-offset-2"
-              >
-                Limpar todos os filtros
-              </button>
-            )}
+      {/* ── BARRA DE FILTROS FLUTUANTE (meio banner / meio marfim) ──────── */}
+      <div className="max-w-[1200px] mx-auto px-6 w-full relative z-10" style={{ marginTop: -28 }}>
+        <div
+          className="bg-white flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3"
+          style={{
+            borderRadius: 12,
+            padding: '12px 20px',
+            boxShadow: '0 8px 24px rgba(69, 44, 38, 0.08)',
+            border: '1px solid rgba(212, 147, 59, 0.25)',
+          }}
+        >
+          {/* Abas de perfil */}
+          <div
+            className="flex items-center gap-1.5 flex-wrap"
+            role="tablist"
+            aria-label="Filtrar por perfil"
+          >
+            {PROFILE_OPTIONS.map((option) => {
+              const isActive = activeProfile === option.value
+              return (
+                <button
+                  key={option.value}
+                  type="button"
+                  role="tab"
+                  aria-selected={isActive}
+                  onClick={() => setSelectedProfile(option.value === 'all' ? null : option.value)}
+                  className={cn(
+                    'rounded-full font-semibold transition-colors px-3.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D4933B]',
+                    isActive
+                      ? 'bg-[#D4933B] text-[#452C26]'
+                      : 'bg-[#452C26]/5 text-[#452C26]/80 hover:bg-[#452C26]/10 hover:text-[#452C26]',
+                  )}
+                  style={{ height: 32, fontSize: 12 }}
+                >
+                  {option.label}
+                </button>
+              )
+            })}
           </div>
 
-          {filteredCourses.length === 0 ? (
-            <div className="text-center py-20 bg-white rounded-3xl border border-[#D4933B]/20 max-w-xl mx-auto">
-              <Search className="w-10 h-10 text-[#D4933B] mx-auto mb-4" aria-hidden="true" />
-              <h2 className="font-serif font-bold text-xl text-[#452C26] mb-2">
-                Nenhum curso encontrado
-              </h2>
-              <p className="text-sm text-[#2D3748]/80 mb-6">
-                Tente remover algum filtro ou buscar por outra palavra-chave.
-              </p>
-              <Button
-                type="button"
-                onClick={clearFilters}
-                className="bg-[#D4933B] hover:bg-[#BE7F2F] text-[#1E120F] font-semibold rounded-xl"
-              >
-                Limpar filtros
-              </Button>
-            </div>
-          ) : (
-            <div
-              className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 sm:gap-9"
-              role="list"
-              aria-label="Cursos do catálogo"
+          {/* Dropdown de formatos */}
+          <div className="relative sm:shrink-0">
+            <label htmlFor="formato-select" className="sr-only">
+              Filtrar por formato
+            </label>
+            <select
+              id="formato-select"
+              value={formatFilter}
+              onChange={(e) => setFormatFilter(e.target.value as CourseFormat | 'all')}
+              className="appearance-none bg-white text-[#452C26] font-medium rounded-lg pl-3 pr-8 cursor-pointer focus:outline-none focus:ring-2 focus:ring-[#D4933B] w-full sm:w-auto"
+              style={{ height: 34, fontSize: 12, border: '1px solid rgba(212, 147, 59, 0.35)' }}
             >
-              {filteredCourses.map((course) => (
-                <CatalogCard key={course.id} course={course} />
+              <option value="all">Todos os Formatos</option>
+              {FORMATS.map((format) => (
+                <option key={format} value={format}>
+                  {FORMAT_LABELS[format]}
+                </option>
               ))}
-            </div>
-          )}
+            </select>
+            <ChevronDown
+              className="w-4 h-4 text-[#D4933B] absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none"
+              aria-hidden="true"
+            />
+          </div>
+
+          {/* Pesquisa */}
+          <div className="relative sm:shrink-0">
+            <label htmlFor="curso-busca" className="sr-only">
+              Pesquisar curso ou tema
+            </label>
+            <Search
+              className="w-4 h-4 text-[#D4933B] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
+              aria-hidden="true"
+            />
+            <input
+              id="curso-busca"
+              type="search"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder="Pesquisar curso ou tema..."
+              className="bg-white text-[#452C26] placeholder:text-[#452C26]/50 rounded-lg pl-9 pr-3 w-full sm:w-[260px] focus:outline-none focus:ring-2 focus:ring-[#D4933B]"
+              style={{ height: 34, fontSize: 12, border: '1px solid rgba(212, 147, 59, 0.35)' }}
+            />
+          </div>
         </div>
-      </section>
-    </main>
+      </div>
+
+      {/* ── GRELHA DOS CARTÕES (#FAF8F5) ────────────────────────────────── */}
+      <main
+        id="main"
+        className="flex-1 max-w-[1200px] mx-auto px-6 w-full"
+        style={{ marginTop: 28 }}
+      >
+        <p className="text-[#452C26]/70" style={{ fontSize: 13 }} aria-live="polite">
+          {filteredCourses.length}{' '}
+          {filteredCourses.length === 1 ? 'curso encontrado' : 'cursos encontrados'}
+        </p>
+
+        {filteredCourses.length === 0 ? (
+          <div className="bg-white rounded-2xl border border-[#D4933B]/25 shadow-sm py-16 px-6 mt-5 text-center">
+            <p className="text-3xl mb-3" aria-hidden="true">
+              🔍
+            </p>
+            <p className="font-serif font-bold text-xl text-[#452C26]">Nenhum curso encontrado</p>
+            <p className="text-sm text-[#452C26]/70 mt-1.5">
+              Tente ajustar os filtros ou o termo de pesquisa.
+            </p>
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mt-4">
+            {filteredCourses.map((course) => (
+              <CatalogCard
+                key={course.slug}
+                course={course}
+                onSelect={() => navigate(`/curso/${course.slug}`)}
+              />
+            ))}
+          </div>
+        )}
+      </main>
+    </div>
   )
 }
+
+export { CatalogPage as default }

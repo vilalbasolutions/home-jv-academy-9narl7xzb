@@ -19,6 +19,7 @@ import {
   X,
 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
+import { Header } from '@/components/Header'
 import { Course3DBox } from '@/components/Course3DBox'
 import { cn } from '@/lib/utils'
 import { COURSES_DATA, FORMAT_LABELS, PROFILE_LABELS, type Course } from '@/data/courses'
@@ -179,252 +180,267 @@ export const CourseDetailPage: React.FC = () => {
   const course = COURSES_DATA.find((c) => c.slug === slug)
 
   if (!course) {
-    return <CourseNotFound slug={slug} />
+    return (
+      <>
+        <Header />
+        <CourseNotFound slug={slug} />
+      </>
+    )
   }
 
   return (
-    <main id="main" className="flex-1 bg-[#FAF8F5]">
-      {/* ── CABEÇALHO DO CURSO (#452C26) ─────────────────────────────── */}
-      <section className="w-full bg-[#452C26] border-b border-[#D4933B]/20 px-4 sm:px-6 lg:px-8 pt-8 pb-10 relative overflow-hidden">
-        <div
-          className="absolute top-0 right-0 w-96 h-96 rounded-full opacity-10 pointer-events-none"
-          style={{ background: 'radial-gradient(circle, #D4933B 0%, transparent 70%)' }}
-          aria-hidden="true"
-        />
+    <>
+      <Header />
+      <main id="main" className="flex-1 bg-[#FAF8F5]">
+        {/* ── CABEÇALHO DO CURSO (#452C26) ─────────────────────────────── */}
+        <section className="w-full bg-[#452C26] border-b border-[#D4933B]/20 px-4 sm:px-6 lg:px-8 pt-8 pb-10 relative overflow-hidden">
+          <div
+            className="absolute top-0 right-0 w-96 h-96 rounded-full opacity-10 pointer-events-none"
+            style={{ background: 'radial-gradient(circle, #D4933B 0%, transparent 70%)' }}
+            aria-hidden="true"
+          />
 
-        <div className="max-w-7xl mx-auto relative">
-          {/* Breadcrumb */}
-          <nav aria-label="Caminho de navegação" className="mb-4">
-            <ol className="flex items-center flex-wrap gap-1.5 text-xs sm:text-sm text-[#FAF8F5]/70">
-              <li>
-                <Link
-                  to="/"
-                  className="hover:text-[#D4933B] transition-colors underline-offset-2 hover:underline"
-                >
-                  Início
-                </Link>
-              </li>
-              <li aria-hidden="true" className="text-[#D4933B]/60">
-                ›
-              </li>
-              <li>
-                <Link
-                  to="/cursos"
-                  className="hover:text-[#D4933B] transition-colors underline-offset-2 hover:underline"
-                >
-                  {course.category}
-                </Link>
-              </li>
-              <li aria-hidden="true" className="text-[#D4933B]/60">
-                ›
-              </li>
-              <li aria-current="page" className="text-[#D4933B] font-semibold">
-                {course.shortTitle}
-              </li>
-            </ol>
-          </nav>
+          <div className="max-w-7xl mx-auto relative">
+            {/* Breadcrumb */}
+            <nav aria-label="Caminho de navegação" className="mb-4">
+              <ol className="flex items-center flex-wrap gap-1.5 text-xs sm:text-sm text-[#FAF8F5]/70">
+                <li>
+                  <Link
+                    to="/"
+                    className="hover:text-[#D4933B] transition-colors underline-offset-2 hover:underline"
+                  >
+                    Início
+                  </Link>
+                </li>
+                <li aria-hidden="true" className="text-[#D4933B]/60">
+                  ›
+                </li>
+                <li>
+                  <Link
+                    to="/cursos"
+                    className="hover:text-[#D4933B] transition-colors underline-offset-2 hover:underline"
+                  >
+                    {course.category}
+                  </Link>
+                </li>
+                <li aria-hidden="true" className="text-[#D4933B]/60">
+                  ›
+                </li>
+                <li aria-current="page" className="text-[#D4933B] font-semibold">
+                  {course.shortTitle}
+                </li>
+              </ol>
+            </nav>
 
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
-            {/* Esquerda: título, resumo, nota, coordenação, selo de pontos */}
-            <div className="lg:col-span-7 space-y-4">
-              <div className="flex items-center gap-2 flex-wrap">
-                <span className="inline-flex items-center px-2.5 py-1 rounded-full bg-[#D4933B]/20 border border-[#D4933B]/50 text-[#E5AF61] text-[10px] font-bold uppercase tracking-wider">
-                  {course.tag}
-                </span>
-                <span className="inline-flex items-center px-2.5 py-1 rounded-full bg-white/10 border border-white/25 text-white/85 text-[10px] font-bold uppercase tracking-wider">
-                  {course.level}
-                </span>
-              </div>
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
+              {/* Esquerda: título, resumo, nota, coordenação, selo de pontos */}
+              <div className="lg:col-span-7 space-y-4">
+                <div className="flex items-center gap-2 flex-wrap">
+                  <span className="inline-flex items-center px-2.5 py-1 rounded-full bg-[#D4933B]/20 border border-[#D4933B]/50 text-[#E5AF61] text-[10px] font-bold uppercase tracking-wider">
+                    {course.tag}
+                  </span>
+                  <span className="inline-flex items-center px-2.5 py-1 rounded-full bg-white/10 border border-white/25 text-white/85 text-[10px] font-bold uppercase tracking-wider">
+                    {course.level}
+                  </span>
+                </div>
 
-              <h1 className="font-serif font-bold text-3xl sm:text-4xl lg:text-[2.7rem] text-white tracking-tight leading-tight">
-                {course.title}
-              </h1>
+                <h1 className="font-serif font-bold text-3xl sm:text-4xl lg:text-[2.7rem] text-white tracking-tight leading-tight">
+                  {course.title}
+                </h1>
 
-              <p className="text-[#FAF8F5]/90 text-sm sm:text-base leading-relaxed max-w-2xl">
-                {course.subtitle}
-              </p>
-
-              <div className="flex items-center gap-2 flex-wrap">
-                <GoldStars rating={course.rating} />
-                <span className="text-white font-bold text-sm">{course.rating.toFixed(1)}</span>
-                <span className="text-[#FAF8F5]/70 text-sm">({course.ratingCount} avaliações)</span>
-                <span className="text-[#D4933B]/60 mx-1" aria-hidden="true">
-                  •
-                </span>
-                <span className="flex items-center gap-1.5 text-sm text-[#FAF8F5]/85">
-                  <Clock className="w-4 h-4 text-[#D4933B]" aria-hidden="true" />
-                  {course.hours}h de conteúdo
-                </span>
-              </div>
-
-              <p className="text-sm text-[#FAF8F5]/85">
-                Coordenação e Docência:{' '}
-                <strong className="text-[#D4933B]">Dra. Jacqueline Jabour Vilalba</strong>
-              </p>
-
-              <div className="inline-flex items-center gap-2 bg-[#D4933B]/15 border border-[#D4933B]/45 rounded-xl px-4 py-2.5">
-                <Sparkles className="w-4 h-4 text-[#D4933B]" aria-hidden="true" />
-                <span className="text-sm font-semibold text-[#E5AF61]">
-                  +{course.pointsJV} Pontos JV ao concluir este curso
-                </span>
-              </div>
-            </div>
-
-            {/* Direita: vídeo de apresentação da Dra. Jacqueline */}
-            <div className="lg:col-span-5 w-full">
-              <CoursePresentationVideo
-                videoUrl={videoUrl}
-                title={course.title}
-                loading={videoLoading}
-              />
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* ── CORPO EM 2 COLUNAS (#FAF8F5) ─────────────────────────────── */}
-      <section className="w-full py-10 sm:py-14 px-4 sm:px-6 lg:px-8">
-        <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
-          {/* Coluna principal (65%) */}
-          <div className="lg:col-span-8 space-y-12 lg:space-y-14 min-w-0">
-            {/* Sobre o curso & o que vai aprender */}
-            <section aria-labelledby="o-que-vai-aprender">
-              <h2
-                id="o-que-vai-aprender"
-                className="font-serif font-bold text-2xl sm:text-3xl text-[#452C26] mb-5"
-              >
-                Sobre o Curso &amp; O Que Vai Aprender
-              </h2>
-              <div className="space-y-4 mb-6 text-sm sm:text-base text-[#2D3748] leading-relaxed">
-                <p>{course.objective}</p>
-                <p>
-                  <strong className="text-[#452C26]">Público-alvo:</strong> {course.profileLabel}.{' '}
-                  <strong className="text-[#452C26]">Formato:</strong>{' '}
-                  {FORMAT_LABELS[course.format]} · {course.hours}h de conteúdo · nível{' '}
-                  {course.level.toLowerCase()}.
+                <p className="text-[#FAF8F5]/90 text-sm sm:text-base leading-relaxed max-w-2xl">
+                  {course.subtitle}
                 </p>
-                <p>
-                  <strong className="text-[#452C26]">Benefícios práticos:</strong> peças e minutas
-                  prontas para usar no seu dia a dia profissional, com estratégia processual
-                  comentada pela Dra. Jacqueline.
+
+                <div className="flex items-center gap-2 flex-wrap">
+                  <GoldStars rating={course.rating} />
+                  <span className="text-white font-bold text-sm">{course.rating.toFixed(1)}</span>
+                  <span className="text-[#FAF8F5]/70 text-sm">
+                    ({course.ratingCount} avaliações)
+                  </span>
+                  <span className="text-[#D4933B]/60 mx-1" aria-hidden="true">
+                    •
+                  </span>
+                  <span className="flex items-center gap-1.5 text-sm text-[#FAF8F5]/85">
+                    <Clock className="w-4 h-4 text-[#D4933B]" aria-hidden="true" />
+                    {course.hours}h de conteúdo
+                  </span>
+                </div>
+
+                <p className="text-sm text-[#FAF8F5]/85">
+                  Coordenação e Docência:{' '}
+                  <strong className="text-[#D4933B]">Dra. Jacqueline Jabour Vilalba</strong>
                 </p>
-              </div>
-              <ul className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-3">
-                {course.learn.map((item) => (
-                  <li key={item} className="flex items-start gap-2.5 text-sm text-[#2D3748]">
-                    <Check className="w-4 h-4 text-[#D4933B] shrink-0 mt-0.5" aria-hidden="true" />
-                    <span className="leading-snug">{item}</span>
-                  </li>
-                ))}
-              </ul>
-            </section>
 
-            {/* Conteúdo programático */}
-            <section aria-labelledby="conteudo-programatico">
-              <h2
-                id="conteudo-programatico"
-                className="font-serif font-bold text-2xl sm:text-3xl text-[#452C26] mb-5"
-              >
-                Conteúdo Programático Detalhado
-              </h2>
-              <ModuleAccordion modules={course.modules} />
-            </section>
-
-            {/* Sobre a docente */}
-            <section aria-labelledby="sobre-docente">
-              <h2
-                id="sobre-docente"
-                className="font-serif font-bold text-2xl sm:text-3xl text-[#452C26] mb-5"
-              >
-                Sobre a Docente
-              </h2>
-              <div className="bg-[#452C26] text-white rounded-3xl p-6 sm:p-8 relative overflow-hidden shadow-xl">
-                <div
-                  className="absolute top-0 right-0 w-64 h-64 rounded-full opacity-10 pointer-events-none"
-                  style={{ background: 'radial-gradient(circle, #D4933B 0%, transparent 70%)' }}
-                  aria-hidden="true"
-                />
-                <div className="flex flex-col sm:flex-row items-center sm:items-start gap-6 relative">
-                  <div className="w-28 h-28 sm:w-36 sm:h-36 rounded-2xl overflow-hidden border-2 border-[#D4933B]/50 shadow-2xl shrink-0">
-                    <img
-                      src="https://img.usecurling.com/p/480/480?q=lawyer%20female%20office&color=orange"
-                      alt="Dra. Jacqueline Jabour Vilalba"
-                      width={480}
-                      height={480}
-                      loading="lazy"
-                      decoding="async"
-                      className="w-full h-full object-cover"
-                    />
-                  </div>
-                  <div className="space-y-2.5 text-center sm:text-left">
-                    <h3 className="font-serif font-bold text-xl text-white">
-                      Dra. Jacqueline Jabour Vilalba
-                    </h3>
-                    <p className="text-xs text-[#D4933B] font-bold uppercase tracking-wider">
-                      Coordenação Acadêmica &amp; Advogada
-                    </p>
-                    <p className="text-sm text-[#FAF8F5]/90 leading-relaxed">{course.teacherBio}</p>
-                  </div>
+                <div className="inline-flex items-center gap-2 bg-[#D4933B]/15 border border-[#D4933B]/45 rounded-xl px-4 py-2.5">
+                  <Sparkles className="w-4 h-4 text-[#D4933B]" aria-hidden="true" />
+                  <span className="text-sm font-semibold text-[#E5AF61]">
+                    +{course.pointsJV} Pontos JV ao concluir este curso
+                  </span>
                 </div>
               </div>
-            </section>
 
-            {/* Avaliações e depoimentos */}
-            <section aria-labelledby="avaliacoes">
-              <h2
-                id="avaliacoes"
-                className="font-serif font-bold text-2xl sm:text-3xl text-[#452C26] mb-5"
-              >
-                Avaliações dos Alunos
-              </h2>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-                {course.reviews.map((t) => (
-                  <figure
-                    key={t.studentName}
-                    className="bg-white rounded-2xl border border-[#452C26]/10 shadow-sm p-5 space-y-3"
-                  >
-                    <GoldStars rating={t.stars} />
-                    <blockquote className="text-sm text-[#2D3748] leading-relaxed">
-                      “{t.comment}”
-                    </blockquote>
-                    <figcaption className="flex items-center gap-2.5 pt-1">
-                      <span className="w-9 h-9 rounded-full bg-[#452C26] text-[#D4933B] font-serif font-bold text-sm flex items-center justify-center shrink-0">
-                        {t.studentName
-                          .split(' ')
-                          .map((n) => n[0])
-                          .slice(0, 2)
-                          .join('')}
-                      </span>
-                      <div>
-                        <div className="text-sm font-bold text-[#452C26]">{t.studentName}</div>
-                        <div className="text-xs text-[#2D3748]/75 flex items-center gap-1">
-                          <Users className="w-3 h-3 text-[#D4933B]" aria-hidden="true" />
-                          {PROFILE_LABELS[t.profile]}
-                        </div>
-                      </div>
-                    </figcaption>
-                  </figure>
-                ))}
+              {/* Direita: vídeo de apresentação da Dra. Jacqueline */}
+              <div className="lg:col-span-5 w-full">
+                <CoursePresentationVideo
+                  videoUrl={videoUrl}
+                  title={course.title}
+                  loading={videoLoading}
+                />
               </div>
-            </section>
+            </div>
           </div>
+        </section>
 
-          {/* Cartão lateral fixo de compra (35% — sticky no desktop) */}
-          <aside className="lg:col-span-4 lg:sticky lg:top-24" aria-label="Matrícula do curso">
-            <PurchaseCard course={course} onEnroll={() => setEnrollOpen(true)} />
-          </aside>
-        </div>
-      </section>
+        {/* ── CORPO EM 2 COLUNAS (#FAF8F5) ─────────────────────────────── */}
+        <section className="w-full py-10 sm:py-14 px-4 sm:px-6 lg:px-8">
+          <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
+            {/* Coluna principal (65%) */}
+            <div className="lg:col-span-8 space-y-12 lg:space-y-14 min-w-0">
+              {/* Sobre o curso & o que vai aprender */}
+              <section aria-labelledby="o-que-vai-aprender">
+                <h2
+                  id="o-que-vai-aprender"
+                  className="font-serif font-bold text-2xl sm:text-3xl text-[#452C26] mb-5"
+                >
+                  Sobre o Curso &amp; O Que Vai Aprender
+                </h2>
+                <div className="space-y-4 mb-6 text-sm sm:text-base text-[#2D3748] leading-relaxed">
+                  <p>{course.objective}</p>
+                  <p>
+                    <strong className="text-[#452C26]">Público-alvo:</strong> {course.profileLabel}.{' '}
+                    <strong className="text-[#452C26]">Formato:</strong>{' '}
+                    {FORMAT_LABELS[course.format]} · {course.hours}h de conteúdo · nível{' '}
+                    {course.level.toLowerCase()}.
+                  </p>
+                  <p>
+                    <strong className="text-[#452C26]">Benefícios práticos:</strong> peças e minutas
+                    prontas para usar no seu dia a dia profissional, com estratégia processual
+                    comentada pela Dra. Jacqueline.
+                  </p>
+                </div>
+                <ul className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-3">
+                  {course.learn.map((item) => (
+                    <li key={item} className="flex items-start gap-2.5 text-sm text-[#2D3748]">
+                      <Check
+                        className="w-4 h-4 text-[#D4933B] shrink-0 mt-0.5"
+                        aria-hidden="true"
+                      />
+                      <span className="leading-snug">{item}</span>
+                    </li>
+                  ))}
+                </ul>
+              </section>
 
-      <EnrollIntentModal
-        open={enrollOpen}
-        onClose={() => setEnrollOpen(false)}
-        courseSlug={course.slug}
-        courseTitle={course.title}
-        coursePrice={course.price}
-        jvPoints={course.pointsJV}
-      />
-    </main>
+              {/* Conteúdo programático */}
+              <section aria-labelledby="conteudo-programatico">
+                <h2
+                  id="conteudo-programatico"
+                  className="font-serif font-bold text-2xl sm:text-3xl text-[#452C26] mb-5"
+                >
+                  Conteúdo Programático Detalhado
+                </h2>
+                <ModuleAccordion modules={course.modules} />
+              </section>
+
+              {/* Sobre a docente */}
+              <section aria-labelledby="sobre-docente">
+                <h2
+                  id="sobre-docente"
+                  className="font-serif font-bold text-2xl sm:text-3xl text-[#452C26] mb-5"
+                >
+                  Sobre a Docente
+                </h2>
+                <div className="bg-[#452C26] text-white rounded-3xl p-6 sm:p-8 relative overflow-hidden shadow-xl">
+                  <div
+                    className="absolute top-0 right-0 w-64 h-64 rounded-full opacity-10 pointer-events-none"
+                    style={{ background: 'radial-gradient(circle, #D4933B 0%, transparent 70%)' }}
+                    aria-hidden="true"
+                  />
+                  <div className="flex flex-col sm:flex-row items-center sm:items-start gap-6 relative">
+                    <div className="w-28 h-28 sm:w-36 sm:h-36 rounded-2xl overflow-hidden border-2 border-[#D4933B]/50 shadow-2xl shrink-0">
+                      <img
+                        src="https://img.usecurling.com/p/480/480?q=lawyer%20female%20office&color=orange"
+                        alt="Dra. Jacqueline Jabour Vilalba"
+                        width={480}
+                        height={480}
+                        loading="lazy"
+                        decoding="async"
+                        className="w-full h-full object-cover"
+                      />
+                    </div>
+                    <div className="space-y-2.5 text-center sm:text-left">
+                      <h3 className="font-serif font-bold text-xl text-white">
+                        Dra. Jacqueline Jabour Vilalba
+                      </h3>
+                      <p className="text-xs text-[#D4933B] font-bold uppercase tracking-wider">
+                        Coordenação Acadêmica &amp; Advogada
+                      </p>
+                      <p className="text-sm text-[#FAF8F5]/90 leading-relaxed">
+                        {course.teacherBio}
+                      </p>
+                    </div>
+                  </div>
+                </div>
+              </section>
+
+              {/* Avaliações e depoimentos */}
+              <section aria-labelledby="avaliacoes">
+                <h2
+                  id="avaliacoes"
+                  className="font-serif font-bold text-2xl sm:text-3xl text-[#452C26] mb-5"
+                >
+                  Avaliações dos Alunos
+                </h2>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+                  {course.reviews.map((t) => (
+                    <figure
+                      key={t.studentName}
+                      className="bg-white rounded-2xl border border-[#452C26]/10 shadow-sm p-5 space-y-3"
+                    >
+                      <GoldStars rating={t.stars} />
+                      <blockquote className="text-sm text-[#2D3748] leading-relaxed">
+                        “{t.comment}”
+                      </blockquote>
+                      <figcaption className="flex items-center gap-2.5 pt-1">
+                        <span className="w-9 h-9 rounded-full bg-[#452C26] text-[#D4933B] font-serif font-bold text-sm flex items-center justify-center shrink-0">
+                          {t.studentName
+                            .split(' ')
+                            .map((n) => n[0])
+                            .slice(0, 2)
+                            .join('')}
+                        </span>
+                        <div>
+                          <div className="text-sm font-bold text-[#452C26]">{t.studentName}</div>
+                          <div className="text-xs text-[#2D3748]/75 flex items-center gap-1">
+                            <Users className="w-3 h-3 text-[#D4933B]" aria-hidden="true" />
+                            {PROFILE_LABELS[t.profile]}
+                          </div>
+                        </div>
+                      </figcaption>
+                    </figure>
+                  ))}
+                </div>
+              </section>
+            </div>
+
+            {/* Cartão lateral fixo de compra (35% — sticky no desktop) */}
+            <aside className="lg:col-span-4 lg:sticky lg:top-24" aria-label="Matrícula do curso">
+              <PurchaseCard course={course} onEnroll={() => setEnrollOpen(true)} />
+            </aside>
+          </div>
+        </section>
+
+        <EnrollIntentModal
+          open={enrollOpen}
+          onClose={() => setEnrollOpen(false)}
+          courseSlug={course.slug}
+          courseTitle={course.title}
+          coursePrice={course.price}
+          jvPoints={course.pointsJV}
+        />
+      </main>
+    </>
   )
 }
 
