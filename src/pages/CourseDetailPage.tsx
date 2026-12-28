@@ -419,6 +419,7 @@ export const CourseDetailPage: React.FC = () => {
       <EnrollIntentModal
         open={enrollOpen}
         onClose={() => setEnrollOpen(false)}
+        courseSlug={course.slug}
         courseTitle={course.title}
         coursePrice={course.price}
         jvPoints={course.pointsJV}
