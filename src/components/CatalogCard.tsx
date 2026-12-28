@@ -17,28 +17,45 @@ export const CatalogCard: React.FC<CatalogCardProps> = ({ course }) => {
       className="group bg-white rounded-2xl overflow-hidden border border-[#D4933B]/25 shadow-[0_6px_20px_rgba(69,44,38,0.08)] flex flex-col transition-all hover:shadow-[0_12px_32px_rgba(69,44,38,0.14)] hover:-translate-y-1 focus-within:ring-2 focus-within:ring-[#D4933B]"
       aria-label={course.title}
     >
-      {/* Topo em degradê bege suave — altura 190px com a caixa 3D */}
-      <div
-        className="relative flex items-center justify-center overflow-hidden"
-        style={{ height: 190, background: 'linear-gradient(180deg, #FAF8F5 0%, #F0E6D8 100%)' }}
-      >
-        {/* Brilho radial dourado sutil */}
-        <div
-          className="absolute top-0 right-0 w-40 h-40 rounded-full pointer-events-none"
-          style={{
-            background: 'radial-gradient(circle, rgba(212, 147, 59, 0.14) 0%, transparent 70%)',
-          }}
-          aria-hidden="true"
-        />
-
-        <span className="absolute top-3 left-3 inline-flex items-center px-2.5 py-1 rounded-full bg-[#452C26] border border-[#D4933B]/40 text-[#D4933B] text-[10px] font-bold uppercase tracking-wider">
-          {course.tag}
-        </span>
-
-        <div className="transition-transform duration-300 group-hover:scale-105 group-hover:-rotate-1">
-          <Course3DBox course={course} />
+      {/* TOPO DO CARTÃO: capa editorial 16:9 OU caixa 3D em degradê bege (fallback) */}
+      {course.capaUrl ? (
+        <div className="relative w-full aspect-[16/9] overflow-hidden bg-[#F0E6D8]">
+          <img
+            src={course.capaUrl}
+            alt={`Capa do curso ${course.title}`}
+            loading="lazy"
+            decoding="async"
+            width={640}
+            height={360}
+            className="h-full w-full object-cover object-center transition-transform duration-300 group-hover:scale-105 motion-reduce:transition-none motion-reduce:group-hover:scale-100"
+          />
+          <span className="absolute top-3 left-3 inline-flex items-center px-2.5 py-1 rounded-full bg-[#452C26] border border-[#D4933B]/40 text-[#D4933B] text-[10px] font-bold uppercase tracking-wider">
+            {course.tag}
+          </span>
         </div>
-      </div>
+      ) : (
+        <div
+          className="relative flex items-center justify-center overflow-hidden aspect-[16/9]"
+          style={{ background: 'linear-gradient(180deg, #FAF8F5 0%, #F0E6D8 100%)' }}
+        >
+          {/* Brilho radial dourado sutil */}
+          <div
+            className="absolute top-0 right-0 w-40 h-40 rounded-full pointer-events-none"
+            style={{
+              background: 'radial-gradient(circle, rgba(212, 147, 59, 0.14) 0%, transparent 70%)',
+            }}
+            aria-hidden="true"
+          />
+
+          <span className="absolute top-3 left-3 inline-flex items-center px-2.5 py-1 rounded-full bg-[#452C26] border border-[#D4933B]/40 text-[#D4933B] text-[10px] font-bold uppercase tracking-wider">
+            {course.tag}
+          </span>
+
+          <div className="transition-transform duration-300 group-hover:scale-105 group-hover:-rotate-1">
+            <Course3DBox course={course} />
+          </div>
+        </div>
+      )}
 
       {/* Corpo do cartão */}
       <div className="flex flex-col flex-1 p-5 space-y-3">

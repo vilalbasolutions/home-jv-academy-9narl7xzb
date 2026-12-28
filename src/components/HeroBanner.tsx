@@ -2,11 +2,13 @@ import React from 'react'
 import { Star, ArrowRight, MessageSquare, Check, Sparkles } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { smoothScrollTo } from '@/components/SmoothScroll'
-import type { CourseProfile } from '@/data/courses'
+import { ProfileTabs } from '@/components/ProfileTabs'
+import type { ProfileFilter } from '@/lib/profile-match'
+import type { Audience } from '@/services/audiencesService'
 
 interface HeroBannerProps {
-  selectedProfile: CourseProfile | null
-  onSelectProfile: (profile: CourseProfile) => void
+  selectedProfile: ProfileFilter | null
+  onSelectProfile: (profile: ProfileFilter) => void
   onOpenConsultantModal: () => void
 }
 
@@ -15,12 +17,6 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
   onSelectProfile,
   onOpenConsultantModal,
 }) => {
-  const profileOptions: { id: CourseProfile; label: string }[] = [
-    { id: 'advogado', label: 'Sou Advogado(a)' },
-    { id: 'imigrante', label: 'Sou Imigrante' },
-    { id: 'familia-maes', label: 'Família & Mães' },
-  ]
-
   return (
     <section
       id="topo"
@@ -137,34 +133,12 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
                 aria-label="Filtrar cursos por perfil"
                 className="flex flex-wrap gap-2.5 sm:gap-3"
               >
-                {profileOptions.map((opt) => {
-                  const isActive = selectedProfile === opt.id
-                  return (
-                    <button
-                      key={opt.id}
-                      type="button"
-                      onClick={() => onSelectProfile(opt.id)}
-                      aria-pressed={isActive}
-                      className={`px-4 sm:px-5 py-2 sm:py-2.5 rounded-full text-xs sm:text-sm font-semibold tracking-wide border transition-all duration-150 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D4933B] focus-visible:ring-offset-2 focus-visible:ring-offset-[#452C26] ${
-                        isActive
-                          ? 'bg-[#D4933B] text-[#1E120F] border-[#D4933B] shadow-md scale-[1.02]'
-                          : 'bg-transparent text-white border-[#D4933B]/80 hover:border-[#D4933B] hover:bg-[#D4933B]/10'
-                      }`}
-                    >
-                      {opt.label}
-                    </button>
-                  )
-                })}
-
-                {selectedProfile && (
-                  <button
-                    type="button"
-                    onClick={() => onSelectProfile(selectedProfile)}
-                    className="text-xs text-[#EFE3D3]/80 hover:text-white underline underline-offset-4 self-center px-2 py-1 transition-colors"
-                  >
-                    Mostrar todos
-                  </button>
-                )}
+                <ProfileTabs
+                  selectedProfile={selectedProfile}
+                  onSelectProfile={onSelectProfile}
+                  variant="hero"
+                  className="w-full"
+                />
               </div>
             </div>
 

@@ -4,23 +4,17 @@ import { Header } from '@/components/Header'
 import { FooterTrustBar } from '@/components/FooterTrustBar'
 import {
   AUDIENCE_LABELS,
-  AUDIENCE_OPTIONS,
   formatDate,
   extractYoutubeId,
   listPublishedContents,
   youtubeThumbUrl,
-  type ContentAudience,
   type FreeContent,
+  type ContentAudience,
 } from '@/services/freeContents'
+import { useAudiences } from '@/hooks/use-audiences'
 import { useToast } from '@/hooks/use-toast'
 import { Loader2, Play, Search } from 'lucide-react'
-
-type AudienceFilter = ContentAudience | 'all'
-
-const FILTER_TABS: { id: AudienceFilter; label: string }[] = [
-  { id: 'all', label: 'Todos' },
-  ...AUDIENCE_OPTIONS.map((option) => ({ id: option.id as AudienceFilter, label: option.label })),
-]
+import { profileTabs, type ProfileFilter } from '@/lib/profile-match'
 
 function ContentCard({ content }: { content: FreeContent }) {
   const videoId = extractYoutubeId(content.youtube_url)
@@ -70,9 +64,13 @@ function ContentCard({ content }: { content: FreeContent }) {
 
 export function FreeContentsPage() {
   const [contents, setContents] = useState<FreeContent[] | null>(null)
-  const [audience, setAudience] = useState<AudienceFilter>('all')
+  const [audience, setAudience] = useState<ProfileFilter>('all')
   const [search, setSearch] = useState('')
   const { toast } = useToast()
+
+  // Públicos dinâmicos da coleção `audiences` (fallback estático se o banco falhar)
+  const { audiences } = useAudiences()
+  const FILTER_TABS = useMemo(() => profileTabs(audiences), [audiences])
 
   useEffect(() => {
     let active = true
@@ -99,7 +97,8 @@ export function FreeContentsPage() {
     if (!contents) return []
     const query = search.trim().toLowerCase()
     return contents.filter((content) => {
-      const matchesAudience = audience === 'all' || content.audience === audience
+      const matchesAudience =
+        audience === 'all' || content.audience === (audience as ContentAudience)
       const matchesSearch =
         !query ||
         content.title.toLowerCase().includes(query) ||

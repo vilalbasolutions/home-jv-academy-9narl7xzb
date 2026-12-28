@@ -3,11 +3,13 @@ import { Link } from 'react-router-dom'
 import { Star, Clock, ArrowRight, BookOpen, CheckCircle2 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Course3DBox } from '@/components/Course3DBox'
-import type { Course, CourseProfile } from '@/data/courses'
+import type { Course } from '@/data/courses'
+import { useAudiences } from '@/hooks/use-audiences'
+import { profileDescriptions } from '@/lib/audienceDescriptions'
 
 interface CoursesShowcaseProps {
   courses: Course[]
-  selectedProfile: CourseProfile | null
+  selectedProfile: string | null
   onClearFilter: () => void
 }
 
@@ -16,14 +18,9 @@ export const CoursesShowcase: React.FC<CoursesShowcaseProps> = ({
   selectedProfile,
   onClearFilter,
 }) => {
-  const profileDescriptions: Record<CourseProfile, string> = {
-    advogado:
-      'Formações voltadas à advocacia prática contenciosa e consultiva com foco em honorários e excelência técnica.',
-    imigrante:
-      'Guias e treinamentos para quem planeja ou vive a transição internacional com plena regularidade jurídica.',
-    'familia-maes':
-      'Orientações práticas para proteger direitos, patrimônio, curatelas, infância e maternidade.',
-  }
+  // Nome do público ativo (label do banco) para o "Filtro ativo: X"
+  const { audiences } = useAudiences()
+  const activeAudience = audiences.find((a) => a.slug === selectedProfile)
 
   return (
     <section
@@ -47,17 +44,10 @@ export const CoursesShowcase: React.FC<CoursesShowcaseProps> = ({
           </p>
 
           {/* Feedback se houver filtro ativo */}
-          {selectedProfile && (
+          {activeAudience && (
             <div className="pt-2 flex items-center justify-center gap-2">
               <span className="text-xs font-semibold text-[#2D3748] bg-white border border-[#D4933B]/40 px-3 py-1 rounded-full shadow-sm">
-                Filtro ativo:{' '}
-                <strong className="text-[#452C26]">
-                  {selectedProfile === 'advogado'
-                    ? 'Sou Advogado(a)'
-                    : selectedProfile === 'imigrante'
-                      ? 'Sou Imigrante'
-                      : 'Família & Mães'}
-                </strong>
+                Filtro ativo: <strong className="text-[#452C26]">{activeAudience.nome}</strong>
               </span>
               <button
                 type="button"
@@ -69,9 +59,10 @@ export const CoursesShowcase: React.FC<CoursesShowcaseProps> = ({
             </div>
           )}
 
-          {selectedProfile && (
+          {activeAudience && (
             <p className="text-xs sm:text-sm text-[#2D3748]/80 italic max-w-xl mx-auto">
-              {profileDescriptions[selectedProfile]}
+              {profileDescriptions[activeAudience.slug] ??
+                `Formações selecionadas para: ${activeAudience.nome}.`}
             </p>
           )}
         </div>
@@ -90,28 +81,42 @@ export const CoursesShowcase: React.FC<CoursesShowcaseProps> = ({
               aria-label={`Ver detalhes do curso ${course.title}`}
               className="group bg-white rounded-2xl border border-[#452C26]/10 shadow-[0_4px_20px_rgba(69,44,38,0.06)] hover:shadow-[0_12px_32px_rgba(69,44,38,0.14)] hover:-translate-y-1 transition-all duration-300 ease-out flex flex-col overflow-hidden"
             >
-              {/* TOPO INTERNO EM DEGRADÊ BEGE/MARFIM COM CAIXA 3D CENTRALIZADA */}
-              <div
-                className="w-full pt-5 pb-3 px-4 flex items-center justify-center rounded-t-2xl relative overflow-hidden border-b border-[#F0E6D8]"
-                style={{
-                  background: 'linear-gradient(180deg, #FAF8F5 0%, #F0E6D8 100%)',
-                }}
-              >
-                {/* Textura sutil decorativa interna */}
+              {/* TOPO DO CARTÃO: capa editorial 16:9 OU caixa 3D em degradê bege (fallback) */}
+              {course.capaUrl ? (
+                <div className="relative w-full aspect-[16/9] overflow-hidden rounded-t-2xl border-b border-[#F0E6D8] bg-[#F0E6D8]">
+                  <img
+                    src={course.capaUrl}
+                    alt={`Capa do curso ${course.title}`}
+                    loading="lazy"
+                    decoding="async"
+                    width={640}
+                    height={360}
+                    className="h-full w-full object-cover object-center transition-transform duration-500 group-hover:scale-[1.04] motion-reduce:transition-none motion-reduce:group-hover:scale-100"
+                  />
+                </div>
+              ) : (
                 <div
-                  className="absolute inset-0 opacity-[0.08] pointer-events-none"
+                  className="w-full aspect-[16/9] pt-5 pb-3 px-4 flex items-center justify-center rounded-t-2xl relative overflow-hidden border-b border-[#F0E6D8]"
                   style={{
-                    backgroundImage:
-                      'radial-gradient(#452C26 1px, transparent 1px), radial-gradient(#452C26 1px, #FAF8F5 1px)',
-                    backgroundSize: '20px 20px',
-                    backgroundPosition: '0 0, 10px 10px',
+                    background: 'linear-gradient(180deg, #FAF8F5 0%, #F0E6D8 100%)',
                   }}
-                  aria-hidden="true"
-                />
+                >
+                  {/* Textura sutil decorativa interna */}
+                  <div
+                    className="absolute inset-0 opacity-[0.08] pointer-events-none"
+                    style={{
+                      backgroundImage:
+                        'radial-gradient(#452C26 1px, transparent 1px), radial-gradient(#452C26 1px, #FAF8F5 1px)',
+                      backgroundSize: '20px 20px',
+                      backgroundPosition: '0 0, 10px 10px',
+                    }}
+                    aria-hidden="true"
+                  />
 
-                {/* Ilustração 3D em perspectiva da caixa do curso */}
-                <Course3DBox course={course} />
-              </div>
+                  {/* Ilustração 3D em perspectiva da caixa do curso */}
+                  <Course3DBox course={course} />
+                </div>
+              )}
 
               {/* CORPO DO CARTÃO COM INFORMAÇÕES EXATAS */}
               <div className="p-6 flex-1 flex flex-col justify-between space-y-4">

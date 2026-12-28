@@ -1,4 +1,4 @@
-import { useMemo } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useAudiences } from '@/hooks/use-audiences'
 
 const STORAGE_KEY = 'jv-academy-selected-profile'

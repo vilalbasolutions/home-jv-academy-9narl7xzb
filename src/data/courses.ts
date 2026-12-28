@@ -56,6 +56,10 @@ export interface Course {
   boxTheme: CourseBoxTheme
   /** Biografia da docente exibida na secção "Sobre a Docente" */
   teacherBio: string
+  /** Capa editorial 16:9 (jv_courses.capa) quando o curso tem capa no banco */
+  capaUrl?: string | null
+  /** Slugs de públicos (audiences.slug) quando vindos do banco; senão usa `profiles` */
+  audiences?: string[]
 }
 
 export const PROFILE_LABELS: Record<CourseProfile, string> = {

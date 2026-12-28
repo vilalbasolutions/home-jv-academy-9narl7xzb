@@ -7,7 +7,10 @@ import { AboutAndComplementarySections } from '@/components/AboutAndComplementar
 import { FooterTrustBar } from '@/components/FooterTrustBar'
 import { ActionModals } from '@/components/ActionModals'
 import { useSelectedProfile } from '@/hooks/use-selected-profile'
-import { COURSES_DATA, type Course, type CourseProfile } from '@/data/courses'
+import { useShowcaseCourses } from '@/hooks/use-showcase-courses'
+import { COURSES_DATA, type Course } from '@/data/courses'
+import type { ProfileFilter } from '@/lib/profile-match'
+import { courseInAudience } from '@/lib/profile-match'
 
 const Index: React.FC = () => {
   // Perfil partilhado Home ↔ Catálogo (localStorage), bidirecional na navegação
@@ -20,21 +23,22 @@ const Index: React.FC = () => {
     document.title = 'JV - Academy | Domine a Prática Jurídica com Autoridade'
   }, [])
 
-  // Alterna ou define o perfil selecionado
-  const handleSelectProfile = (profile: CourseProfile) => {
-    if (selectedProfile === profile) {
-      // Se clicar na mesma aba ativa, desativa e volta a mostrar todos
+  const { courses: showcaseCourses } = useShowcaseCourses()
+
+  // Alterna ou define o perfil selecionado (slugs de `audiences`)
+  const handleSelectProfile = (profile: ProfileFilter) => {
+    if (profile === 'all') {
       setSelectedProfile(null)
-    } else {
-      setSelectedProfile(profile)
+      return
     }
+    setSelectedProfile(selectedProfile === profile ? null : profile)
   }
 
   // Cursos filtrados dinamicamente em tempo real (crossfade / re-render limpo)
   const filteredCourses = useMemo(() => {
-    if (!selectedProfile) return COURSES_DATA
-    return COURSES_DATA.filter((course) => course.profiles.includes(selectedProfile))
-  }, [selectedProfile])
+    if (!selectedProfile) return showcaseCourses
+    return showcaseCourses.filter((course) => courseInAudience(course, selectedProfile))
+  }, [showcaseCourses, selectedProfile])
 
   return (
     <div className="min-h-dvh flex flex-col bg-[#FAF8F5] text-[#2D3748]">

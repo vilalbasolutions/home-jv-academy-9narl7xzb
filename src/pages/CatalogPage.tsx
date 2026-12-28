@@ -3,38 +3,32 @@ import { useNavigate } from 'react-router-dom'
 import { Search, ChevronDown } from 'lucide-react'
 import { Header } from '@/components/Header'
 import { CatalogCard } from '@/components/CatalogCard'
-import {
-  COURSES_DATA,
-  FORMAT_LABELS,
-  PROFILE_LABELS,
-  type CourseFormat,
-  type CourseProfile,
-} from '@/data/courses'
+import { COURSES_DATA, FORMAT_LABELS, type CourseFormat } from '@/data/courses'
 import { useSelectedProfile } from '@/hooks/use-selected-profile'
+import { useShowcaseCourses } from '@/hooks/use-showcase-courses'
+import { useAudiences } from '@/hooks/use-audiences'
+import { profileTabs, courseInAudience, type ProfileFilter } from '@/lib/profile-match'
 import { cn } from '@/lib/utils'
 
 const FORMATS: CourseFormat[] = Object.keys(FORMAT_LABELS) as CourseFormat[]
 
-const PROFILE_OPTIONS: { value: CourseProfile | 'all'; label: string }[] = [
-  { value: 'all', label: 'Todos' },
-  { value: 'advogado', label: PROFILE_LABELS.advogado },
-  { value: 'imigrante', label: PROFILE_LABELS.imigrante },
-  { value: 'familia-maes', label: PROFILE_LABELS['familia-maes'] },
-]
-
 const CatalogPage: React.FC = () => {
   const navigate = useNavigate()
   const { selectedProfile, setSelectedProfile } = useSelectedProfile()
+  const { courses: showcaseCourses } = useShowcaseCourses()
   const [formatFilter, setFormatFilter] = useState<CourseFormat | 'all'>('all')
   const [searchQuery, setSearchQuery] = useState('')
 
-  const activeProfile: CourseProfile | 'all' = selectedProfile ?? 'all'
+  // Abas de perfil vindas da coleção `audiences` (nomes e ordem reais do banco)
+  const { audiences } = useAudiences()
+  const profileOptions = profileTabs(audiences)
+  const activeProfile: ProfileFilter = selectedProfile ?? 'all'
 
   const filteredCourses = useMemo(() => {
-    let courses = COURSES_DATA
+    let courses = showcaseCourses
 
     if (activeProfile !== 'all') {
-      courses = courses.filter((course) => course.profiles.includes(activeProfile))
+      courses = courses.filter((course) => courseInAudience(course, activeProfile))
     }
 
     if (formatFilter !== 'all') {
@@ -54,7 +48,7 @@ const CatalogPage: React.FC = () => {
     }
 
     return courses
-  }, [activeProfile, formatFilter, searchQuery])
+  }, [showcaseCourses, activeProfile, formatFilter, searchQuery])
 
   return (
     <div className="flex flex-col min-h-dvh bg-[#FAF8F5]">
@@ -189,17 +183,17 @@ const CatalogPage: React.FC = () => {
             role="tablist"
             aria-label="Filtrar por perfil"
           >
-            {PROFILE_OPTIONS.map((option) => {
-              const isActive = activeProfile === option.value
+            {profileOptions.map((option) => {
+              const isActive = activeProfile === option.id
               return (
                 <button
-                  key={option.value}
+                  key={option.id}
                   type="button"
                   role="tab"
                   aria-selected={isActive}
-                  onClick={() => setSelectedProfile(option.value === 'all' ? null : option.value)}
+                  onClick={() => setSelectedProfile(option.id === 'all' ? null : option.id)}
                   className={cn(
-                    'rounded-full font-semibold transition-colors px-3.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D4933B]',
+                    'rounded-full font-semibold transition-colors px-3.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D4933B] motion-reduce:transition-none',
                     isActive
                       ? 'bg-[#D4933B] text-[#452C26]'
                       : 'bg-[#452C26]/5 text-[#452C26]/80 hover:bg-[#452C26]/10 hover:text-[#452C26]',
