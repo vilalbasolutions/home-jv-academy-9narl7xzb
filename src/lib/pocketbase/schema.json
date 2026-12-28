@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-28T16:52:15.825Z",
+  "generatedAt": "2026-12-28T18:28:30.544Z",
   "collections": [
     {
       "name": "users",
@@ -37,6 +37,12 @@
           "required": false,
           "system": false,
           "autodateTriggers": ["onCreate", "onUpdate"]
+        },
+        {
+          "name": "session_token",
+          "type": "text",
+          "required": false,
+          "system": false
         }
       ],
       "indexes": [
@@ -468,6 +474,429 @@
         "CREATE INDEX idx_jv_orders_user ON jv_orders (user, created DESC)",
         "CREATE INDEX idx_jv_orders_status ON jv_orders (status)"
       ]
+    },
+    {
+      "name": "audiences",
+      "type": "base",
+      "apiRules": {
+        "list": "ativo = true",
+        "view": "ativo = true",
+        "create": null,
+        "update": null,
+        "delete": null
+      },
+      "fields": [
+        {
+          "name": "nome",
+          "type": "text",
+          "required": true,
+          "system": false
+        },
+        {
+          "name": "slug",
+          "type": "text",
+          "required": true,
+          "system": false
+        },
+        {
+          "name": "ativo",
+          "type": "bool",
+          "required": false,
+          "system": false
+        },
+        {
+          "name": "ordem",
+          "type": "number",
+          "required": false,
+          "system": false
+        },
+        {
+          "name": "created",
+          "type": "autodate",
+          "required": false,
+          "system": false,
+          "autodateTriggers": ["onCreate"]
+        },
+        {
+          "name": "updated",
+          "type": "autodate",
+          "required": false,
+          "system": false,
+          "autodateTriggers": ["onCreate", "onUpdate"]
+        }
+      ],
+      "indexes": ["CREATE UNIQUE INDEX idx_audiences_slug ON audiences (slug)"]
+    },
+    {
+      "name": "jv_courses",
+      "type": "base",
+      "apiRules": {
+        "list": "publicado = true",
+        "view": "publicado = true",
+        "create": null,
+        "update": null,
+        "delete": null
+      },
+      "fields": [
+        {
+          "name": "titulo",
+          "type": "text",
+          "required": true,
+          "system": false
+        },
+        {
+          "name": "slug",
+          "type": "text",
+          "required": true,
+          "system": false
+        },
+        {
+          "name": "capa",
+          "type": "file",
+          "required": false,
+          "system": false
+        },
+        {
+          "name": "publicos",
+          "type": "relation",
+          "required": false,
+          "system": false,
+          "collectionRef": "audiences"
+        },
+        {
+          "name": "formato",
+          "type": "select",
+          "required": false,
+          "system": false,
+          "selectValues": ["Formação Completa", "Guia Rápido"]
+        },
+        {
+          "name": "preco_eur",
+          "type": "number",
+          "required": false,
+          "system": false
+        },
+        {
+          "name": "preco_promocional_eur",
+          "type": "number",
+          "required": false,
+          "system": false
+        },
+        {
+          "name": "carga_horaria",
+          "type": "number",
+          "required": false,
+          "system": false
+        },
+        {
+          "name": "publicado",
+          "type": "bool",
+          "required": false,
+          "system": false
+        },
+        {
+          "name": "video_vendas",
+          "type": "file",
+          "required": false,
+          "system": false
+        },
+        {
+          "name": "video_vendas_url",
+          "type": "text",
+          "required": false,
+          "system": false
+        },
+        {
+          "name": "subtitulo_vendas",
+          "type": "text",
+          "required": false,
+          "system": false
+        },
+        {
+          "name": "descricao_html",
+          "type": "text",
+          "required": false,
+          "system": false
+        },
+        {
+          "name": "beneficios",
+          "type": "json",
+          "required": false,
+          "system": false
+        },
+        {
+          "name": "bonus",
+          "type": "json",
+          "required": false,
+          "system": false
+        },
+        {
+          "name": "faq",
+          "type": "json",
+          "required": false,
+          "system": false
+        },
+        {
+          "name": "certificado_ativo",
+          "type": "bool",
+          "required": false,
+          "system": false
+        },
+        {
+          "name": "certificado_texto",
+          "type": "text",
+          "required": false,
+          "system": false
+        },
+        {
+          "name": "created",
+          "type": "autodate",
+          "required": false,
+          "system": false,
+          "autodateTriggers": ["onCreate"]
+        },
+        {
+          "name": "updated",
+          "type": "autodate",
+          "required": false,
+          "system": false,
+          "autodateTriggers": ["onCreate", "onUpdate"]
+        }
+      ],
+      "indexes": ["CREATE UNIQUE INDEX idx_jv_courses_slug ON jv_courses (slug)"]
+    },
+    {
+      "name": "jv_modules",
+      "type": "base",
+      "apiRules": {
+        "list": "curso.publicado = true",
+        "view": "curso.publicado = true",
+        "create": null,
+        "update": null,
+        "delete": null
+      },
+      "fields": [
+        {
+          "name": "curso",
+          "type": "relation",
+          "required": true,
+          "system": false,
+          "collectionRef": "jv_courses"
+        },
+        {
+          "name": "titulo",
+          "type": "text",
+          "required": true,
+          "system": false
+        },
+        {
+          "name": "ordem",
+          "type": "number",
+          "required": false,
+          "system": false
+        },
+        {
+          "name": "created",
+          "type": "autodate",
+          "required": false,
+          "system": false,
+          "autodateTriggers": ["onCreate"]
+        }
+      ],
+      "indexes": ["CREATE INDEX idx_jv_modules_curso ON jv_modules (curso, ordem)"]
+    },
+    {
+      "name": "jv_media",
+      "type": "base",
+      "apiRules": {
+        "list": null,
+        "view": null,
+        "create": null,
+        "update": null,
+        "delete": null
+      },
+      "fields": [
+        {
+          "name": "curso",
+          "type": "relation",
+          "required": false,
+          "system": false,
+          "collectionRef": "jv_courses"
+        },
+        {
+          "name": "curso_slug",
+          "type": "text",
+          "required": false,
+          "system": false
+        },
+        {
+          "name": "tipo",
+          "type": "select",
+          "required": false,
+          "system": false,
+          "selectValues": ["video", "pdf"]
+        },
+        {
+          "name": "arquivo",
+          "type": "file",
+          "required": true,
+          "system": false
+        },
+        {
+          "name": "nome_original",
+          "type": "text",
+          "required": false,
+          "system": false
+        },
+        {
+          "name": "created",
+          "type": "autodate",
+          "required": false,
+          "system": false,
+          "autodateTriggers": ["onCreate"]
+        }
+      ],
+      "indexes": []
+    },
+    {
+      "name": "jv_lessons",
+      "type": "base",
+      "apiRules": {
+        "list": "@request.auth.id != \"\" && modulo.curso.publicado = true",
+        "view": "@request.auth.id != \"\" && modulo.curso.publicado = true",
+        "create": null,
+        "update": null,
+        "delete": null
+      },
+      "fields": [
+        {
+          "name": "modulo",
+          "type": "relation",
+          "required": true,
+          "system": false,
+          "collectionRef": "jv_modules"
+        },
+        {
+          "name": "titulo",
+          "type": "text",
+          "required": true,
+          "system": false
+        },
+        {
+          "name": "ordem",
+          "type": "number",
+          "required": false,
+          "system": false
+        },
+        {
+          "name": "video_origem",
+          "type": "select",
+          "required": false,
+          "system": false,
+          "selectValues": ["arquivo", "link"]
+        },
+        {
+          "name": "video_media",
+          "type": "relation",
+          "required": false,
+          "system": false,
+          "collectionRef": "jv_media"
+        },
+        {
+          "name": "video_url",
+          "type": "url",
+          "required": false,
+          "system": false
+        },
+        {
+          "name": "texto_apoio",
+          "type": "text",
+          "required": false,
+          "system": false
+        },
+        {
+          "name": "pdfs_media",
+          "type": "relation",
+          "required": false,
+          "system": false,
+          "collectionRef": "jv_media"
+        },
+        {
+          "name": "created",
+          "type": "autodate",
+          "required": false,
+          "system": false,
+          "autodateTriggers": ["onCreate"]
+        }
+      ],
+      "indexes": ["CREATE INDEX idx_jv_lessons_modulo ON jv_lessons (modulo, ordem)"]
+    },
+    {
+      "name": "jv_enrollments",
+      "type": "base",
+      "apiRules": {
+        "list": "@request.auth.id != \"\" && user = @request.auth.id",
+        "view": "@request.auth.id != \"\" && user = @request.auth.id",
+        "create": null,
+        "update": null,
+        "delete": null
+      },
+      "fields": [
+        {
+          "name": "user",
+          "type": "relation",
+          "required": true,
+          "system": false,
+          "collectionRef": "users"
+        },
+        {
+          "name": "curso",
+          "type": "relation",
+          "required": true,
+          "system": false,
+          "collectionRef": "jv_courses"
+        },
+        {
+          "name": "curso_slug",
+          "type": "text",
+          "required": false,
+          "system": false
+        },
+        {
+          "name": "status",
+          "type": "select",
+          "required": false,
+          "system": false,
+          "selectValues": ["ativa", "cancelada"]
+        },
+        {
+          "name": "progresso",
+          "type": "number",
+          "required": false,
+          "system": false
+        },
+        {
+          "name": "concluido",
+          "type": "bool",
+          "required": false,
+          "system": false
+        },
+        {
+          "name": "created",
+          "type": "autodate",
+          "required": false,
+          "system": false,
+          "autodateTriggers": ["onCreate"]
+        },
+        {
+          "name": "updated",
+          "type": "autodate",
+          "required": false,
+          "system": false,
+          "autodateTriggers": ["onCreate", "onUpdate"]
+        }
+      ],
+      "indexes": ["CREATE UNIQUE INDEX idx_jv_enroll_user_curso ON jv_enrollments (user, curso)"]
     }
   ]
 }

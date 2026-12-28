@@ -1,12 +1,16 @@
 /// <reference path="../../node_modules/@skip-cloud/types/index.d.ts" />
 
+// ─── Sistema de Pontos JV (migração 0006 + hooks) ───────────────────────────
+// Bónus de cadastro (+20) e rotas de crédito/resgate. Toda a lógica vive
+// DENTRO dos callbacks — sem funções globais compartilhadas.
+
 onRecordAfterCreateSuccess((e) => {
   try {
     // +20 de bónus de cadastro quando a conta de pontos é criada pela 1ª vez
     const userId = e.record.getString('user')
     let acc = null
     try {
-      acc = $app.findFirstRecordByFilter('jv_accounts', `user = "${userId}"`)
+      acc = $app.findFirstRecordByFilter('jv_accounts', 'user = {:uid}', { uid: userId })
     } catch (_) {}
     if (acc) {
       acc.set('balance', acc.getInt('balance') + 20)
@@ -37,9 +41,10 @@ routerAdd(
     const kind = body.kind || ''
     const userId = auth.id
 
+    // ── helpers locais (dentro do callback) ───────────────────────────────
     const accountOf = (app, uid) => {
       try {
-        return app.findFirstRecordByFilter('jv_accounts', `user = "${uid}"`)
+        return app.findFirstRecordByFilter('jv_accounts', 'user = {:uid}', { uid: uid })
       } catch (_) {
         const col = app.findCollectionByNameOrId('jv_accounts')
         const rec = new Record(col)
@@ -90,7 +95,9 @@ routerAdd(
         $app.save(acc)
         const referrerEmail = acc.getString('referred_by')
         try {
-          const referrer = $app.findFirstRecordByFilter('users', `email = "${referrerEmail}"`)
+          const referrer = $app.findFirstRecordByFilter('users', 'email = {:email}', {
+            email: referrerEmail,
+          })
           addPoints(
             $app,
             referrer.id,
@@ -106,7 +113,8 @@ routerAdd(
       const slug = String(body.courseSlug || '')
       const dup = $app.countRecords(
         'jv_points_ledger',
-        `user = "${userId}" && reason = "course_complete" && description ~ "${slug}"`,
+        'user = {:uid} && reason = "course_complete" && description ~ {:slug}',
+        { uid: userId, slug: slug },
       )
       if (dup === 0) {
         addPoints($app, userId, 30, 'course_complete', `Curso ${slug} concluído 100% (+30 pts)`)
@@ -115,7 +123,8 @@ routerAdd(
       const slug = String(body.courseSlug || '')
       const dup = $app.countRecords(
         'jv_points_ledger',
-        `user = "${userId}" && reason = "review" && description ~ "${slug}"`,
+        'user = {:uid} && reason = "review" && description ~ {:slug}',
+        { uid: userId, slug: slug },
       )
       if (dup === 0) {
         addPoints($app, userId, 20, 'review', `Avaliação do curso ${slug} (+20 pts)`)
@@ -146,7 +155,7 @@ routerAdd(
 
     let acc = null
     try {
-      acc = $app.findFirstRecordByFilter('jv_accounts', `user = "${auth.id}"`)
+      acc = $app.findFirstRecordByFilter('jv_accounts', 'user = {:uid}', { uid: auth.id })
     } catch (_) {}
     if (!acc || acc.getInt('balance') < points) {
       throw new BadRequestError('Saldo de Pontos JV insuficiente.')
