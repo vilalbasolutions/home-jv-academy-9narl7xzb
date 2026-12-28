@@ -39,5 +39,5 @@ export const useSelectedProfile = () => {
     }
   }, [])
 
-  return [selectedProfile, setProfile] as const
+  return { selectedProfile, setSelectedProfile: setProfile }
 }

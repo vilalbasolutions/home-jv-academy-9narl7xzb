@@ -6,6 +6,7 @@ import { Input } from '@/components/ui/input'
 import { CatalogCard } from '@/components/CatalogCard'
 import { cn } from '@/lib/utils'
 import { COURSES_DATA, type CourseFormat, type CourseProfile } from '@/data/courses'
+import { useSelectedProfile } from '@/hooks/use-selected-profile'
 
 const PROFILE_OPTIONS: { id: CourseProfile | 'all'; label: string }[] = [
   { id: 'all', label: 'Todos' },
@@ -20,9 +21,6 @@ const FORMAT_OPTIONS: { id: CourseFormat | 'all'; label: string }[] = [
   { id: 'guia-rapido', label: 'Guias Práticos & Formulários' },
 ]
 
-const isCourseProfile = (value: string | null): value is CourseProfile =>
-  value === 'advogado' || value === 'imigrante' || value === 'familia-maes'
-
 const isCourseFormat = (value: string | null): value is CourseFormat =>
   value === 'formacao-completa' || value === 'guia-rapido'
 
@@ -33,12 +31,18 @@ const normalize = (value: string) =>
     .replace(/[\u0300-\u036f]/g, '')
 
 interface CatalogPageProps {
-  /** Perfil ativo partilhado com a Home (localStorage) */
-  selectedProfile: CourseProfile | null
-  onChangeProfile: (p: CourseProfile | null) => void
+  /** Perfil ativo partilhado com a Home (localStorage). Opcional: quando omitido,
+   * o valor é lido/escrito diretamente no hook partilhado use-selected-profile. */
+  selectedProfile?: CourseProfile | null
+  onChangeProfile?: (p: CourseProfile | null) => void
 }
 
-export const CatalogPage: React.FC<CatalogPageProps> = ({ selectedProfile, onChangeProfile }) => {
+export const CatalogPage: React.FC<CatalogPageProps> = (props) => {
+  // Props opcionais com fallback no hook partilhado (mesma chave localStorage
+  // 'jv-academy-selected-profile'), mantendo a sincronização Home ↔ catálogo
+  const fallback = useSelectedProfile()
+  const selectedProfile = props.selectedProfile ?? fallback.selectedProfile
+  const onChangeProfile = props.onChangeProfile ?? fallback.setSelectedProfile
   const [searchParams, setSearchParams] = useSearchParams()
   const [search, setSearch] = useState('')
 
@@ -65,7 +69,7 @@ export const CatalogPage: React.FC<CatalogPageProps> = ({ selectedProfile, onCha
       const matchesProfile = !selectedProfile || course.profiles.includes(selectedProfile)
       const matchesFormat = format === 'all' || course.format === format
       const haystack = normalize(
-        `${course.title} ${course.objective} ${course.description} ${course.shortTitle}`,
+        `${course.title} ${course.objective} ${course.subtitle} ${course.shortTitle}`,
       )
       const matchesSearch = !query || haystack.includes(query)
       return matchesProfile && matchesFormat && matchesSearch

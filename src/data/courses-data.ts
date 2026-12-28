@@ -6,6 +6,7 @@ export const COURSES_DATA: Course[] = [
     id: 'cpcj-direito-familia',
     slug: 'cpcj-direito-de-familia',
     title: 'CPCJ – Direito de Família',
+    shortTitle: 'CPCJ – Família',
     tag: 'DIREITO DE FAMÍLIA',
     profiles: ['advogado', 'familia-maes'],
     profileLabel: 'Advogados e Família & Mães',
@@ -106,6 +107,8 @@ export const COURSES_DATA: Course[] = [
       badgeText: 'FORMAÇÃO COMPLETA',
       iconType: 'scales',
     },
+    teacherBio:
+      'Advogada com atuação dedicada ao Direito de Família e Sucessões, coordenadora acadêmica da JV - Academy. Especialista em processos de responsabilidade parental, alimentos e jurisdição voluntária, une a prática forense diária à didática objetiva que já formou centenas de colegas e famílias.',
   },
 
   // 2. Regulação Parental — Direito de Família
@@ -113,6 +116,7 @@ export const COURSES_DATA: Course[] = [
     id: 'regulacao-parental-familia',
     slug: 'regulacao-parental-direito-de-familia',
     title: 'Regulação Parental – Direito de Família',
+    shortTitle: 'Regulação Parental',
     tag: 'DIREITO DE FAMÍLIA',
     profiles: ['advogado', 'familia-maes'],
     profileLabel: 'Advogados e Família & Mães',
@@ -212,6 +216,8 @@ export const COURSES_DATA: Course[] = [
       badgeText: 'PLANOS DE PARENTALIDADE',
       iconType: 'family',
     },
+    teacherBio:
+      'Advogada e coordenadora acadêmica da JV - Academy, especialista em responsabilidade parental, mediação familiar e planos de parentalidade. Conduz famílias e colegas de profissão por acordos e litígios com foco no superior interesse da criança, com linguagem clara e estratégia comprovada em tribunal.',
   },
 
   // 3. Ações Judiciais — Direito de Família
@@ -219,6 +225,7 @@ export const COURSES_DATA: Course[] = [
     id: 'acoes-judiciais-familia',
     slug: 'acoes-judiciais-direito-de-familia',
     title: 'Ações Judiciais – Direito de Família',
+    shortTitle: 'Ações Judiciais',
     tag: 'DIREITO DE FAMÍLIA',
     profiles: ['advogado'],
     profileLabel: 'Advogados',
@@ -311,6 +318,8 @@ export const COURSES_DATA: Course[] = [
       badgeText: 'LITÍGIO FORENSE',
       iconType: 'shield',
     },
+    teacherBio:
+      'Advogada contenciosa com larga experiência em ações de divórcio, alimentos, guarda e filiação, coordenadora acadêmica da JV - Academy. Domina a tramitação forense completa — da petição inicial à audiência final — e ensina a técnica de sustentação oral e produção de peças que resiste ao crivo judicial.',
   },
 
   // 4. Transcrições — Direito de Família
@@ -318,6 +327,7 @@ export const COURSES_DATA: Course[] = [
     id: 'transcricoes-familia',
     slug: 'transcricoes-direito-de-familia',
     title: 'Transcrições – Direito de Família',
+    shortTitle: 'Transcrições',
     tag: 'DIREITO DE FAMÍLIA',
     profiles: ['advogado', 'imigrante'],
     profileLabel: 'Advogados e Imigrantes',
@@ -417,6 +427,8 @@ export const COURSES_DATA: Course[] = [
       badgeText: 'REGISTO & DOCUMENTOS',
       iconType: 'passport',
     },
+    teacherBio:
+      'Advogada especialista em Registo Civil e transcrições de atos estrangeiros, coordenadora acadêmica da JV - Academy. Orienta imigrantes e colegas de profissão pelos processos da Conservatória — casamentos, nascimentos e divórcios celebrados no estrangeiro — com o passo a passo que evita indeferimentos comuns.',
   },
 
   // 5. Habilitações — Direito de Família
@@ -424,6 +436,7 @@ export const COURSES_DATA: Course[] = [
     id: 'habilitacoes-familia',
     slug: 'habilitacoes-direito-de-familia',
     title: 'Habilitações – Direito de Família',
+    shortTitle: 'Habilitações',
     tag: 'DIREITO DE FAMÍLIA',
     profiles: ['advogado'],
     profileLabel: 'Advogados',
@@ -504,6 +517,8 @@ export const COURSES_DATA: Course[] = [
       badgeText: 'AUTORIZAÇÕES JUDICIAIS',
       iconType: 'briefcase',
     },
+    teacherBio:
+      'Advogada com prática consolidada em habilitações legais, autorizações judiciais e inventários envolvendo menores, coordenadora acadêmica da JV - Academy. Ensina a instruir pedidos à prova de indeferimento, com as minutas e os documentos que o juiz espera receber em cada fase.',
   },
 
   // 6. Guia Prático: Formulário de Visto / Residência
@@ -511,6 +526,7 @@ export const COURSES_DATA: Course[] = [
     id: 'guia-formulario-visto-residencia',
     slug: 'guia-pratico-formulario-visto-residencia',
     title: 'Guia Prático: Preenchimento de Formulário de Visto / Residência',
+    shortTitle: 'Guia Visto / Residência',
     tag: 'GUIA PRÁTICO',
     profiles: ['imigrante'],
     profileLabel: 'Imigrantes',
@@ -617,5 +633,7 @@ export const COURSES_DATA: Course[] = [
       badgeText: 'GUIA RÁPIDO',
       iconType: 'passport',
     },
+    teacherBio:
+      'Advogada especialista em imigração e vistos para Portugal, coordenadora acadêmica da JV - Academy. Guia imigrantes campo a campo pelos formulários de visto e de autorização de residência na AIMA, com exemplos reais e as respostas certas quando o pedido trava ou é recusado.',
   },
 ]

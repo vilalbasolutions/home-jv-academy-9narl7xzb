@@ -29,7 +29,7 @@ export const CatalogCard: React.FC<{ course: Course }> = ({ course }) => {
         className="w-full pt-5 pb-3 px-4 flex items-center justify-center rounded-t-2xl relative overflow-hidden border-b border-[#F0E6D8]"
         style={{ background: 'linear-gradient(180deg, #FAF8F5 0%, #F0E6D8 100%)' }}
       >
-        <Course3DBox variant={course.boxVariant} size="sm" label={course.shortTitle} />
+        <Course3DBox course={course} />
       </div>
 
       {/* Corpo do cartão */}
@@ -55,7 +55,7 @@ export const CatalogCard: React.FC<{ course: Course }> = ({ course }) => {
         <div className="flex items-center gap-1.5">
           <Star className="w-4 h-4 fill-[#D4933B] text-[#D4933B]" aria-hidden="true" />
           <span className="text-sm font-bold text-[#452C26]">{course.rating.toFixed(1)}</span>
-          <span className="text-xs text-[#2D3748]/75">({course.reviewsCount} avaliações)</span>
+          <span className="text-xs text-[#2D3748]/75">({course.ratingCount} avaliações)</span>
         </div>
 
         <div className="flex items-center gap-4 text-xs text-[#2D3748] flex-wrap">

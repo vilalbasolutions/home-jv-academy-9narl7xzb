@@ -6,7 +6,7 @@ import { AboutAndComplementarySections } from '@/components/AboutAndComplementar
 import { FooterTrustBar } from '@/components/FooterTrustBar'
 import { ActionModals } from '@/components/ActionModals'
 import { useSelectedProfile } from '@/hooks/use-selected-profile'
-import { COURSES_DATA, type Course } from '@/data/courses'
+import { COURSES_DATA, type Course, type CourseProfile } from '@/data/courses'
 
 const Index: React.FC = () => {
   // Perfil partilhado Home ↔ Catálogo (localStorage), bidirecional na navegação
@@ -57,7 +57,6 @@ const Index: React.FC = () => {
           courses={filteredCourses}
           selectedProfile={selectedProfile}
           onClearFilter={() => setSelectedProfile(null)}
-          onEnrollCourse={(course) => setEnrollCourse(course)}
         />
 
         {/* 4. Seções Complementares (Sobre a Dra. Jacqueline, Conteúdos Gratuitos, Mentoria) */}

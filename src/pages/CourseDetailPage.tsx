@@ -42,6 +42,7 @@ const GoldStars: React.FC<{ rating: number; className?: string }> = ({ rating, c
 
 const ModuleAccordion: React.FC<{ modules: Course['modules'] }> = ({ modules }) => {
   const [openModule, setOpenModule] = useState<number | null>(0)
+  // Acordeão: um módulo aberto por vez; clicar no módulo aberto recolhe-o
 
   return (
     <div className="space-y-3">
@@ -68,8 +69,7 @@ const ModuleAccordion: React.FC<{ modules: Course['modules'] }> = ({ modules }) 
                     {module.title}
                   </h4>
                   <p className="text-xs text-[#2D3748]/75 mt-0.5">
-                    {module.lessons.length} {module.lessons.length === 1 ? 'aula' : 'aulas'} ·{' '}
-                    {module.hours}h
+                    {module.lessons.length} {module.lessons.length === 1 ? 'aula' : 'aulas'}
                   </p>
                 </div>
               </div>
@@ -93,10 +93,10 @@ const ModuleAccordion: React.FC<{ modules: Course['modules'] }> = ({ modules }) 
                       />
                       <div className="min-w-0">
                         <span className="text-[#2D3748] leading-snug">{lesson.title}</span>
-                        {lesson.hasPdfMaterial && (
+                        {lesson.hasPdf && (
                           <span className="ml-2 inline-flex items-center gap-1 align-middle px-1.5 py-0.5 rounded-md bg-[#D4933B]/10 border border-[#D4933B]/30 text-[#8a5a18] text-[10px] font-bold uppercase tracking-wide whitespace-nowrap">
                             <FileText className="w-3 h-3" aria-hidden="true" />
-                            Minuta em PDF incluída
+                            {lesson.pdfLabel ?? 'Material em PDF incluído'}
                           </span>
                         )}
                       </div>
@@ -120,7 +120,7 @@ const PurchaseCard: React.FC<{ course: Course; onEnroll: () => void }> = ({ cour
       : []),
     { icon: Download, label: 'Modelos/Checklists para download' },
     { icon: ShieldCheck, label: 'Garantia de 7 dias' },
-    { icon: Coins, label: `Acúmulo de ${course.jvPoints} Pontos de Fidelidade JV` },
+    { icon: Coins, label: `Acúmulo de ${course.pointsJV} Pontos de Fidelidade JV` },
   ]
 
   return (
@@ -130,7 +130,7 @@ const PurchaseCard: React.FC<{ course: Course; onEnroll: () => void }> = ({ cour
         className="rounded-xl border border-[#F0E6D8] py-4 flex items-center justify-center"
         style={{ background: 'linear-gradient(180deg, #FAF8F5 0%, #F0E6D8 100%)' }}
       >
-        <Course3DBox variant={course.boxVariant} size="xs" label={course.shortTitle} />
+        <Course3DBox course={course} />
       </div>
 
       <div>
@@ -246,9 +246,7 @@ export const CourseDetailPage: React.FC = () => {
               <div className="flex items-center gap-2 flex-wrap">
                 <GoldStars rating={course.rating} />
                 <span className="text-white font-bold text-sm">{course.rating.toFixed(1)}</span>
-                <span className="text-[#FAF8F5]/70 text-sm">
-                  ({course.reviewsCount} avaliações)
-                </span>
+                <span className="text-[#FAF8F5]/70 text-sm">({course.ratingCount} avaliações)</span>
                 <span className="text-[#D4933B]/60 mx-1" aria-hidden="true">
                   •
                 </span>
@@ -266,14 +264,14 @@ export const CourseDetailPage: React.FC = () => {
               <div className="inline-flex items-center gap-2 bg-[#D4933B]/15 border border-[#D4933B]/45 rounded-xl px-4 py-2.5">
                 <Sparkles className="w-4 h-4 text-[#D4933B]" aria-hidden="true" />
                 <span className="text-sm font-semibold text-[#E5AF61]">
-                  Ganhe +{course.jvPoints} pontos JV ao concluir este curso
+                  Ganhe +{course.pointsJV} pontos JV ao concluir este curso
                 </span>
               </div>
             </div>
 
             {/* Direita: caixa 3D em destaque */}
             <div className="lg:col-span-5 flex justify-center lg:justify-end">
-              <Course3DBox variant={course.boxVariant} size="lg" label={course.shortTitle} />
+              <Course3DBox course={course} />
             </div>
           </div>
         </div>
@@ -293,7 +291,7 @@ export const CourseDetailPage: React.FC = () => {
                 O que vai aprender
               </h2>
               <ul className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-3">
-                {course.learnings.map((item) => (
+                {course.learn.map((item) => (
                   <li key={item} className="flex items-start gap-2.5 text-sm text-[#2D3748]">
                     <Check className="w-4 h-4 text-[#D4933B] shrink-0 mt-0.5" aria-hidden="true" />
                     <span className="leading-snug">{item}</span>
@@ -361,9 +359,9 @@ export const CourseDetailPage: React.FC = () => {
                 Avaliações e Depoimentos dos Alunos
               </h2>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-                {course.testimonials.map((t) => (
+                {course.reviews.map((t) => (
                   <figure
-                    key={t.name}
+                    key={t.studentName}
                     className="bg-white rounded-2xl border border-[#452C26]/10 shadow-sm p-5 space-y-3"
                   >
                     <GoldStars rating={t.stars} />
@@ -372,14 +370,14 @@ export const CourseDetailPage: React.FC = () => {
                     </blockquote>
                     <figcaption className="flex items-center gap-2.5 pt-1">
                       <span className="w-9 h-9 rounded-full bg-[#452C26] text-[#D4933B] font-serif font-bold text-sm flex items-center justify-center shrink-0">
-                        {t.name
+                        {t.studentName
                           .split(' ')
                           .map((n) => n[0])
                           .slice(0, 2)
                           .join('')}
                       </span>
                       <div>
-                        <div className="text-sm font-bold text-[#452C26]">{t.name}</div>
+                        <div className="text-sm font-bold text-[#452C26]">{t.studentName}</div>
                         <div className="text-xs text-[#2D3748]/75 flex items-center gap-1">
                           <Users className="w-3 h-3 text-[#D4933B]" aria-hidden="true" />
                           {PROFILE_LABELS[t.profile]}
@@ -404,7 +402,7 @@ export const CourseDetailPage: React.FC = () => {
         onClose={() => setEnrollOpen(false)}
         courseTitle={course.title}
         coursePrice={course.price}
-        jvPoints={course.jvPoints}
+        jvPoints={course.pointsJV}
       />
     </main>
   )

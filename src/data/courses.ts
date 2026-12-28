@@ -33,6 +33,8 @@ export interface Course {
   id: string
   slug: string
   title: string
+  /** Título curto (usado na breadcrumb, caixa 3D e busca) */
+  shortTitle: string
   tag: string
   /** Um curso pode pertencer a mais de um perfil */
   profiles: CourseProfile[]
@@ -52,6 +54,8 @@ export interface Course {
   modules: CourseModule[]
   reviews: CourseReview[]
   boxTheme: CourseBoxTheme
+  /** Biografia da docente exibida na secção "Sobre a Docente" */
+  teacherBio: string
 }
 
 export const PROFILE_LABELS: Record<CourseProfile, string> = {
@@ -66,6 +70,8 @@ export const FORMAT_LABELS: Record<CourseFormat, string> = {
 }
 
 import { COURSES_DATA } from './courses-data'
+
+export { COURSES_DATA }
 
 export const findCourseBySlug = (slug: string | undefined): Course | undefined =>
   COURSES_DATA.find((course) => course.slug === slug)
