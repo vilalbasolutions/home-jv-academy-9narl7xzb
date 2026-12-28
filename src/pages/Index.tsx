@@ -5,10 +5,12 @@ import { CoursesShowcase } from '@/components/CoursesShowcase'
 import { AboutAndComplementarySections } from '@/components/AboutAndComplementarySections'
 import { FooterTrustBar } from '@/components/FooterTrustBar'
 import { ActionModals } from '@/components/ActionModals'
-import { COURSES_DATA, type Course, type CourseProfile } from '@/data/courses'
+import { useSelectedProfile } from '@/hooks/use-selected-profile'
+import { COURSES_DATA, type Course } from '@/data/courses'
 
 const Index: React.FC = () => {
-  const [selectedProfile, setSelectedProfile] = useState<CourseProfile | null>(null)
+  // Perfil partilhado Home ↔ Catálogo (localStorage), bidirecional na navegação
+  const { selectedProfile, setSelectedProfile } = useSelectedProfile()
   const [studentAreaOpen, setStudentAreaOpen] = useState(false)
   const [consultantOpen, setConsultantOpen] = useState(false)
   const [enrollCourse, setEnrollCourse] = useState<Course | null>(null)
@@ -30,7 +32,7 @@ const Index: React.FC = () => {
   // Cursos filtrados dinamicamente em tempo real (crossfade / re-render limpo)
   const filteredCourses = useMemo(() => {
     if (!selectedProfile) return COURSES_DATA
-    return COURSES_DATA.filter((course) => course.profile === selectedProfile)
+    return COURSES_DATA.filter((course) => course.profiles.includes(selectedProfile))
   }, [selectedProfile])
 
   return (

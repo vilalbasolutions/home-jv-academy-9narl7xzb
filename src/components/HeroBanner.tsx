@@ -18,7 +18,7 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
   const profileOptions: { id: CourseProfile; label: string }[] = [
     { id: 'advogado', label: 'Sou Advogado(a)' },
     { id: 'imigrante', label: 'Sou Imigrante' },
-    { id: 'familia', label: 'Família & Mães' },
+    { id: 'familia-maes', label: 'Família & Mães' },
   ]
 
   return (

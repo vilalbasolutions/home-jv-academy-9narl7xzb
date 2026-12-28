@@ -1,4 +1,5 @@
 import React, { useState } from 'react'
+import { Link, useLocation } from 'react-router-dom'
 import { BookOpen, Menu, X, GraduationCap, ArrowRight } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { smoothScrollTo } from '@/components/SmoothScroll'
@@ -10,17 +11,24 @@ interface HeaderProps {
 
 export const Header: React.FC<HeaderProps> = ({ onOpenStudentArea, onOpenEnrollModal }) => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
+  const location = useLocation()
+  const isHome = location.pathname === '/'
 
-  const navLinks = [
-    { label: 'Cursos', targetId: 'cursos' },
-    { label: 'Conteúdos Gratuitos', targetId: 'conteudos-gratuitos' },
-    { label: 'Mentoria', targetId: 'mentoria' },
-    { label: 'Sobre a Dra. Jacqueline', targetId: 'sobre-dra-jacqueline' },
+  const navLinks: { label: string; to: string; targetId?: string }[] = [
+    { label: 'Cursos', to: '/cursos' },
+    { label: 'Conteúdos Gratuitos', to: '/', targetId: 'conteudos-gratuitos' },
+    { label: 'Mentoria', to: '/', targetId: 'mentoria' },
+    { label: 'Sobre a Dra. Jacqueline', to: '/', targetId: 'sobre-dra-jacqueline' },
   ]
 
   const handleLinkClick = (e: React.MouseEvent<HTMLAnchorElement>, targetId: string) => {
     setMobileMenuOpen(false)
-    smoothScrollTo(e, targetId)
+
+    // Na Home, mantém o scroll suave para a seção correspondente
+    if (isHome) {
+      smoothScrollTo(e, targetId)
+    }
+    // Fora da Home o anchor redireciona para a Home (comportamento padrão do <a href>)
   }
 
   return (
@@ -48,16 +56,26 @@ export const Header: React.FC<HeaderProps> = ({ onOpenStudentArea, onOpenEnrollM
 
         {/* Centro: Links de Navegação (desktop) */}
         <nav className="hidden lg:flex items-center gap-7" aria-label="Navegação principal">
-          {navLinks.map((link) => (
-            <a
-              key={link.targetId}
-              href={`#${link.targetId}`}
-              onClick={(e) => handleLinkClick(e, link.targetId)}
-              className="text-[14.5px] font-medium text-white/90 hover:text-[#D4933B] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D4933B] rounded-md px-1.5 py-1"
-            >
-              {link.label}
-            </a>
-          ))}
+          {navLinks.map((link) =>
+            link.targetId ? (
+              <a
+                key={link.label}
+                href={`#${link.targetId}`}
+                onClick={(e) => handleLinkClick(e, link.targetId!)}
+                className="text-[14.5px] font-medium text-white/90 hover:text-[#D4933B] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D4933B] rounded-md px-1.5 py-1"
+              >
+                {link.label}
+              </a>
+            ) : (
+              <Link
+                key={link.label}
+                to={link.to}
+                className="text-[14.5px] font-medium text-white/90 hover:text-[#D4933B] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D4933B] rounded-md px-1.5 py-1"
+              >
+                {link.label}
+              </Link>
+            ),
+          )}
         </nav>
 
         {/* Direita: Botões de Ação (desktop) */}
@@ -101,17 +119,29 @@ export const Header: React.FC<HeaderProps> = ({ onOpenStudentArea, onOpenEnrollM
       {mobileMenuOpen && (
         <div className="md:hidden bg-[#36221E] border-b border-[#D4933B]/25 px-5 py-6 space-y-4 animate-fade-in shadow-xl">
           <nav aria-label="Navegação mobile" className="flex flex-col gap-2">
-            {navLinks.map((link) => (
-              <a
-                key={link.targetId}
-                href={`#${link.targetId}`}
-                onClick={(e) => handleLinkClick(e, link.targetId)}
-                className="text-base font-medium text-white/95 hover:text-[#D4933B] py-2 px-2 rounded-md hover:bg-[#452C26] transition-colors flex items-center justify-between"
-              >
-                <span>{link.label}</span>
-                <ArrowRight className="w-4 h-4 text-[#D4933B]/60" />
-              </a>
-            ))}
+            {navLinks.map((link) =>
+              link.kind === 'route' ? (
+                <Link
+                  key={link.label}
+                  to={link.to}
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="text-base font-medium text-white/95 hover:text-[#D4933B] py-2 px-2 rounded-md hover:bg-[#452C26] transition-colors flex items-center justify-between"
+                >
+                  <span>{link.label}</span>
+                  <ArrowRight className="w-4 h-4 text-[#D4933B]/60" />
+                </Link>
+              ) : (
+                <a
+                  key={link.label}
+                  href={`#${link.targetId}`}
+                  onClick={(e) => handleLinkClick(e, link.targetId!)}
+                  className="text-base font-medium text-white/95 hover:text-[#D4933B] py-2 px-2 rounded-md hover:bg-[#452C26] transition-colors flex items-center justify-between"
+                >
+                  <span>{link.label}</span>
+                  <ArrowRight className="w-4 h-4 text-[#D4933B]/60" />
+                </a>
+              ),
+            )}
           </nav>
 
           <div className="pt-3 border-t border-[#D4933B]/20 flex flex-col gap-2.5">

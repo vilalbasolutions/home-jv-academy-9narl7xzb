@@ -1,4 +1,5 @@
 import React from 'react'
+import { Link } from 'react-router-dom'
 import { Star, Clock, ArrowRight, BookOpen, CheckCircle2 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Course3DBox } from '@/components/Course3DBox'
@@ -8,21 +9,19 @@ interface CoursesShowcaseProps {
   courses: Course[]
   selectedProfile: CourseProfile | null
   onClearFilter: () => void
-  onEnrollCourse: (course: Course) => void
 }
 
 export const CoursesShowcase: React.FC<CoursesShowcaseProps> = ({
   courses,
   selectedProfile,
   onClearFilter,
-  onEnrollCourse,
 }) => {
   const profileDescriptions: Record<CourseProfile, string> = {
     advogado:
       'Formações voltadas à advocacia prática contenciosa e consultiva com foco em honorários e excelência técnica.',
     imigrante:
       'Guias e treinamentos para quem planeja ou vive a transição internacional com plena regularidade jurídica.',
-    familia:
+    'familia-maes':
       'Orientações práticas para proteger direitos, patrimônio, curatelas, infância e maternidade.',
   }
 
@@ -84,9 +83,11 @@ export const CoursesShowcase: React.FC<CoursesShowcaseProps> = ({
           aria-label="Lista de cursos disponíveis"
         >
           {courses.map((course) => (
-            <div
+            <Link
               key={course.id}
+              to={`/curso/${course.slug}`}
               role="listitem"
+              aria-label={`Ver detalhes do curso ${course.title}`}
               className="group bg-white rounded-2xl border border-[#452C26]/10 shadow-[0_4px_20px_rgba(69,44,38,0.06)] hover:shadow-[0_12px_32px_rgba(69,44,38,0.14)] hover:-translate-y-1 transition-all duration-300 ease-out flex flex-col overflow-hidden"
             >
               {/* TOPO INTERNO EM DEGRADÊ BEGE/MARFIM COM CAIXA 3D CENTRALIZADA */}
@@ -187,18 +188,17 @@ export const CoursesShowcase: React.FC<CoursesShowcaseProps> = ({
                     )}
                   </div>
 
-                  {/* Botão verde-esmeralda #1E6F50 com texto branco "Matricule-se Agora" à direita */}
+                  {/* Botão verde-esmeralda #1E6F50 "Ver Detalhes / Matricular" — navega para a página de detalhes */}
                   <Button
                     type="button"
-                    onClick={() => onEnrollCourse(course)}
                     className="bg-[#1E6F50] hover:bg-[#175A42] text-white font-semibold text-xs sm:text-sm h-11 px-4 sm:px-5 rounded-xl shadow-md transition-all hover:scale-[1.02] active:scale-[0.98] shrink-0 focus-visible:ring-[#1E6F50]"
                   >
-                    <span>Matricule-se Agora</span>
+                    <span>Ver Detalhes / Matricular</span>
                     <ArrowRight className="w-3.5 h-3.5 ml-1.5" />
                   </Button>
                 </div>
               </div>
-            </div>
+            </Link>
           ))}
         </div>
 
