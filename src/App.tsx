@@ -11,6 +11,9 @@ import { CourseDetailPage } from './pages/CourseDetailPage'
 import { FreeContentsPage } from './pages/FreeContentsPage'
 import { ContentDetailPage } from './pages/ContentDetailPage'
 import { AdminContentsPage } from './pages/AdminContentsPage'
+import { AdminPage } from './pages/AdminPage'
+import { CheckoutPage } from './pages/CheckoutPage'
+import { StudentAreaPage } from './pages/StudentAreaPage'
 
 // ONLY IMPORT AND RENDER WORKING PAGES, NEVER ADD PLACEHOLDER COMPONENTS OR PAGES IN THIS FILE
 // AVOID REMOVING ANY CONTEXT PROVIDERS FROM THIS FILE (e.g. TooltipProvider, Toaster, Sonner)
@@ -28,6 +31,9 @@ const App = () => (
           <Route path="/conteudos-gratuitos" element={<FreeContentsPage />} />
           <Route path="/conteudo/:slug" element={<ContentDetailPage />} />
           <Route path="/admin/conteudos" element={<AdminContentsPage />} />
+          <Route path="/checkout/:cursoId" element={<CheckoutPage />} />
+          <Route path="/area-do-aluno" element={<StudentAreaPage />} />
+          <Route path="/admin" element={<AdminPage />} />
           {/* ADD ALL CUSTOM ROUTES MUST BE ADDED HERE */}
         </Route>
         <Route path="*" element={<NotFound />} />

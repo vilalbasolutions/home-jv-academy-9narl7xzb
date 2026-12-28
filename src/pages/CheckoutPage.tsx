@@ -25,6 +25,7 @@ import {
   eurToPoints,
 } from '@/lib/jvPoints'
 import { Coins, ShieldCheck, Sparkles, Loader2, Lock } from 'lucide-react'
+import { createOrder } from '@/services/jvOrdersService'
 
 export function CheckoutPage() {
   const { cursoId } = useParams()
@@ -89,7 +90,18 @@ export function CheckoutPage() {
         await redeemPoints(pointsUsed, `Checkout ${course.slug} (−${formatEur(discountEur)})`)
       }
       if (user) {
-        await creditPurchase(user.id, finalEur, course.slug)
+        await creditPurchase(finalEur, course.slug)
+        // Pedido "Pendente de Faturação Manual" visível no /admin
+        await createOrder({
+          user: user.id,
+          courseSlug: course.slug,
+          courseTitle: course.title,
+          amountEur: finalEur,
+          pointsUsed,
+          pointsEarned,
+          customerName: user.name || user.email,
+          paymentMethod: 'Cartão de crédito (simulado)',
+        })
       }
       setDone(true)
       if (user) {
