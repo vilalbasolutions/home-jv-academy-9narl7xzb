@@ -21,8 +21,10 @@ import {
 import { Button } from '@/components/ui/button'
 import { Course3DBox } from '@/components/Course3DBox'
 import { cn } from '@/lib/utils'
-import { COURSES_DATA, PROFILE_LABELS, type Course } from '@/data/courses'
+import { COURSES_DATA, FORMAT_LABELS, PROFILE_LABELS, type Course } from '@/data/courses'
 import { EnrollIntentModal } from '@/components/EnrollIntentModal'
+import { CoursePresentationVideo } from '@/components/CoursePresentationVideo'
+import { useCourseVideo } from '@/hooks/use-course-video'
 
 /* ─── Sub-componentes ──────────────────────────────────────────────────── */
 
@@ -115,10 +117,8 @@ const ModuleAccordion: React.FC<{ modules: Course['modules'] }> = ({ modules }) 
 const PurchaseCard: React.FC<{ course: Course; onEnroll: () => void }> = ({ course, onEnroll }) => {
   const inclusions = [
     { icon: Zap, label: 'Acesso imediato ao conteúdo' },
-    ...(course.format === 'formacao-completa'
-      ? [{ icon: FileBadge, label: 'Certificado de Conclusão em PDF' }]
-      : []),
-    { icon: Download, label: 'Modelos/Checklists para download' },
+    { icon: FileBadge, label: 'Certificado em PDF' },
+    { icon: Download, label: 'Materiais de Apoio (PDFs, minutas e checklists)' },
     { icon: ShieldCheck, label: 'Garantia de 7 dias' },
     { icon: Coins, label: `Acúmulo de ${course.pointsJV} Pontos de Fidelidade JV` },
   ]
@@ -174,6 +174,7 @@ const PurchaseCard: React.FC<{ course: Course; onEnroll: () => void }> = ({ cour
 export const CourseDetailPage: React.FC = () => {
   const { slug } = useParams<{ slug: string }>()
   const [enrollOpen, setEnrollOpen] = useState(false)
+  const { videoUrl, loading: videoLoading } = useCourseVideo(slug)
 
   const course = COURSES_DATA.find((c) => c.slug === slug)
 
@@ -240,7 +241,7 @@ export const CourseDetailPage: React.FC = () => {
               </h1>
 
               <p className="text-[#FAF8F5]/90 text-sm sm:text-base leading-relaxed max-w-2xl">
-                {course.objective}
+                {course.subtitle}
               </p>
 
               <div className="flex items-center gap-2 flex-wrap">
@@ -264,14 +265,18 @@ export const CourseDetailPage: React.FC = () => {
               <div className="inline-flex items-center gap-2 bg-[#D4933B]/15 border border-[#D4933B]/45 rounded-xl px-4 py-2.5">
                 <Sparkles className="w-4 h-4 text-[#D4933B]" aria-hidden="true" />
                 <span className="text-sm font-semibold text-[#E5AF61]">
-                  Ganhe +{course.pointsJV} pontos JV ao concluir este curso
+                  +{course.pointsJV} Pontos JV ao concluir este curso
                 </span>
               </div>
             </div>
 
-            {/* Direita: caixa 3D em destaque */}
-            <div className="lg:col-span-5 flex justify-center lg:justify-end">
-              <Course3DBox course={course} />
+            {/* Direita: vídeo de apresentação da Dra. Jacqueline */}
+            <div className="lg:col-span-5 w-full">
+              <CoursePresentationVideo
+                videoUrl={videoUrl}
+                title={course.title}
+                loading={videoLoading}
+              />
             </div>
           </div>
         </div>
@@ -282,14 +287,28 @@ export const CourseDetailPage: React.FC = () => {
         <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
           {/* Coluna principal (65%) */}
           <div className="lg:col-span-8 space-y-12 lg:space-y-14 min-w-0">
-            {/* O que vai aprender */}
+            {/* Sobre o curso & o que vai aprender */}
             <section aria-labelledby="o-que-vai-aprender">
               <h2
                 id="o-que-vai-aprender"
                 className="font-serif font-bold text-2xl sm:text-3xl text-[#452C26] mb-5"
               >
-                O que vai aprender
+                Sobre o Curso &amp; O Que Vai Aprender
               </h2>
+              <div className="space-y-4 mb-6 text-sm sm:text-base text-[#2D3748] leading-relaxed">
+                <p>{course.objective}</p>
+                <p>
+                  <strong className="text-[#452C26]">Público-alvo:</strong> {course.profileLabel}.{' '}
+                  <strong className="text-[#452C26]">Formato:</strong>{' '}
+                  {FORMAT_LABELS[course.format]} · {course.hours}h de conteúdo · nível{' '}
+                  {course.level.toLowerCase()}.
+                </p>
+                <p>
+                  <strong className="text-[#452C26]">Benefícios práticos:</strong> peças e minutas
+                  prontas para usar no seu dia a dia profissional, com estratégia processual
+                  comentada pela Dra. Jacqueline.
+                </p>
+              </div>
               <ul className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-3">
                 {course.learn.map((item) => (
                   <li key={item} className="flex items-start gap-2.5 text-sm text-[#2D3748]">
@@ -306,7 +325,7 @@ export const CourseDetailPage: React.FC = () => {
                 id="conteudo-programatico"
                 className="font-serif font-bold text-2xl sm:text-3xl text-[#452C26] mb-5"
               >
-                Conteúdo Programático / Módulos
+                Conteúdo Programático Detalhado
               </h2>
               <ModuleAccordion modules={course.modules} />
             </section>
@@ -356,7 +375,7 @@ export const CourseDetailPage: React.FC = () => {
                 id="avaliacoes"
                 className="font-serif font-bold text-2xl sm:text-3xl text-[#452C26] mb-5"
               >
-                Avaliações e Depoimentos dos Alunos
+                Avaliações dos Alunos
               </h2>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
                 {course.reviews.map((t) => (
