@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-28T16:28:17.310Z",
+  "generatedAt": "2026-12-28T16:40:12.297Z",
   "collections": [
     {
       "name": "users",
@@ -456,6 +456,12 @@
           "required": false,
           "system": false,
           "autodateTriggers": ["onCreate", "onUpdate"]
+        },
+        {
+          "name": "invoice_pdf",
+          "type": "file",
+          "required": false,
+          "system": false
         }
       ],
       "indexes": [

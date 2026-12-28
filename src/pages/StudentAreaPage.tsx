@@ -13,7 +13,7 @@ import {
   type JvAccount,
   type JvLedgerEntry,
 } from '@/services/jvPointsService'
-import { listOrdersByUser, type JvOrder } from '@/services/jvOrdersService'
+import { listOrdersByUser, invoicePdfUrl, type JvOrder } from '@/services/jvOrdersService'
 import { COURSES_DATA, type Course } from '@/data/courses'
 import { formatEur, formatPoints, pointsToEur } from '@/lib/jvPoints'
 import {
@@ -44,12 +44,7 @@ const formatDateTime = (value: string): string => {
   }).format(date)
 }
 
-const fileUrl = (record: JvOrder): string | null => {
-  if (!record.invoice_pdf) return null
-  const base = (import.meta.env.VITE_POCKETBASE_URL ?? '').replace(/\/$/, '')
-  if (base) return `${base}/api/files/${record.id}/${record.invoice_pdf}`
-  return null
-}
+const fileUrl = (record: JvOrder): string | null => invoicePdfUrl(record)
 
 /** Acesso liberado = pedido registrado (pagamento confirmado no checkout). */
 const ownedCourses = (orders: JvOrder[]): Course[] =>

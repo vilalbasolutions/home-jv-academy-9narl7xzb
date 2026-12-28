@@ -17,6 +17,7 @@ export interface JvOrder {
   payment_method?: string
   invoice_number?: string
   invoiced_at?: string
+  invoice_pdf?: string
   created: string
   updated: string
 }
@@ -66,10 +67,30 @@ export async function listOrdersByUser(userId: string): Promise<JvOrder[]> {
   return res.items as unknown as JvOrder[]
 }
 
-export async function markOrderInvoiced(orderId: string, invoiceNumber: string): Promise<void> {
-  await pb.collection('jv_orders').update(orderId, {
+/** URL público do PDF da fatura (ou null se o pedido não tiver PDF). */
+export function invoicePdfUrl(order: Pick<JvOrder, 'id' | 'invoice_pdf'>): string | null {
+  if (!order.invoice_pdf) return null
+  return pb.files.getURL(
+    { id: order.id, collectionId: '', collectionName: 'jv_orders' },
+    order.invoice_pdf,
+  )
+}
+
+/**
+ * Marca o pedido como "Fatura Emitida", guardando o número e — opcionalmente —
+ * o PDF da fatura enviado pela secretaria.
+ */
+export async function markOrderInvoiced(
+  orderId: string,
+  invoiceNumber: string,
+  invoicePdf?: File | null,
+): Promise<void> {
+  const data: Record<string, unknown> = {
     status: 'fatura_emitida',
     invoice_number: invoiceNumber,
     invoiced_at: new Date().toISOString(),
-  })
+  }
+  await pb
+    .collection('jv_orders')
+    .update(orderId, data, invoicePdf ? { invoice_pdf: invoicePdf } : undefined)
 }

@@ -58,7 +58,7 @@ const EMPTY_FORM: ContentForm = {
 const inputClass =
   'w-full rounded-lg border border-warmBeige bg-white px-3 py-2 text-sm text-lead focus:border-gold focus:outline-none focus:ring-2 focus:ring-gold/40'
 
-export function AdminContentsPage() {
+export function AdminContentsPage({ embedded = false }: { embedded?: boolean } = {}) {
   const { toast } = useToast()
   const [contents, setContents] = useState<FreeContent[]>([])
   const [comments, setComments] = useState<ContentComment[]>([])
@@ -230,18 +230,20 @@ export function AdminContentsPage() {
   )
 
   return (
-    <div className="min-h-dvh bg-ivory">
-      <Header />
-      <main className="mx-auto max-w-5xl px-4 py-10 sm:px-6 sm:py-14">
+    <div className={embedded ? '' : 'min-h-dvh bg-ivory'}>
+      {!embedded && <Header />}
+      <main className={embedded ? '' : 'mx-auto max-w-5xl px-4 py-10 sm:px-6 sm:py-14'}>
         <div className="flex flex-wrap items-end justify-between gap-4">
-          <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.25em] text-gold">
-              Painel de Administração
-            </p>
-            <h1 className="mt-2 font-serif text-3xl font-bold text-coffee sm:text-4xl">
-              Conteúdos Gratuitos
-            </h1>
-          </div>
+          {!embedded && (
+            <div>
+              <p className="text-xs font-semibold uppercase tracking-[0.25em] text-gold">
+                Painel de Administração
+              </p>
+              <h1 className="mt-2 font-serif text-3xl font-bold text-coffee sm:text-4xl">
+                Conteúdos Gratuitos
+              </h1>
+            </div>
+          )}
           <Button
             type="button"
             onClick={() => (showForm ? resetForm() : setShowForm(true))}
@@ -512,14 +514,19 @@ export function AdminContentsPage() {
           </div>
         </section>
 
-        <p className="mt-12 text-center text-sm text-lead-light">
-          Ver a página pública:{' '}
-          <Link to="/conteudos-gratuitos" className="font-semibold text-gold-hover hover:underline">
-            /conteudos-gratuitos
-          </Link>
-        </p>
+        {!embedded && (
+          <p className="mt-12 text-center text-sm text-lead-light">
+            Ver a página pública:{' '}
+            <Link
+              to="/conteudos-gratuitos"
+              className="font-semibold text-gold-hover hover:underline"
+            >
+              /conteudos-gratuitos
+            </Link>
+          </p>
+        )}
       </main>
-      <FooterTrustBar />
+      {!embedded && <FooterTrustBar />}
     </div>
   )
 }
