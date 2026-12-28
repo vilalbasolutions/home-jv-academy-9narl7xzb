@@ -219,7 +219,7 @@ export function ContentDetailPage() {
               </p>
               <div className="mt-5 flex flex-col items-center gap-6 sm:flex-row">
                 <div className="w-40 shrink-0 sm:w-44">
-                  <Course3DBox course={relatedCourse} size="sm" />
+                  <Course3DBox course={relatedCourse} />
                 </div>
                 <div className="flex-1 text-center sm:text-left">
                   <h2 className="font-serif text-xl font-semibold sm:text-2xl">
