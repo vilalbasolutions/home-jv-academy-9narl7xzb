@@ -16,7 +16,7 @@ export const Header: React.FC<HeaderProps> = ({ onOpenStudentArea, onOpenEnrollM
 
   const navLinks: { label: string; to: string; targetId?: string; kind?: 'route' }[] = [
     { label: 'Cursos', to: '/cursos' },
-    { label: 'Conteúdos Gratuitos', to: '/', targetId: 'conteudos-gratuitos' },
+    { label: 'Conteúdos Gratuitos', to: '/conteudos-gratuitos', kind: 'route' },
     { label: 'Mentoria', to: '/', targetId: 'mentoria' },
     { label: 'Sobre a Dra. Jacqueline', to: '/', targetId: 'sobre-dra-jacqueline' },
   ]

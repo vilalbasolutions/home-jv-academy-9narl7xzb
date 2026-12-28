@@ -8,6 +8,9 @@ import NotFound from './pages/NotFound'
 import Layout from './components/Layout'
 import { CatalogPage } from './pages/CatalogPage'
 import { CourseDetailPage } from './pages/CourseDetailPage'
+import { FreeContentsPage } from './pages/FreeContentsPage'
+import { ContentDetailPage } from './pages/ContentDetailPage'
+import { AdminContentsPage } from './pages/AdminContentsPage'
 
 // ONLY IMPORT AND RENDER WORKING PAGES, NEVER ADD PLACEHOLDER COMPONENTS OR PAGES IN THIS FILE
 // AVOID REMOVING ANY CONTEXT PROVIDERS FROM THIS FILE (e.g. TooltipProvider, Toaster, Sonner)
@@ -22,6 +25,9 @@ const App = () => (
           <Route path="/" element={<Index />} />
           <Route path="/cursos" element={<CatalogPage />} />
           <Route path="/curso/:slug" element={<CourseDetailPage />} />
+          <Route path="/conteudos-gratuitos" element={<FreeContentsPage />} />
+          <Route path="/conteudo/:slug" element={<ContentDetailPage />} />
+          <Route path="/admin/conteudos" element={<AdminContentsPage />} />
           {/* ADD ALL CUSTOM ROUTES MUST BE ADDED HERE */}
         </Route>
         <Route path="*" element={<NotFound />} />
