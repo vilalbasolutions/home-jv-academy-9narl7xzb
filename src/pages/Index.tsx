@@ -1,6 +1,7 @@
 import React, { useState, useMemo, useEffect } from 'react'
 import { Header } from '@/components/Header'
 import { HeroBanner } from '@/components/HeroBanner'
+import { WelcomeSection } from '@/components/WelcomeSection'
 import { CoursesShowcase } from '@/components/CoursesShowcase'
 import { AboutAndComplementarySections } from '@/components/AboutAndComplementarySections'
 import { FooterTrustBar } from '@/components/FooterTrustBar'
@@ -51,6 +52,9 @@ const Index: React.FC = () => {
           onSelectProfile={handleSelectProfile}
           onOpenConsultantModal={() => setConsultantOpen(true)}
         />
+
+        {/* 2.5 Secção de Boas-Vindas (Marfim, player editorial + mensagem da Dra. Jacqueline) */}
+        <WelcomeSection />
 
         {/* 3. Vitrine "Formações em Destaque" com cartões, caixas 3D, estrelas e botão esmeralda */}
         <CoursesShowcase
