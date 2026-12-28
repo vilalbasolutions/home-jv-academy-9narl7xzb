@@ -1,37 +1,44 @@
-import { useCallback, useEffect, useState } from 'react'
-import type { CourseProfile } from '@/data/courses'
+import { useMemo } from 'react'
+import { useAudiences } from '@/hooks/use-audiences'
 
 const STORAGE_KEY = 'jv-academy-selected-profile'
 
 /**
  * Estado partilhado do filtro de perfil entre a Home e o catálogo:
+ * - Guarda o SLUG do público (`audiences.slug`), não mais o tipo estático;
  * - Persistido em localStorage (a Home guarda a escolha do utilizador);
  * - Sincronizado entre abas/visualizações pelo evento `storage`;
- * - Nos dois sentidos: mudar na Home reflete no catálogo e vice-versa.
+ * - Quando o público salvo deixa de existir no banco, o filtro volta a "todos".
  */
 export const useSelectedProfile = () => {
-  const [selectedProfile, setSelectedProfile] = useState<CourseProfile | null>(() => {
+  const { audiences } = useAudiences()
+
+  const [selectedProfile, setSelectedProfileState] = useState<string | null>(() => {
     if (typeof window === 'undefined') return null
     const stored = window.localStorage.getItem(STORAGE_KEY)
-    return stored === 'advogado' || stored === 'imigrante' || stored === 'familia-maes'
-      ? stored
-      : null
+    return stored ? stored : null
   })
+
+  // Se o slug persistido já não existir entre os públicos ativos, limpa o filtro
+  useEffect(() => {
+    if (!selectedProfile) return
+    if (audiences.some((a) => a.slug === selectedProfile)) return
+    setSelectedProfileState(null)
+    window.localStorage.removeItem(STORAGE_KEY)
+  }, [audiences, selectedProfile])
 
   useEffect(() => {
     const onStorage = (event: StorageEvent) => {
       if (event.key !== STORAGE_KEY) return
       const value = event.newValue
-      setSelectedProfile(
-        value === 'advogado' || value === 'imigrante' || value === 'familia-maes' ? value : null,
-      )
+      setSelectedProfileState(value || null)
     }
     window.addEventListener('storage', onStorage)
     return () => window.removeEventListener('storage', onStorage)
   }, [])
 
-  const setProfile = useCallback((profile: CourseProfile | null) => {
-    setSelectedProfile(profile)
+  const setSelectedProfile = useCallback((profile: string | null) => {
+    setSelectedProfileState(profile)
     if (profile) {
       window.localStorage.setItem(STORAGE_KEY, profile)
     } else {
@@ -39,5 +46,11 @@ export const useSelectedProfile = () => {
     }
   }, [])
 
-  return { selectedProfile, setSelectedProfile: setProfile }
+  /** Nome do público ativo para exibir em UI ("Filtro ativo: X"). */
+  const selectedProfileLabel = useMemo(
+    () => audiences.find((a) => a.slug === selectedProfile)?.nome ?? selectedProfile,
+    [audiences, selectedProfile],
+  )
+
+  return { selectedProfile, setSelectedProfile, selectedProfileLabel }
 }
