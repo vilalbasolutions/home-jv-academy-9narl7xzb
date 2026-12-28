@@ -4,17 +4,19 @@ import { Header } from '@/components/Header'
 import { FooterTrustBar } from '@/components/FooterTrustBar'
 import { AdminContentsPage } from '@/pages/AdminContentsPage'
 import { InvoicingTab } from '@/components/admin/InvoicingTab'
+import { AudiencesManager } from '@/components/admin/AudiencesManager'
 import { Button } from '@/components/ui/button'
 import { COURSES_DATA } from '@/data/courses'
-import { BellRing, BookOpen, Megaphone, Star } from 'lucide-react'
+import { BellRing, BookOpen, Megaphone, Settings, Star } from 'lucide-react'
 
-type AdminTab = 'faturacao' | 'cursos' | 'conteudos' | 'avaliacoes'
+type AdminTab = 'faturacao' | 'cursos' | 'conteudos' | 'avaliacoes' | 'sistema'
 
 const SIDEBAR_LINKS: { id: AdminTab; label: string; icon: React.ElementType }[] = [
   { id: 'faturacao', label: 'Faturação Pendente', icon: BellRing },
   { id: 'cursos', label: 'Gerir Cursos', icon: BookOpen },
   { id: 'conteudos', label: 'Conteúdos Gratuitos', icon: Megaphone },
   { id: 'avaliacoes', label: 'Moderar Avaliações', icon: Star },
+  { id: 'sistema', label: 'Sistema & Configurações', icon: Settings },
 ]
 
 const TAB_LABELS: Record<AdminTab, string> = {
@@ -22,6 +24,7 @@ const TAB_LABELS: Record<AdminTab, string> = {
   cursos: 'Gerir Cursos',
   conteudos: 'Conteúdos Gratuitos',
   avaliacoes: 'Moderar Avaliações',
+  sistema: 'Sistema & Configurações',
 }
 
 /* ─── Aba: Gerir Cursos ────────────────────────────────────────────────── */
@@ -177,6 +180,7 @@ export function AdminPage() {
             {tab === 'cursos' && <CoursesTab />}
             {tab === 'conteudos' && <AdminContentsPage embedded />}
             {tab === 'avaliacoes' && <ReviewsTab />}
+            {tab === 'sistema' && <AudiencesManager />}
           </div>
         </div>
       </main>

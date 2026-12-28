@@ -1,5 +1,12 @@
 import pb from '@/lib/pocketbase/client'
 
+/** Fallback estático usado quando o banco não responde (nunca deixar filtros vazios). */
+export const FALLBACK_AUDIENCES: Audience[] = [
+  { id: 'advogados', nome: 'Sou Advogado(a)', slug: 'advogados', ativo: true, ordem: 1 },
+  { id: 'imigrantes', nome: 'Sou Imigrante', slug: 'imigrantes', ativo: true, ordem: 2 },
+  { id: 'familia-maes', nome: 'Família & Mães', slug: 'familia-maes', ativo: true, ordem: 3 },
+]
+
 /** Público-alvo da coleção `audiences` (editável no /admin). */
 export interface Audience {
   id: string
