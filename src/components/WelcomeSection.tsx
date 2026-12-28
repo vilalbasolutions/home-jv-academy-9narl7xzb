@@ -21,7 +21,7 @@ const VIDEO_THUMBNAIL_URL =
   'https://img.usecurling.com/p/1280/720?q=lawyer%20woman%20portrait&color=orange'
 const VIDEO_THUMBNAIL_URL_2X =
   'https://img.usecurling.com/p/1280/720?q=lawyer%20woman%20portrait&color=orange'
-const VIDEO_DURATION = '05:32'
+const VIDEO_DURATION = '01:45'
 
 export const WelcomeSection: React.FC = () => {
   const [videoModalOpen, setVideoModalOpen] = useState(false)
@@ -43,15 +43,16 @@ export const WelcomeSection: React.FC = () => {
       />
 
       <div ref={ref} className={`max-w-7xl mx-auto ${inView ? 'animate-fade-in-up' : 'opacity-0'}`}>
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-10 lg:gap-14 items-center">
-          {/* ══ COLUNA ESQUERDA — PLAYER DE VÍDEO ══ */}
-          <div className="order-1 w-full">
-            <div className="relative w-full max-w-[640px] mx-auto lg:mx-0 aspect-video rounded-2xl overflow-hidden border border-[#D4933B] shadow-[0_8px_28px_rgba(69,44,38,0.12)] bg-[#452C26]">
+        {/* Card compacto: ~1/3 da largura (player) + coluna de texto maior (~2/3) */}
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 lg:gap-12 xl:gap-14 items-center">
+          {/* ══ COLUNA ESQUERDA — PLAYER DE VÍDEO COMPACTO (1/3) ══ */}
+          <div className="order-1 w-full max-w-[340px] mx-auto lg:mx-0 lg:max-w-none">
+            <div className="relative w-full aspect-video rounded-2xl overflow-hidden border border-[#D4933B] shadow-[0_8px_28px_rgba(69,44,38,0.12)] bg-[#452C26]">
               {/* Miniatura da Dra. Jacqueline (mesma foto do HeroBanner, moldura 16:9) */}
               <img
                 src={VIDEO_THUMBNAIL_URL}
                 srcSet={`${VIDEO_THUMBNAIL_URL_2X} 1280w`}
-                sizes="(max-width: 1024px) 100vw, 600px"
+                sizes="(max-width: 1024px) 100vw, 360px"
                 alt="Miniatura do vídeo de boas-vindas com a Dra. Jacqueline Jabour Vilalba"
                 width={1280}
                 height={720}
@@ -77,31 +78,31 @@ export const WelcomeSection: React.FC = () => {
                 aria-label={`Reproduzir mensagem de boas-vindas da Dra. Jacqueline Jabour Vilalba, duração ${VIDEO_DURATION}`}
                 className="group absolute inset-0 flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D4933B] focus-visible:ring-offset-2 focus-visible:ring-offset-[#FAF8F5] rounded-2xl"
               >
-                <span className="relative flex items-center justify-center w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-[#D4933B] text-[#1E120F] shadow-[0_6px_24px_rgba(212,147,59,0.5)] transition-transform duration-200 ease-out group-hover:scale-105 group-active:scale-95 motion-safe:group-hover:scale-105">
+                <span className="relative flex items-center justify-center w-12 h-12 sm:w-14 sm:h-14 rounded-full bg-[#D4933B] text-[#1E120F] shadow-[0_6px_24px_rgba(212,147,59,0.5)] transition-transform duration-200 ease-out group-hover:scale-105 group-active:scale-95 motion-safe:group-hover:scale-105">
                   {/* Halo suave ao redor do play */}
                   <span
                     className="absolute inset-0 rounded-full bg-[#D4933B]/30 blur-md pointer-events-none"
                     aria-hidden="true"
                   />
-                  <Play className="relative w-7 h-7 sm:w-9 sm:h-9 fill-[#1E120F] text-[#1E120F] translate-x-0.5" />
+                  <Play className="relative w-5 h-5 sm:w-6 sm:h-6 fill-[#1E120F] text-[#1E120F] translate-x-0.5" />
                 </span>
               </button>
 
               {/* Etiqueta de duração no canto inferior direito */}
-              <div className="absolute bottom-3 right-3 inline-flex items-center gap-1.5 bg-[#1E120F]/80 backdrop-blur-sm text-white text-xs font-semibold px-2.5 py-1.5 rounded-md border border-[#D4933B]/40">
-                <Clock className="w-3.5 h-3.5 text-[#D4933B]" aria-hidden="true" />
+              <div className="absolute bottom-2.5 right-2.5 inline-flex items-center gap-1 bg-[#1E120F]/80 backdrop-blur-sm text-white text-[11px] font-semibold px-2 py-1 rounded-md border border-[#D4933B]/40">
+                <Clock className="w-3 h-3 text-[#D4933B]" aria-hidden="true" />
                 <span>{VIDEO_DURATION}</span>
               </div>
 
               {/* Legenda curta no canto inferior esquerdo */}
-              <div className="absolute bottom-3 left-3 text-[11px] sm:text-xs font-medium text-white/90 bg-[#1E120F]/60 backdrop-blur-sm px-2.5 py-1.5 rounded-md border border-white/10">
+              <div className="absolute bottom-2.5 left-2.5 text-[10px] sm:text-[11px] font-medium text-white/90 bg-[#1E120F]/60 backdrop-blur-sm px-2 py-1 rounded-md border border-white/10">
                 Mensagem de Boas-Vindas
               </div>
             </div>
           </div>
 
-          {/* ══ COLUNA DIREITA — TEXTO EDITORIAL ══ */}
-          <div className="order-2 flex flex-col items-start space-y-5 sm:space-y-6">
+          {/* ══ COLUNA DIREITA — TEXTO EDITORIAL (2/3) ══ */}
+          <div className="order-2 lg:col-span-2 flex flex-col items-start space-y-5 sm:space-y-6">
             {/* Selo dourado */}
             <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#D4933B] text-[#1E120F] text-xs font-bold tracking-[0.14em] uppercase shadow-sm">
               <Sparkles className="w-3.5 h-3.5" aria-hidden="true" />
