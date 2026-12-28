@@ -1,0 +1,366 @@
+import { useEffect, useMemo, useState } from 'react'
+import { Link, useNavigate, useParams } from 'react-router-dom'
+import { Header } from '@/components/Header'
+import { FooterTrustBar } from '@/components/FooterTrustBar'
+import { Button } from '@/components/ui/button'
+import { Switch } from '@/components/ui/switch'
+import { Input } from '@/components/ui/input'
+import { Label } from '@/components/ui/label'
+import { Course3DBox } from '@/components/Course3DBox'
+import { findCourseBySlug, type Course } from '@/data/courses'
+import { useAuth } from '@/hooks/use-auth'
+import {
+  getJvAccount,
+  redeemPoints,
+  creditPurchase,
+  type JvAccount,
+} from '@/services/jvPointsService'
+import {
+  POINT_VALUE_EUR,
+  formatEur,
+  formatPoints,
+  pointsToEur,
+  redeemableEur,
+  maxRedeemEur,
+  eurToPoints,
+} from '@/lib/jvPoints'
+import { Coins, ShieldCheck, Sparkles, Loader2, Lock } from 'lucide-react'
+
+export function CheckoutPage() {
+  const { cursoId } = useParams()
+  const navigate = useNavigate()
+  const course: Course | undefined = useMemo(() => findCourseBySlug(cursoId ?? ''), [cursoId])
+  const { user, loading: authLoading } = useAuth()
+  const [account, setAccount] = useState<JvAccount | null>(null)
+  const [applyPoints, setApplyPoints] = useState(false)
+  const [processing, setProcessing] = useState(false)
+  const [done, setDone] = useState(false)
+
+  const priceEur = course?.price ?? 0
+  const balance = account?.balance ?? 0
+
+  // Desconto efetivo: limitado a 25% do total, ao valor do saldo e ao próprio total
+  const discountEur = applyPoints ? redeemableEur(balance, priceEur) : 0
+  const discountMaxEur = maxRedeemEur(priceEur)
+  const finalEur = Math.max(0, priceEur - discountEur)
+  const pointsUsed = Math.ceil(discountEur / POINT_VALUE_EUR)
+  const pointsEarned = eurToPoints(finalEur) // 1 € pago = 1 Ponto JV
+  const remainingPoints = Math.max(0, balance - pointsUsed)
+
+  useEffect(() => {
+    let active = true
+    if (!user) {
+      setAccount(null)
+      return
+    }
+    getJvAccount(user.id)
+      .then((acc) => {
+        if (active) setAccount(acc)
+      })
+      .catch(() => undefined)
+    return () => {
+      active = false
+    }
+  }, [user])
+
+  if (!course) {
+    return (
+      <div className="min-h-dvh bg-[#FAF8F5]">
+        <Header />
+        <main className="max-w-3xl mx-auto px-4 py-20 text-center space-y-4">
+          <h1 className="font-serif text-2xl font-bold text-[#452C26]">Curso não encontrado</h1>
+          <p className="text-sm text-[#2D3748]">
+            Verifique o endereço ou volte ao catálogo de formações.
+          </p>
+          <Button asChild className="bg-[#1E6F50] hover:bg-[#175A42] text-white">
+            <Link to="/cursos">Ver catálogo</Link>
+          </Button>
+        </main>
+        <FooterTrustBar />
+      </div>
+    )
+  }
+
+  const handlePay = async () => {
+    if (processing) return
+    setProcessing(true)
+    try {
+      if (user && applyPoints && discountEur > 0) {
+        await redeemPoints(pointsUsed, `Checkout ${course.slug} (−${formatEur(discountEur)})`)
+      }
+      if (user) {
+        await creditPurchase(user.id, finalEur, course.slug)
+      }
+      setDone(true)
+      if (user) {
+        const acc = await getJvAccount(user.id)
+        setAccount(acc)
+      }
+    } catch (_) {
+      // segue para a confirmação mesmo se o crédito falhar
+      setDone(true)
+    } finally {
+      setProcessing(false)
+    }
+  }
+
+  if (done) {
+    return (
+      <div className="min-h-dvh bg-[#FAF8F5]">
+        <Header />
+        <main className="max-w-2xl mx-auto px-4 py-20 text-center space-y-5">
+          <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-[#1E6F50]/15">
+            <Sparkles className="h-8 w-8 text-[#1E6F50]" />
+          </div>
+          <h1 className="font-serif text-3xl font-bold text-[#452C26]">Compra confirmada!</h1>
+          <p className="text-sm text-[#2D3748]">
+            Recebemos o pagamento de <strong>{formatEur(finalEur)}</strong> do curso{' '}
+            <strong>{course.title}</strong>. Você ganhou{' '}
+            <strong className="text-[#1E6F50]">{formatPoints(pointsEarned)}</strong>.
+          </p>
+          <div className="flex flex-wrap justify-center gap-3 pt-2">
+            <Button asChild className="bg-[#1E6F50] hover:bg-[#175A42] text-white">
+              <Link to="/area-do-aluno">Ver meus Pontos JV</Link>
+            </Button>
+            <Button asChild variant="outline" className="border-[#452C26] text-[#452C26]">
+              <Link to="/cursos">Continuar aprendendo</Link>
+            </Button>
+          </div>
+        </main>
+        <FooterTrustBar />
+      </div>
+    )
+  }
+
+  return (
+    <div className="min-h-dvh bg-[#FAF8F5]">
+      <Header />
+      <main className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-10 lg:py-14">
+        <nav aria-label="Trilha de navegação" className="text-xs text-[#2D3748]/70 mb-6">
+          <Link to="/cursos" className="hover:text-[#D4933B]">
+            Cursos
+          </Link>
+          <span className="mx-2">/</span>
+          <Link to={`/curso/${course.slug}`} className="hover:text-[#D4933B]">
+            {course.title}
+          </Link>
+          <span className="mx-2">/</span>
+          <span className="font-semibold text-[#452C26]">Checkout</span>
+        </nav>
+
+        <h1 className="font-serif text-3xl sm:text-4xl font-bold text-[#452C26]">
+          Finalizar matrícula
+        </h1>
+        <p className="mt-2 text-sm text-[#2D3748] max-w-2xl">
+          Revise o pedido, aplique seus Pontos JV (se quiser) e confirme. O acesso é liberado
+          imediatamente após o pagamento.
+        </p>
+
+        <div className="mt-10 grid grid-cols-1 lg:grid-cols-5 gap-8 items-start">
+          {/* Coluna esquerda: curso + dados */}
+          <div className="lg:col-span-3 space-y-8">
+            <section
+              aria-labelledby="resumo-curso"
+              className="rounded-2xl border border-[#452C26]/10 bg-white p-6 shadow-sm"
+            >
+              <h2 id="resumo-curso" className="font-serif text-xl font-bold text-[#452C26] mb-4">
+                Seu curso
+              </h2>
+              <div className="flex items-center gap-4">
+                <div className="w-28 shrink-0 rounded-xl bg-gradient-to-b from-[#FAF8F5] to-[#F0E6D8] border border-[#F0E6D8] p-3">
+                  <Course3DBox course={course} />
+                </div>
+                <div>
+                  <p className="text-[11px] font-bold uppercase tracking-wider text-[#D4933B]">
+                    {course.tag}
+                  </p>
+                  <h3 className="font-serif text-lg font-bold text-[#452C26] leading-snug">
+                    {course.title}
+                  </h3>
+                  <p className="mt-1 text-xs text-[#2D3748]">
+                    {course.hours}h de conteúdo certificado
+                  </p>
+                </div>
+              </div>
+            </section>
+
+            <section
+              aria-labelledby="dados-pagamento"
+              className="rounded-2xl border border-[#452C26]/10 bg-white p-6 shadow-sm"
+            >
+              <h2 id="dados-pagamento" className="font-serif text-xl font-bold text-[#452C26] mb-4">
+                Dados de pagamento
+              </h2>
+              <div className="space-y-4">
+                <div className="grid gap-2">
+                  <Label htmlFor="cc-name">Nome no cartão</Label>
+                  <Input
+                    id="cc-name"
+                    name="cc-name"
+                    autoComplete="cc-name"
+                    placeholder="Como impresso no cartão"
+                  />
+                </div>
+                <div className="grid gap-2">
+                  <Label htmlFor="cc-number">Número do cartão</Label>
+                  <Input
+                    id="cc-number"
+                    name="cc-number"
+                    inputMode="numeric"
+                    autoComplete="cc-number"
+                    placeholder="0000 0000 0000 0000"
+                  />
+                </div>
+                <div className="grid grid-cols-2 gap-4">
+                  <div className="grid gap-2">
+                    <Label htmlFor="cc-exp">Validade</Label>
+                    <Input
+                      id="cc-exp"
+                      name="cc-exp"
+                      inputMode="numeric"
+                      autoComplete="cc-exp"
+                      placeholder="MM/AA"
+                    />
+                  </div>
+                  <div className="grid gap-2">
+                    <Label htmlFor="cc-csc">CVV</Label>
+                    <Input
+                      id="cc-csc"
+                      name="cc-csc"
+                      inputMode="numeric"
+                      autoComplete="cc-csc"
+                      placeholder="123"
+                    />
+                  </div>
+                </div>
+                <p className="flex items-center gap-2 text-xs text-[#2D3748]/80">
+                  <Lock className="h-3.5 w-3.5 text-[#1E6F50]" aria-hidden="true" />
+                  Ambiente de demonstração — nenhum dado de cartão é transmitido ou armazenado.
+                </p>
+              </div>
+            </section>
+          </div>
+
+          {/* Coluna direita: resumo sticky */}
+          <aside
+            aria-labelledby="resumo-pedido"
+            className="lg:col-span-2 lg:sticky lg:top-24 space-y-6"
+          >
+            <div className="rounded-2xl border border-[#452C26]/10 bg-white p-6 shadow-md space-y-4">
+              <h2 id="resumo-pedido" className="font-serif text-xl font-bold text-[#452C26]">
+                Resumo do pedido
+              </h2>
+
+              <dl className="space-y-2 text-sm">
+                <div className="flex justify-between">
+                  <dt className="text-[#2D3748]">Valor do curso</dt>
+                  <dd className="font-semibold text-[#452C26]">{formatEur(priceEur)}</dd>
+                </div>
+                {applyPoints && (
+                  <div className="flex justify-between text-[#1E6F50]">
+                    <dt>Desconto (Pontos JV)</dt>
+                    <dd className="font-semibold">−{formatEur(discountEur)}</dd>
+                  </div>
+                )}
+                <div className="flex justify-between border-t border-[#FAF8F5] pt-2 text-base">
+                  <dt className="font-bold text-[#452C26]">Total</dt>
+                  <dd className="font-bold text-[#452C26]">{formatEur(finalEur)}</dd>
+                </div>
+              </dl>
+
+              {/* Caixa de Pontos JV */}
+              <div className="rounded-xl border border-[#D4933B]/40 bg-[#D4933B]/10 p-4 space-y-3">
+                <div className="flex items-center justify-between gap-3">
+                  <div className="flex items-center gap-2">
+                    <Coins className="h-4 w-4 text-[#D4933B]" aria-hidden="true" />
+                    <span className="text-sm font-bold text-[#452C26]">Pontos JV</span>
+                  </div>
+                  <span className="text-xs font-semibold text-[#452C26]">
+                    {authLoading
+                      ? '…'
+                      : user
+                        ? `Saldo: ${formatPoints(balance)}`
+                        : 'Entre para usar pontos'}
+                  </span>
+                </div>
+                <p className="text-xs text-[#452C26]/90">
+                  <strong>100 Pontos JV = 5 €</strong> de desconto (cada ponto vale{' '}
+                  {formatEur(POINT_VALUE_EUR)}).
+                </p>
+                <div className="flex items-center justify-between gap-3">
+                  <Label htmlFor="apply-points" className="text-xs font-medium text-[#452C26]">
+                    Aplicar meus pontos como desconto
+                  </Label>
+                  <Switch
+                    id="apply-points"
+                    checked={applyPoints}
+                    onCheckedChange={setApplyPoints}
+                    disabled={!user || balance <= 0}
+                  />
+                </div>
+                {applyPoints && (
+                  <div className="space-y-1 text-xs text-[#452C26]/90">
+                    <p>
+                      Desconto aplicado: <strong>−{formatEur(discountEur)}</strong> (
+                      {formatPoints(pointsUsed)} resgatados)
+                    </p>
+                    <p>
+                      Restam <strong>{formatPoints(remainingPoints)}</strong> na sua conta.
+                    </p>
+                    {pointsToEur(balance) > discountMaxEur && (
+                      <p className="text-[11px] text-[#8a5a18]">
+                        Limitado a 25% do valor do curso — o excedente permanece no seu saldo.
+                      </p>
+                    )}
+                  </div>
+                )}
+                <p className="text-[11px] text-[#2D3748]/80 flex items-start gap-1.5">
+                  <ShieldCheck className="h-3.5 w-3.5 shrink-0 text-[#1E6F50]" aria-hidden="true" />
+                  Resgate máximo de {formatEur(discountMaxEur)} (25% de {formatEur(priceEur)}) —
+                  nunca há compra a custo zero.
+                </p>
+              </div>
+
+              {/* Ganho de pontos pela compra */}
+              <p className="rounded-xl bg-[#1E6F50]/10 border border-[#1E6F50]/25 px-4 py-3 text-xs text-[#1E6F50] font-medium">
+                Esta compra credita <strong>{formatPoints(pointsEarned)}</strong> na sua conta (1 €
+                pago = 1 Ponto JV).
+              </p>
+
+              {user ? (
+                <Button
+                  type="button"
+                  onClick={handlePay}
+                  disabled={processing}
+                  className="w-full h-12 bg-[#1E6F50] hover:bg-[#175A42] text-white font-semibold rounded-xl shadow-md"
+                >
+                  {processing ? (
+                    <>
+                      <Loader2 className="mr-2 h-4 w-4 animate-spin" aria-hidden="true" />
+                      Processando…
+                    </>
+                  ) : (
+                    `Pagar ${formatEur(finalEur)}`
+                  )}
+                </Button>
+              ) : (
+                <Button
+                  type="button"
+                  onClick={() => navigate('/cursos')}
+                  className="w-full h-12 bg-[#1E6F50] hover:bg-[#175A42] text-white font-semibold rounded-xl shadow-md"
+                >
+                  Entrar para finalizar a compra
+                </Button>
+              )}
+
+              <p className="text-center text-[11px] text-[#2D3748]/70">
+                Garantia incondicional de 7 dias.
+              </p>
+            </div>
+          </aside>
+        </div>
+      </main>
+      <FooterTrustBar />
+    </div>
+  )
+}
