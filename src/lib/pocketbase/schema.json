@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-29T12:38:39.496Z",
+  "generatedAt": "2026-12-29T14:20:49.890Z",
   "collections": [
     {
       "name": "users",
@@ -8,7 +8,7 @@
         "list": "id = @request.auth.id",
         "view": "id = @request.auth.id",
         "create": "",
-        "update": "id = @request.auth.id",
+        "update": "(id = @request.auth.id && @request.body.role:changed = false) || (@request.auth.role = \"super_admin\")",
         "delete": "id = @request.auth.id"
       },
       "fields": [
@@ -49,7 +49,7 @@
           "type": "select",
           "required": false,
           "system": false,
-          "selectValues": ["super_admin", "financeiro"]
+          "selectValues": ["super_admin", "financeiro", "docente", "aluno"]
         }
       ],
       "indexes": [
@@ -103,9 +103,9 @@
       "apiRules": {
         "list": "",
         "view": "",
-        "create": "",
-        "update": "",
-        "delete": ""
+        "create": "@request.auth.id != \"\" && (@request.auth.role = \"super_admin\" || @request.auth.role = \"docente\")",
+        "update": "@request.auth.id != \"\" && (@request.auth.role = \"super_admin\" || @request.auth.role = \"docente\")",
+        "delete": "@request.auth.id != \"\" && (@request.auth.role = \"super_admin\" || @request.auth.role = \"docente\")"
       },
       "fields": [
         {
@@ -185,9 +185,9 @@
       "apiRules": {
         "list": "",
         "view": "",
-        "create": "",
-        "update": "",
-        "delete": ""
+        "create": "@request.auth.id != \"\" || @request.auth.id = \"\"",
+        "update": "@request.auth.id != \"\" && (@request.auth.role = \"super_admin\" || @request.auth.role = \"docente\")",
+        "delete": "@request.auth.id != \"\" && (@request.auth.role = \"super_admin\" || @request.auth.role = \"docente\")"
       },
       "fields": [
         {
