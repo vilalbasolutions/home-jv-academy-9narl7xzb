@@ -64,5 +64,5 @@ export async function listActiveEnrollmentSlugs(): Promise<string[]> {
   const res = await pb.collection('jv_enrollments').getFullList({
     filter: 'status = "ativa"',
   })
-  return res.map((r) => r.get('curso_slug') as string)
+  return res.map((r) => String(r.curso_slug ?? ''))
 }

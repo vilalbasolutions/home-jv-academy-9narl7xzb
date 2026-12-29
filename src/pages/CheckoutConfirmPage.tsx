@@ -97,7 +97,7 @@ export function CheckoutConfirmPage() {
       try {
         if (orderParam) {
           const rec = await pb.collection('jv_orders').getOne(orderParam)
-          if (rec.get('user') !== user.id) throw new Error('pedido de outro aluno')
+          if (rec.user !== user.id) throw new Error('pedido de outro aluno')
           if (active) setOrder(rec as unknown as JvOrder)
         } else {
           // Fallback: último pedido pago do aluno logado (qualquer curso) —

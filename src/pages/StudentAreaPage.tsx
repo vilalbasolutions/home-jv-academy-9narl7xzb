@@ -330,7 +330,7 @@ const MyCoursesTab: React.FC<{ orders: JvOrder[] }> = ({ orders }) => {
     pb.collection('jv_enrollments')
       .getFullList({ filter: 'status = "ativa"' })
       .then((res) => {
-        if (active) setEnrolledSlugs(res.map((r) => String(r.get('curso_slug') ?? '')))
+        if (active) setEnrolledSlugs(res.map((r) => String(r.curso_slug ?? '')))
       })
       .catch(() => {
         if (active) setEnrolledSlugs([])

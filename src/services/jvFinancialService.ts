@@ -132,7 +132,7 @@ export const FINANCE_ROLES = ['super_admin', 'financeiro'] as const
 /** Lê a role do perfil autenticado (users.role). */
 export function getAuthRole(): string {
   const record = pb.authStore.record
-  return record ? String(record.get('role') ?? '') : ''
+  return record ? String((record as Record<string, unknown>).role ?? '') : ''
 }
 
 /** true quando o utilizador autenticado é super_admin ou financeiro. */

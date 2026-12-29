@@ -25,16 +25,14 @@ interface AuthState {
 export function useAuth(): AuthState {
   const [user, setUser] = useState<AuthUser | null>(() => {
     const model = pb.authStore.record
-    return model && model.id ? { id: model.id, email: model.email, name: model.get('name') } : null
+    return model && model.id ? { id: model.id, email: model.email, name: model.name } : null
   })
   const [loading, setLoading] = useState(true)
 
   useEffect(() => {
     const sync = () => {
       const model = pb.authStore.record
-      setUser(
-        model && model.id ? { id: model.id, email: model.email, name: model.get('name') } : null,
-      )
+      setUser(model && model.id ? { id: model.id, email: model.email, name: model.name } : null)
     }
     // pocketbase: authStore emite 'change' e onChange devolve a função de unsubscribe
     const unsubscribe = pb.authStore.onChange(sync)
@@ -44,7 +42,7 @@ export function useAuth(): AuthState {
 
   const login = async (email: string, password: string): Promise<AuthUser> => {
     const auth = await pb.collection('users').authWithPassword(email, password)
-    return { id: auth.record.id, email: auth.record.email, name: auth.record.get('name') }
+    return { id: auth.record.id, email: auth.record.email, name: auth.record.name }
   }
 
   const signup = async (email: string, password: string, name: string): Promise<AuthUser> => {
@@ -56,7 +54,7 @@ export function useAuth(): AuthState {
     return {
       id: record.id || auth.record.id,
       email: auth.record.email,
-      name: auth.record.get('name'),
+      name: auth.record.name,
     }
   }
 

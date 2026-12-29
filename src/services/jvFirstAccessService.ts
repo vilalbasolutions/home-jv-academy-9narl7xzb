@@ -2,7 +2,7 @@ import pb from '@/lib/pocketbase/client'
 
 /** true quando a conta autenticada ainda precisa trocar a senha inicial. */
 export function needsPasswordChange(): boolean {
-  return Boolean(pb.authStore.record?.get('requires_password_change'))
+  return Boolean(pb.authStore.record?.requires_password_change)
 }
 
 /**
