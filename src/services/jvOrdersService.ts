@@ -26,14 +26,19 @@ export interface JvOrder {
   updated: string
 }
 
-/** Cria o pedido "Pendente de Faturação Manual" visível no /admin. */
+/**
+ * Cria o pedido "Pendente de Faturação Manual" via ROTA SERVER-SIDE
+ * (POST /backend/v1/orders/create): a coleção tem createRule null, o preço
+ * efetivo é resolvido no servidor a partir de jv_courses e o pedido fica
+ * sempre ligado ao utilizador da sessão.
+ */
 export async function createOrder(input: {
   user?: string
   courseSlug: string
-  courseTitle: string
-  amountEur: number
+  courseTitle?: string
+  amountEur?: number
   pointsUsed: number
-  pointsEarned: number
+  pointsEarned?: number
   customerName?: string
   customerNif?: string
   customerAddress?: string
@@ -43,20 +48,18 @@ export async function createOrder(input: {
   /** Código de indicação usado nesta compra (se houver). */
   referralCode?: string
 }): Promise<JvOrder> {
-  return (await pb.collection('jv_orders').create({
-    user: input.user,
-    course_slug: input.courseSlug,
-    course_title: input.courseTitle,
-    amount_eur: input.amountEur,
-    points_used: input.pointsUsed,
-    points_earned: input.pointsEarned,
-    status: 'pendente_faturacao',
-    customer_name: input.customerName ?? '',
-    customer_nif: input.customerNif ?? '',
-    customer_address: input.customerAddress ?? '',
-    payment_method: input.paymentMethod ?? 'Cartão de crédito (simulado)',
-    discount_eur: input.discountEur ?? 0,
-    referral_code: input.referralCode ?? '',
+  return (await pb.send('/backend/v1/orders/create', {
+    method: 'POST',
+    body: {
+      courseSlug: input.courseSlug,
+      pointsUsed: input.pointsUsed,
+      customerName: input.customerName,
+      customerNif: input.customerNif,
+      customerAddress: input.customerAddress,
+      paymentMethod: input.paymentMethod,
+      discountEur: input.discountEur ?? 0,
+      referralCode: input.referralCode ?? '',
+    },
   })) as unknown as JvOrder
 }
 
@@ -77,18 +80,26 @@ export async function listOrdersByUser(userId: string): Promise<JvOrder[]> {
   return res.items as unknown as JvOrder[]
 }
 
-/** URL público do PDF da fatura (ou null se o pedido não tiver PDF). */
+/**
+ * URL do PDF da fatura COM file token autenticado (o campo é Protected —
+ * sem token a URL pública devolve 404). O PocketBase valida o token do
+ * utilizador contra a viewRule do registo: dono do pedido OU
+ * super_admin/financeiro. Devolve null quando o pedido não tem PDF.
+ */
 export function invoicePdfUrl(order: Pick<JvOrder, 'id' | 'invoice_pdf'>): string | null {
   if (!order.invoice_pdf) return null
+  const token = pb.authStore.token
   return pb.files.getURL(
     { id: order.id, collectionId: '', collectionName: 'jv_orders' },
     order.invoice_pdf,
+    token ? { token } : {},
   )
 }
 
 /**
  * Marca o pedido como "Fatura Emitida", guardando o número e — opcionalmente —
- * o PDF da fatura enviado pela secretaria.
+ * o PDF da fatura enviado pela secretaria (upload server-side: a coleção tem
+ * updateRule null e o ficheiro é gravado por esta rota, não pelo SDK).
  */
 export async function markOrderInvoiced(
   orderId: string,
@@ -96,11 +107,20 @@ export async function markOrderInvoiced(
   invoicePdf?: File | null,
 ): Promise<void> {
   const data: Record<string, unknown> = {
-    status: 'fatura_emitida',
-    invoice_number: invoiceNumber,
-    invoiced_at: new Date().toISOString(),
+    orderId,
+    invoiceNumber,
   }
-  await pb
-    .collection('jv_orders')
-    .update(orderId, data, invoicePdf ? { invoice_pdf: invoicePdf } : undefined)
+  let body: BodyInit
+  const headers: Record<string, string> = {}
+  if (invoicePdf) {
+    const form = new FormData()
+    form.append('orderId', orderId)
+    form.append('invoiceNumber', invoiceNumber)
+    form.append('invoicePdf', invoicePdf, invoicePdf.name || 'fatura.pdf')
+    body = form
+  } else {
+    body = JSON.stringify(data)
+    headers['Content-Type'] = 'application/json'
+  }
+  await pb.send('/backend/v1/orders/invoice', { method: 'POST', body, headers })
 }

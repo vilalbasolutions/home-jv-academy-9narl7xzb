@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-29T10:52:01.019Z",
+  "generatedAt": "2026-12-29T12:34:35.838Z",
   "collections": [
     {
       "name": "users",
@@ -43,6 +43,13 @@
           "type": "text",
           "required": false,
           "system": false
+        },
+        {
+          "name": "role",
+          "type": "select",
+          "required": false,
+          "system": false,
+          "selectValues": ["super_admin", "financeiro"]
         }
       ],
       "indexes": [
@@ -383,10 +390,10 @@
       "name": "jv_orders",
       "type": "base",
       "apiRules": {
-        "list": "",
-        "view": "",
-        "create": "",
-        "update": "",
+        "list": "@request.auth.id != \"\" && (user = @request.auth.id || @request.auth.role = \"super_admin\" || @request.auth.role = \"financeiro\")",
+        "view": "@request.auth.id != \"\" && (user = @request.auth.id || @request.auth.role = \"super_admin\" || @request.auth.role = \"financeiro\")",
+        "create": null,
+        "update": null,
         "delete": null
       },
       "fields": [
@@ -488,7 +495,8 @@
           "name": "invoice_pdf",
           "type": "file",
           "required": false,
-          "system": false
+          "system": false,
+          "protected": true
         },
         {
           "name": "discount_eur",
