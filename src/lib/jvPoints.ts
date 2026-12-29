@@ -36,15 +36,41 @@ export const REFERRAL_COUPON_LABEL = 'Boas-Vindas Indicação'
 
 import { JV_POINTS_RULES_DEFAULTS, type JvSettings } from '@/services/jvSettingsService'
 
+/** Os 9 campos numéricos das regras de pontos em jv_settings. */
+export type PointsRulesFields =
+  | 'pointsPer100PtsEur'
+  | 'pointsPerEurSpent'
+  | 'bonusSignupPoints'
+  | 'bonusCourseCompletePoints'
+  | 'bonusReviewPoints'
+  | 'bonusReferralPoints'
+  | 'referralWelcomeDiscountEur'
+  | 'maxRedeemSharePercent'
+  | 'pointsValidityDays'
+
 /** Regras efetivas de pontos — sempre com os 9 números preenchidos. */
-export type PointsRules = JvSettings
+export type PointsRules = Pick<JvSettings, PointsRulesFields>
 
 /**
  * As regras a usar numa tela: as guardadas em jv_settings quando existirem,
- * com o objeto de padrões como fallback para campos vazios.
+ * com o objeto de padrões como fallback para campos vazios/ausentes.
  */
 export function rulesFromSettings(settings: Partial<JvSettings> | null | undefined): PointsRules {
-  return { ...JV_POINTS_RULES_DEFAULTS, ...(settings ?? {}) } as PointsRules
+  const s = settings ?? {}
+  return {
+    pointsPer100PtsEur: s.pointsPer100PtsEur ?? JV_POINTS_RULES_DEFAULTS.pointsPer100PtsEur,
+    pointsPerEurSpent: s.pointsPerEurSpent ?? JV_POINTS_RULES_DEFAULTS.pointsPerEurSpent,
+    bonusSignupPoints: s.bonusSignupPoints ?? JV_POINTS_RULES_DEFAULTS.bonusSignupPoints,
+    bonusCourseCompletePoints:
+      s.bonusCourseCompletePoints ?? JV_POINTS_RULES_DEFAULTS.bonusCourseCompletePoints,
+    bonusReviewPoints: s.bonusReviewPoints ?? JV_POINTS_RULES_DEFAULTS.bonusReviewPoints,
+    bonusReferralPoints: s.bonusReferralPoints ?? JV_POINTS_RULES_DEFAULTS.bonusReferralPoints,
+    referralWelcomeDiscountEur:
+      s.referralWelcomeDiscountEur ?? JV_POINTS_RULES_DEFAULTS.referralWelcomeDiscountEur,
+    maxRedeemSharePercent:
+      s.maxRedeemSharePercent ?? JV_POINTS_RULES_DEFAULTS.maxRedeemSharePercent,
+    pointsValidityDays: s.pointsValidityDays ?? JV_POINTS_RULES_DEFAULTS.pointsValidityDays,
+  }
 }
 
 /** Valor de 1 ponto em euros para um conjunto de regras. */
