@@ -15,7 +15,7 @@ onRecordAuthRequest((e) => {
     return
   }
 
-  const headerToken = e.request.header.get('X-JV-Session') || ''
+  const headerToken = e.requestInfo().headers['x-jv-session'] || ''
   const storedToken = auth.getString('session_token') || ''
 
   if (headerToken && storedToken && headerToken !== storedToken) {
