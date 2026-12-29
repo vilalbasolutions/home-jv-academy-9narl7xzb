@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-29T14:20:49.890Z",
+  "generatedAt": "2026-12-29T14:40:13.837Z",
   "collections": [
     {
       "name": "users",
@@ -1020,6 +1020,166 @@
       "indexes": [
         "CREATE INDEX idx_jv_fin_type_status ON jv_financial_entries (type, status, dueDate)"
       ]
+    },
+    {
+      "name": "jv_settings",
+      "type": "base",
+      "apiRules": {
+        "list": "",
+        "view": "",
+        "create": "@request.auth.id != \"\" && @request.auth.role = \"super_admin\"",
+        "update": "@request.auth.id != \"\" && @request.auth.role = \"super_admin\"",
+        "delete": "@request.auth.id != \"\" && @request.auth.role = \"super_admin\""
+      },
+      "fields": [
+        {
+          "name": "platformName",
+          "type": "text",
+          "required": false,
+          "system": false
+        },
+        {
+          "name": "coordinatorName",
+          "type": "text",
+          "required": false,
+          "system": false
+        },
+        {
+          "name": "footerSlogan",
+          "type": "text",
+          "required": false,
+          "system": false
+        },
+        {
+          "name": "fiscalInfo",
+          "type": "text",
+          "required": false,
+          "system": false
+        },
+        {
+          "name": "privacyPolicyText",
+          "type": "text",
+          "required": false,
+          "system": false
+        },
+        {
+          "name": "termsOfUseText",
+          "type": "text",
+          "required": false,
+          "system": false
+        },
+        {
+          "name": "whatsappNumber",
+          "type": "text",
+          "required": false,
+          "system": false
+        },
+        {
+          "name": "whatsappDefaultMessage",
+          "type": "text",
+          "required": false,
+          "system": false
+        },
+        {
+          "name": "supportEmail",
+          "type": "email",
+          "required": false,
+          "system": false
+        },
+        {
+          "name": "financeNotificationEmail",
+          "type": "email",
+          "required": false,
+          "system": false
+        },
+        {
+          "name": "youtubeUrl",
+          "type": "url",
+          "required": false,
+          "system": false
+        },
+        {
+          "name": "instagramUrl",
+          "type": "url",
+          "required": false,
+          "system": false
+        },
+        {
+          "name": "linkedinUrl",
+          "type": "url",
+          "required": false,
+          "system": false
+        },
+        {
+          "name": "logoFile",
+          "type": "file",
+          "required": false,
+          "system": false
+        },
+        {
+          "name": "heroPortraitFile",
+          "type": "file",
+          "required": false,
+          "system": false
+        },
+        {
+          "name": "fallbackCourseCover",
+          "type": "file",
+          "required": false,
+          "system": false
+        },
+        {
+          "name": "heroBadgeText",
+          "type": "text",
+          "required": false,
+          "system": false
+        },
+        {
+          "name": "heroTitle",
+          "type": "text",
+          "required": false,
+          "system": false
+        },
+        {
+          "name": "heroSubtitle",
+          "type": "text",
+          "required": false,
+          "system": false
+        },
+        {
+          "name": "welcomeVideoUrl",
+          "type": "url",
+          "required": false,
+          "system": false
+        },
+        {
+          "name": "welcomeTitle",
+          "type": "text",
+          "required": false,
+          "system": false
+        },
+        {
+          "name": "welcomeText",
+          "type": "text",
+          "required": false,
+          "system": false
+        },
+        {
+          "name": "created",
+          "type": "autodate",
+          "required": false,
+          "system": false,
+          "autodateTriggers": ["onCreate"]
+        },
+        {
+          "name": "updated",
+          "type": "autodate",
+          "required": false,
+          "system": false,
+          "autodateTriggers": ["onCreate", "onUpdate"]
+        }
+      ],
+      "indexes": []
     }
   ]
 }

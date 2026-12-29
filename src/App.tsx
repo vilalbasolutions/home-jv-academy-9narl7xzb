@@ -16,6 +16,7 @@ import { AdminContentsPage } from './pages/AdminContentsPage'
 import { AdminPage } from './pages/AdminPage'
 import { CourseEditorPage } from './pages/CourseEditorPage'
 import { FinanceiroPage } from './pages/FinanceiroPage'
+import { AdminSettingsPage } from './pages/AdminSettingsPage'
 import { CheckoutPage } from './pages/CheckoutPage'
 import { CheckoutConfirmPage } from './pages/CheckoutConfirmPage'
 import { StudentAreaPage } from './pages/StudentAreaPage'
@@ -160,6 +161,7 @@ const App = () => (
           <Route path="/admin/conteudos" element={adminGate(<AdminContentsPage />)} />
           <Route path="/admin/gestao-cursos" element={adminGate(<CourseEditorPage />)} />
           <Route path="/admin/financeiro" element={adminGate(<FinanceiroPage />)} />
+          <Route path="/admin/configuracoes" element={adminGate(<AdminSettingsPage />)} />
           <Route path="/controle" element={<ControleEntry />} />
           {/* ADD ALL CUSTOM ROUTES MUST BE ADDED HERE */}
         </Route>

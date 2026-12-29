@@ -6,10 +6,25 @@ import { InvoicingTab } from '@/components/admin/InvoicingTab'
 import { AudiencesManager } from '@/components/admin/AudiencesManager'
 import { Button } from '@/components/ui/button'
 import { COURSES_DATA } from '@/data/courses'
-import { BellRing, BookOpen, Megaphone, Settings, Star, Wallet } from 'lucide-react'
+import {
+  BellRing,
+  BookOpen,
+  Megaphone,
+  Settings,
+  Star,
+  SlidersHorizontal,
+  Wallet,
+} from 'lucide-react'
 import { isFinanceRole, getAuthRole } from '@/services/jvFinancialService'
 
-type AdminTab = 'faturacao' | 'cursos' | 'conteudos' | 'avaliacoes' | 'sistema' | 'financeiro'
+type AdminTab =
+  | 'faturacao'
+  | 'cursos'
+  | 'conteudos'
+  | 'avaliacoes'
+  | 'sistema'
+  | 'financeiro'
+  | 'configuracoes'
 
 const SIDEBAR_LINKS: { id: AdminTab; label: string; icon: React.ElementType }[] = [
   { id: 'faturacao', label: 'Faturação Pendente', icon: BellRing },
@@ -18,6 +33,7 @@ const SIDEBAR_LINKS: { id: AdminTab; label: string; icon: React.ElementType }[] 
   { id: 'avaliacoes', label: 'Moderar Avaliações', icon: Star },
   { id: 'financeiro', label: 'Financeiro', icon: Wallet },
   { id: 'sistema', label: 'Sistema & Configurações', icon: Settings },
+  { id: 'configuracoes', label: 'Identidade & Home', icon: SlidersHorizontal },
 ]
 
 const TAB_LABELS: Record<AdminTab, string> = {
@@ -27,6 +43,7 @@ const TAB_LABELS: Record<AdminTab, string> = {
   avaliacoes: 'Moderar Avaliações',
   sistema: 'Sistema & Configurações',
   financeiro: 'Financeiro',
+  configuracoes: 'Configurações da Plataforma',
 }
 
 /* ─── Aba: Gerir Cursos ────────────────────────────────────────────────── */
@@ -127,7 +144,10 @@ export function AdminPage() {
   const [pendingCount, setPendingCount] = useState<number | null>(null)
   const navigate = useNavigate()
   const financeAllowed = isFinanceRole(getAuthRole())
-  const sidebarLinks = SIDEBAR_LINKS.filter((l) => l.id !== 'financeiro' || financeAllowed)
+  const superAdmin = getAuthRole() === 'super_admin'
+  const sidebarLinks = SIDEBAR_LINKS.filter(
+    (l) => (l.id !== 'financeiro' || financeAllowed) && (l.id !== 'configuracoes' || superAdmin),
+  )
 
   return (
     <div className="flex min-h-dvh flex-col bg-background">
@@ -150,7 +170,9 @@ export function AdminPage() {
                       id={`admin-tab-${id}`}
                       aria-selected={selected}
                       aria-controls={`admin-panel-${tab}`}
-                      onClick={() => setTab(id)}
+                      onClick={() =>
+                        id === 'configuracoes' ? navigate('/admin/configuracoes') : setTab(id)
+                      }
                       className={`flex w-full items-center gap-2.5 rounded-xl px-3.5 py-2.5 text-left text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold ${
                         selected
                           ? 'bg-gold/20 text-gold-light'
