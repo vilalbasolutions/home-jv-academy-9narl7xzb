@@ -5,6 +5,7 @@ import { Toaster } from '@/components/ui/toaster'
 import { Toaster as Sonner } from '@/components/ui/sonner'
 import { TooltipProvider } from '@/components/ui/tooltip'
 import { Loader2 } from 'lucide-react'
+import { ErrorBoundary } from './components/ErrorBoundary'
 import Index from './pages/Index'
 import NotFound from './pages/NotFound'
 import Layout from './components/Layout'
@@ -85,6 +86,20 @@ function pub(element: ReactElement) {
   return <PublicHostGate>{element}</PublicHostGate>
 }
 
+/** Envolve uma rota do painel com a barreira de erro (nunca tela em branco). */
+function safeGate(element: ReactElement) {
+  return <ErrorBoundary>{adminGate(element)}</ErrorBoundary>
+}
+
+/** Envolve a entrada /controle com a barreira de erro (nunca tela em branco). */
+function safeControle() {
+  return (
+    <ErrorBoundary>
+      <ControleEntry />
+    </ErrorBoundary>
+  )
+}
+
 /* ─── Entrada do painel (controle.jvacademy.pt e /controle em preview) ────── */
 
 /** Spinner de fundo castanho enquanto o authStore hidrata. */
@@ -161,12 +176,12 @@ const App = () => (
           <Route path="/privacidade" element={pub(<PrivacyPage />)} />
           <Route path="/termos" element={pub(<TermsPage />)} />
           {/* Painel administrativo: bloqueado no domínio público de produção */}
-          <Route path="/admin" element={adminGate(<AdminPage />)} />
-          <Route path="/admin/conteudos" element={adminGate(<AdminContentsPage />)} />
-          <Route path="/admin/gestao-cursos" element={adminGate(<CourseEditorPage />)} />
-          <Route path="/admin/financeiro" element={adminGate(<FinanceiroPage />)} />
-          <Route path="/admin/configuracoes" element={adminGate(<AdminSettingsPage />)} />
-          <Route path="/controle" element={<ControleEntry />} />
+          <Route path="/admin" element={safeGate(<AdminPage />)} />
+          <Route path="/admin/conteudos" element={safeGate(<AdminContentsPage />)} />
+          <Route path="/admin/gestao-cursos" element={safeGate(<CourseEditorPage />)} />
+          <Route path="/admin/financeiro" element={safeGate(<FinanceiroPage />)} />
+          <Route path="/admin/configuracoes" element={safeGate(<AdminSettingsPage />)} />
+          <Route path="/controle" element={safeControle()} />
           {/* ADD ALL CUSTOM ROUTES MUST BE ADDED HERE */}
         </Route>
         <Route
