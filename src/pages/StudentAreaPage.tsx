@@ -43,6 +43,7 @@ import {
   type ReferralState,
 } from '@/services/jvReferralService'
 import { getStoredReferral, clearStoredReferral } from '@/lib/referralCapture'
+import { getErrorMessage } from '@/lib/pocketbase/errors'
 
 /* ─── Utilitários ──────────────────────────────────────────────────────── */
 
@@ -112,11 +113,7 @@ const AuthGate: React.FC<{ onAuthed: () => void }> = ({ onAuthed }) => {
       }
       onAuthed()
     } catch (err) {
-      setError(
-        err instanceof Error && err.message
-          ? err.message
-          : 'Não foi possível entrar. Verifique os dados e tente novamente.',
-      )
+      setError(getErrorMessage(err))
     } finally {
       setBusy(false)
     }
@@ -138,8 +135,8 @@ const AuthGate: React.FC<{ onAuthed: () => void }> = ({ onAuthed }) => {
           </h1>
           <p className="text-sm text-[#2D3748]">
             {mode === 'login'
-              ? 'Entre para ver seu saldo de Pontos JV, cursos e faturas.'
-              : 'Crie sua conta e ganhe +20 Pontos JV de boas-vindas.'}
+              ? 'Entre para ver o seu saldo de Pontos JV, cursos e faturas.'
+              : 'Crie a sua conta e ganhe +20 Pontos JV de boas-vindas.'}
           </p>
         </div>
 
@@ -157,7 +154,7 @@ const AuthGate: React.FC<{ onAuthed: () => void }> = ({ onAuthed }) => {
                 autoComplete="name"
                 value={name}
                 onChange={(e) => setName(e.target.value)}
-                placeholder="Seu nome"
+                placeholder="O seu nome"
                 className="rounded-xl border-[#D4933B]/40 focus-visible:ring-[#D4933B]"
               />
             </div>
@@ -250,7 +247,7 @@ const AuthGate: React.FC<{ onAuthed: () => void }> = ({ onAuthed }) => {
                 onClick={() => setMode('signup')}
                 className="font-semibold text-[#1E6F50] hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D4933B] rounded"
               >
-                Cadastre-se
+                Registe-se
               </button>
             </>
           ) : (
@@ -461,7 +458,7 @@ const InvoicesTab: React.FC<{ orders: JvOrder[] }> = ({ orders }) => {
               >
                 <a href={url} target="_blank" rel="noreferrer" download>
                   <FileDown className="mr-2 h-4 w-4" aria-hidden="true" />
-                  Baixar fatura (PDF)
+                  Descarregar fatura (PDF)
                 </a>
               </Button>
             ) : (
@@ -485,7 +482,7 @@ const LedgerTab: React.FC<{ entries: JvLedgerEntry[] }> = ({ entries }) => {
         <Coins className="w-10 h-10 mx-auto text-[#D4933B]" aria-hidden="true" />
         <h3 className="font-serif font-bold text-lg text-[#452C26]">Sem movimentações ainda</h3>
         <p className="text-sm text-[#2D3748]">
-          Seus ganhos e resgates de Pontos JV aparecem aqui em ordem cronológica.
+          Os seus ganhos e resgates de Pontos JV aparecem aqui por ordem cronológica.
         </p>
       </div>
     )
@@ -588,7 +585,7 @@ const ReferralsTab: React.FC = () => {
         </div>
         <p className="text-sm text-[#2D3748]">
           Partilhe o seu link exclusivo. Quando o seu indicado concluir a{' '}
-          <strong>primeira compra</strong>, você recebe{' '}
+          <strong>primeira compra</strong>, recebe{' '}
           <strong className="text-[#1E6F50]">+100 Pontos JV</strong> (equivalente a €5) — e ele
           ganha <strong>−5 €</strong> no primeiro pedido.
         </p>
@@ -627,7 +624,7 @@ const ReferralsTab: React.FC = () => {
       >
         <div className="flex flex-wrap items-center justify-between gap-3">
           <h3 id="ref-invites-title" className="font-serif font-bold text-lg text-[#452C26]">
-            Suas indicações
+            As suas indicações
           </h3>
           <div className="flex gap-2 text-[11px] font-bold">
             <span className="inline-flex items-center rounded-full bg-[#1E6F50]/10 border border-[#1E6F50]/30 px-2.5 py-1 text-[#1E6F50]">

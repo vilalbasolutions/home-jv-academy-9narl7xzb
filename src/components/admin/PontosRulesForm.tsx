@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import pb from '@/lib/pocketbase/client'
 import { useAuth } from '@/hooks/use-auth'
 import { useToast } from '@/hooks/use-toast'
+import { getErrorMessage } from '@/lib/pocketbase/errors'
 import { getAuthRole } from '@/services/jvFinancialService'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -120,7 +121,7 @@ export function PontosRulesForm({ settings }: { settings: JvSettings | null }) {
         description: 'Os novos valores já estão em vigor.',
       })
     } catch (err) {
-      const message = err instanceof Error ? err.message : String(err)
+      const message = getErrorMessage(err)
       const denied = message.includes('403') || message.toLowerCase().includes('permissions')
       const finalMessage = denied
         ? 'Só super_admin pode guardar as regras de pontos.'

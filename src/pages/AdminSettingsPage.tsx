@@ -12,6 +12,7 @@ import {
 } from '@/components/admin/SettingsFields'
 import { Button } from '@/components/ui/button'
 import { useToast } from '@/hooks/use-toast'
+import { getErrorMessage } from '@/lib/pocketbase/errors'
 import { useAuth } from '@/hooks/use-auth'
 import { getAuthRole } from '@/services/jvFinancialService'
 import {
@@ -140,9 +141,7 @@ export function AdminSettingsPage() {
         description: 'As definições da plataforma foram gravadas com sucesso.',
       })
     } catch (err) {
-      const message =
-        (err as { response?: { message?: string } })?.response?.message ??
-        'Não foi possível gravar as configurações. Tente novamente.'
+      const message = getErrorMessage(err)
       setSaveError(message)
       toast({
         title: 'Erro ao gravar',

@@ -54,7 +54,7 @@ export const ActionModals: React.FC<ActionModalsProps> = ({
               Área do Aluno JV - Academy
             </DialogTitle>
             <DialogDescription className="text-xs sm:text-sm text-[#2D3748]">
-              Acesse suas videoaulas, certificados e materiais complementares exclusivos.
+              Acesse as suas videoaulas, certificados e materiais complementares exclusivos.
             </DialogDescription>
           </DialogHeader>
 

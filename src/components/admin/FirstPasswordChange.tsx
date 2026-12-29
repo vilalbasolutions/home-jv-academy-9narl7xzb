@@ -4,6 +4,7 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { setFirstAccessPassword } from '@/services/jvFirstAccessService'
+import { getErrorMessage } from '@/lib/pocketbase/errors'
 
 const MIN_LENGTH = 8
 
@@ -39,11 +40,7 @@ export function FirstPasswordChange({ email, onDone }: { email: string; onDone: 
       await setFirstAccessPassword(email, password)
       onDone()
     } catch (err) {
-      setError(
-        err instanceof Error && err.message
-          ? err.message
-          : 'Não foi possível registar a nova senha. Tente novamente.',
-      )
+      setError(getErrorMessage(err))
       setBusy(false)
     }
   }

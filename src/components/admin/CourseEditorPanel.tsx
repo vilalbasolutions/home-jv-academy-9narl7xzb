@@ -5,6 +5,7 @@ import { Progress } from '@/components/ui/progress'
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs'
 import { useToast } from '@/hooks/use-toast'
 import { saveCourse, slugify, type CourseFormState } from '@/services/jvCourseAdminService'
+import { getErrorMessage } from '@/lib/pocketbase/errors'
 import { TabDados } from './TabDados'
 import { TabVendas } from './TabVendas'
 import { TabEstrutura } from './TabEstrutura'
@@ -71,10 +72,9 @@ export function CourseEditorPanel({
       })
       onSaved()
     } catch (err) {
-      const message = (err as { response?: { message?: string } })?.response?.message
       toast({
         title: 'Erro ao gravar o curso',
-        description: message ?? 'Verifique os campos e tente novamente.',
+        description: getErrorMessage(err),
         variant: 'destructive',
       })
     } finally {

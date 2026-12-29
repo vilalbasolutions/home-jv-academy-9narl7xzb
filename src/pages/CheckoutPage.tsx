@@ -24,6 +24,7 @@ import { Coins, ShieldCheck, Loader2, Lock, Gift, TicketPercent } from 'lucide-r
 import { createOrder, listOrdersByUser, type CreateOrderResult } from '@/services/jvOrdersService'
 import { getStoredReferral, clearStoredReferral } from '@/lib/referralCapture'
 import { REFERRAL_COUPON_LABEL, REFERRAL_MIN_EUR } from '@/lib/jvPoints'
+import { getErrorMessage } from '@/lib/pocketbase/errors'
 import {
   getPublicPaymentMethods,
   type PaymentMethodsPublic,
@@ -199,7 +200,7 @@ export function CheckoutPage() {
       console.error('Falha ao criar pedido', err)
       toast({
         title: 'Não foi possível concluir o pedido',
-        description: 'Verifique a ligação e tente novamente em instantes.',
+        description: getErrorMessage(err),
         variant: 'destructive',
       })
     } finally {

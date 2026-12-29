@@ -35,20 +35,20 @@ export function ClassroomDenied({
         </p>
 
         <h1 className="font-serif font-bold text-2xl sm:text-3xl text-[#452C26]">
-          {isAuth ? 'Entre para acessar a aula' : 'Matrícula necessária'}
+          {isAuth ? 'Inicie sessão para entrar na aula' : 'Matrícula necessária'}
         </h1>
 
         <p className="text-sm text-[#2D3748]/85 leading-relaxed">
           {isAuth
-            ? 'Esta sala de aula é exclusiva para alunos matriculados. Faça login com a sua conta para continuar de onde parou.'
-            : `Você ainda não tem matrícula ativa${courseTitle ? ` em “${courseTitle}”` : ''}. Garanta a sua vaga para desbloquear todas as aulas, minutas e materiais de apoio.`}
+            ? 'Esta sala de aula é exclusiva para alunos matriculados. Inicie sessão com a sua conta para continuar de onde parou.'
+            : `Ainda não tem matrícula ativa${courseTitle ? ` em “${courseTitle}”` : ''}. Garanta a sua vaga para desbloquear todas as aulas, minutas e materiais de apoio.`}
         </p>
 
         <div className="rounded-2xl bg-[#452C26]/5 border border-[#452C26]/15 p-4 text-left">
           <p className="flex items-start gap-2 text-xs text-[#2D3748]/85">
             <ShieldAlert className="w-4 h-4 mt-0.5 shrink-0 text-[#D4933B]" aria-hidden="true" />
-            O conteúdo desta sala é protegido com marca d'água personalizada e sessão única. O
-            compartilhamento de acesso encerra a sessão anterior automaticamente.
+            O conteúdo desta sala é protegido com marca d'água personalizada e sessão única. A
+            partilha de acesso encerra a sessão anterior automaticamente.
           </p>
         </div>
 
@@ -59,7 +59,7 @@ export function ClassroomDenied({
               className="bg-[#1E6F50] hover:bg-[#175A42] text-white font-semibold rounded-xl h-11 px-6"
             >
               <Link to="/area-do-aluno">
-                Fazer login
+                Iniciar sessão
                 <ArrowRight className="w-4 h-4" aria-hidden="true" />
               </Link>
             </Button>

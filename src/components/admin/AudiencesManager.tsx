@@ -14,6 +14,7 @@ import {
   type Audience,
 } from '@/services/audiencesService'
 import { useToast } from '@/hooks/use-toast'
+import { getErrorMessage } from '@/lib/pocketbase/errors'
 
 /**
  * Gestor de Públicos-Alvo (coleção `audiences`) — opção "Públicos & Categorias"
@@ -59,10 +60,9 @@ export function AudiencesManager() {
       toast({ title: 'Público criado', description: `“${nome}” já aparece nos filtros.` })
       await refresh()
     } catch (err) {
-      const message = (err as { response?: { message?: string } })?.response?.message
       toast({
         title: 'Não foi possível criar',
-        description: message ?? 'Verifique o nome e tente novamente.',
+        description: getErrorMessage(err),
         variant: 'destructive',
       })
     } finally {
@@ -91,10 +91,9 @@ export function AudiencesManager() {
       cancelEdit()
       await refresh()
     } catch (err) {
-      const message = (err as { response?: { message?: string } })?.response?.message
       toast({
         title: 'Não foi possível salvar',
-        description: message ?? 'Tente novamente.',
+        description: getErrorMessage(err),
         variant: 'destructive',
       })
     } finally {
@@ -143,10 +142,9 @@ export function AudiencesManager() {
       toast({ title: 'Público excluído', description: `“${item.nome}” foi removido.` })
       await refresh()
     } catch (err) {
-      const message = (err as { response?: { message?: string } })?.response?.message
       toast({
         title: 'Não foi possível excluir',
-        description: message ?? 'Ele pode estar em uso por cursos ou conteúdos.',
+        description: getErrorMessage(err),
         variant: 'destructive',
       })
     } finally {

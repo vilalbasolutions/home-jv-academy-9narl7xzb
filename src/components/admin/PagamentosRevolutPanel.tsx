@@ -14,6 +14,7 @@ import {
 } from '@/services/jvPaymentConfigService'
 import { CheckCircle2, Copy, Eye, EyeOff, Loader2, Save, ShieldAlert } from 'lucide-react'
 import { cn } from '@/lib/utils'
+import { getErrorMessage } from '@/lib/pocketbase/errors'
 
 /**
  * Painel "API de Pagamentos & Revolut" (Parte 2B) — aba pagamentos de
@@ -125,7 +126,7 @@ export function PagamentosRevolutPanel() {
         description: 'A configuração de pagamentos já está em vigor.',
       })
     } catch (err) {
-      const message = err instanceof Error ? err.message : String(err)
+      const message = getErrorMessage(err)
       const denied = message.includes('403') || message.toLowerCase().includes('permissions')
       const finalMessage = denied
         ? 'Só super_admin pode guardar as configurações de pagamento.'

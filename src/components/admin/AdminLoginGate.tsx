@@ -5,6 +5,7 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { useAuth } from '@/hooks/use-auth'
 import pb from '@/lib/pocketbase/client'
+import { getErrorMessage } from '@/lib/pocketbase/errors'
 import { getAuthRole } from '@/services/jvFinancialService'
 import { needsPasswordChange } from '@/services/jvFirstAccessService'
 import { FirstPasswordChange } from '@/components/admin/FirstPasswordChange'
@@ -73,11 +74,7 @@ export function AdminLoginGate({ onAuthed }: { onAuthed: (userId?: string) => vo
       }
       onAuthed(authed.id)
     } catch (err) {
-      setError(
-        err instanceof Error && err.message
-          ? err.message
-          : 'Não foi possível entrar. Verifique os dados e tente novamente.',
-      )
+      setError(getErrorMessage(err))
     } finally {
       setBusy(false)
     }
