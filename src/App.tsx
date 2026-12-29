@@ -13,6 +13,7 @@ import { ContentDetailPage } from './pages/ContentDetailPage'
 import { AdminContentsPage } from './pages/AdminContentsPage'
 import { AdminPage } from './pages/AdminPage'
 import { CourseEditorPage } from './pages/CourseEditorPage'
+import { FinanceiroPage } from './pages/FinanceiroPage'
 import { CheckoutPage } from './pages/CheckoutPage'
 import { StudentAreaPage } from './pages/StudentAreaPage'
 import { ClassroomPage } from './pages/ClassroomPage'
@@ -41,6 +42,7 @@ const App = () => (
           <Route path="/curso/:slug/aula" element={<ClassroomPage />} />
           <Route path="/admin" element={<AdminPage />} />
           <Route path="/admin/gestao-cursos" element={<CourseEditorPage />} />
+          <Route path="/admin/financeiro" element={<FinanceiroPage />} />
           {/* ADD ALL CUSTOM ROUTES MUST BE ADDED HERE */}
         </Route>
         <Route path="*" element={<NotFound />} />

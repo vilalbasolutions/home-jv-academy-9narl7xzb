@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-29T09:04:07.646Z",
+  "generatedAt": "2026-12-29T09:28:57.968Z",
   "collections": [
     {
       "name": "users",
@@ -897,6 +897,89 @@
         }
       ],
       "indexes": ["CREATE UNIQUE INDEX idx_jv_enroll_user_curso ON jv_enrollments (user, curso)"]
+    },
+    {
+      "name": "jv_financial_entries",
+      "type": "base",
+      "apiRules": {
+        "list": "@request.auth.id != '' && (@request.auth.role = 'super_admin' || @request.auth.role = 'financeiro')",
+        "view": "@request.auth.id != '' && (@request.auth.role = 'super_admin' || @request.auth.role = 'financeiro')",
+        "create": "@request.auth.id != '' && (@request.auth.role = 'super_admin' || @request.auth.role = 'financeiro')",
+        "update": "@request.auth.id != '' && (@request.auth.role = 'super_admin' || @request.auth.role = 'financeiro')",
+        "delete": "@request.auth.id != '' && (@request.auth.role = 'super_admin' || @request.auth.role = 'financeiro')"
+      },
+      "fields": [
+        {
+          "name": "type",
+          "type": "select",
+          "required": true,
+          "system": false,
+          "selectValues": ["income", "expense"]
+        },
+        {
+          "name": "description",
+          "type": "text",
+          "required": true,
+          "system": false
+        },
+        {
+          "name": "category",
+          "type": "select",
+          "required": true,
+          "system": false,
+          "selectValues": [
+            "Infraestrutura",
+            "Marketing",
+            "Impostos",
+            "Equipa",
+            "Mentoria",
+            "Outros"
+          ]
+        },
+        {
+          "name": "amount",
+          "type": "number",
+          "required": false,
+          "system": false
+        },
+        {
+          "name": "dueDate",
+          "type": "date",
+          "required": true,
+          "system": false
+        },
+        {
+          "name": "recurrence",
+          "type": "select",
+          "required": true,
+          "system": false,
+          "selectValues": ["once", "monthly"]
+        },
+        {
+          "name": "status",
+          "type": "select",
+          "required": true,
+          "system": false,
+          "selectValues": ["paid", "pending"]
+        },
+        {
+          "name": "created",
+          "type": "autodate",
+          "required": false,
+          "system": false,
+          "autodateTriggers": ["onCreate"]
+        },
+        {
+          "name": "updated",
+          "type": "autodate",
+          "required": false,
+          "system": false,
+          "autodateTriggers": ["onCreate", "onUpdate"]
+        }
+      ],
+      "indexes": [
+        "CREATE INDEX idx_jv_fin_type_status ON jv_financial_entries (type, status, dueDate)"
+      ]
     }
   ]
 }

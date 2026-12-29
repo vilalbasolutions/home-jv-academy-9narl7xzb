@@ -1,22 +1,23 @@
 import { useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { Header } from '@/components/Header'
 import { FooterTrustBar } from '@/components/FooterTrustBar'
 import { AdminContentsPage } from '@/pages/AdminContentsPage'
 import { InvoicingTab } from '@/components/admin/InvoicingTab'
 import { AudiencesManager } from '@/components/admin/AudiencesManager'
-import { useNavigate } from 'react-router-dom'
 import { Button } from '@/components/ui/button'
 import { COURSES_DATA } from '@/data/courses'
-import { BellRing, BookOpen, Megaphone, Settings, Star } from 'lucide-react'
+import { BellRing, BookOpen, Megaphone, Settings, Star, Wallet } from 'lucide-react'
+import { isFinanceRole, getAuthRole } from '@/services/jvFinancialService'
 
-type AdminTab = 'faturacao' | 'cursos' | 'conteudos' | 'avaliacoes' | 'sistema'
+type AdminTab = 'faturacao' | 'cursos' | 'conteudos' | 'avaliacoes' | 'sistema' | 'financeiro'
 
 const SIDEBAR_LINKS: { id: AdminTab; label: string; icon: React.ElementType }[] = [
   { id: 'faturacao', label: 'Faturação Pendente', icon: BellRing },
   { id: 'cursos', label: 'Gerir Cursos', icon: BookOpen },
   { id: 'conteudos', label: 'Conteúdos Gratuitos', icon: Megaphone },
   { id: 'avaliacoes', label: 'Moderar Avaliações', icon: Star },
+  { id: 'financeiro', label: 'Financeiro', icon: Wallet },
   { id: 'sistema', label: 'Sistema & Configurações', icon: Settings },
 ]
 
@@ -26,6 +27,7 @@ const TAB_LABELS: Record<AdminTab, string> = {
   conteudos: 'Conteúdos Gratuitos',
   avaliacoes: 'Moderar Avaliações',
   sistema: 'Sistema & Configurações',
+  financeiro: 'Financeiro',
 }
 
 /* ─── Aba: Gerir Cursos ────────────────────────────────────────────────── */
@@ -124,6 +126,9 @@ const ReviewsTab: React.FC = () => (
 export function AdminPage() {
   const [tab, setTab] = useState<AdminTab>('faturacao')
   const [pendingCount, setPendingCount] = useState<number | null>(null)
+  const navigate = useNavigate()
+  const financeAllowed = isFinanceRole(getAuthRole())
+  const sidebarLinks = SIDEBAR_LINKS.filter((l) => l.id !== 'financeiro' || financeAllowed)
 
   return (
     <div className="min-h-dvh bg-background">
@@ -136,7 +141,7 @@ export function AdminPage() {
         >
           <nav>
             <ul className="flex flex-wrap gap-2 lg:flex-col">
-              {SIDEBAR_LINKS.map(({ id, label, icon: Icon }) => {
+              {sidebarLinks.map(({ id, label, icon: Icon }) => {
                 const selected = tab === id
                 return (
                   <li key={id} className="flex-1 lg:flex-none">
@@ -193,6 +198,21 @@ export function AdminPage() {
             {tab === 'cursos' && <CoursesTab />}
             {tab === 'conteudos' && <AdminContentsPage embedded />}
             {tab === 'avaliacoes' && <ReviewsTab />}
+            {tab === 'financeiro' && (
+              <div className="space-y-5">
+                <p className="max-w-2xl text-sm text-lead-muted">
+                  Módulo Financeiro Executivo: KPIs de faturação, fluxo de caixa e faturação manual
+                  numa estrutura dedicada.
+                </p>
+                <Button
+                  type="button"
+                  onClick={() => navigate('/admin/financeiro')}
+                  className="bg-[#1E6F50] hover:bg-[#175A42] text-white h-11"
+                >
+                  Abrir Gestão Financeira &amp; Fluxo de Caixa
+                </Button>
+              </div>
+            )}
             {tab === 'sistema' && <AudiencesManager />}
           </div>
         </div>
