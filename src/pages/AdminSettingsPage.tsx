@@ -3,6 +3,7 @@ import { Link, useSearchParams } from 'react-router-dom'
 import { AdminTopBar } from '@/components/admin/AdminTopBar'
 import { AudiencesManager } from '@/components/admin/AudiencesManager'
 import { PontosRulesForm } from '@/components/admin/PontosRulesForm'
+import { PagamentosRevolutPanel } from '@/components/admin/PagamentosRevolutPanel'
 import {
   SettingsCard,
   SettingsImageUpload,
@@ -426,15 +427,7 @@ export function AdminSettingsPage() {
             <PontosRulesForm settings={settings} />
           </div>
           <div id="pagamentos" className={highlightClass('pagamentos')}>
-            <SettingsCard
-              title="API de Pagamentos & Revolut"
-              description="Chaves e configurações de pagamento da plataforma."
-            >
-              <p className="text-sm text-[#452C26]/70">
-                Módulo em preparação: ainda não existe ecrã para gerir as chaves de pagamento. Nada
-                é guardado nem exibido aqui.
-              </p>
-            </SettingsCard>
+            <PagamentosRevolutPanel />
           </div>
         </div>
       </main>

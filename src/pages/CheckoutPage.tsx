@@ -24,6 +24,11 @@ import { Coins, ShieldCheck, Loader2, Lock, Gift, TicketPercent } from 'lucide-r
 import { createOrder, listOrdersByUser, type CreateOrderResult } from '@/services/jvOrdersService'
 import { getStoredReferral, clearStoredReferral } from '@/lib/referralCapture'
 import { REFERRAL_COUPON_LABEL, REFERRAL_MIN_EUR } from '@/lib/jvPoints'
+import {
+  getPublicPaymentMethods,
+  type PaymentMethodsPublic,
+} from '@/services/jvPaymentConfigService'
+import { CreditCard, Zap } from 'lucide-react'
 
 export function CheckoutPage() {
   const { cursoId } = useParams()
@@ -40,6 +45,26 @@ export function CheckoutPage() {
   const [referralServerApplied, setReferralServerApplied] = useState(false)
   const [applyPoints, setApplyPoints] = useState(false)
   const [processing, setProcessing] = useState(false)
+  const [payMethods, setPayMethods] = useState<PaymentMethodsPublic>({
+    sandbox: true,
+    revolutPay: false,
+    cardPayment: false,
+  })
+
+  // Métodos de pagamento ativos lidos do SERVIDOR (flags apenas — a secret
+  // key e o webhook secret nunca chegam ao cliente). Em sandbox mantém a
+  // simulação interna; no modo Revolut só os métodos ativos aparecem.
+  useEffect(() => {
+    let active = true
+    getPublicPaymentMethods()
+      .then((m) => {
+        if (active) setPayMethods(m)
+      })
+      .catch(() => undefined)
+    return () => {
+      active = false
+    }
+  }, [])
 
   useEffect(() => {
     let active = true
@@ -115,6 +140,18 @@ export function CheckoutPage() {
   const pointsEarned = Math.max(0, Math.round(finalEur)) // 1 € pago = 1 Ponto JV
   const remainingPoints = Math.max(0, balance - pointsUsed)
 
+  // Métodos exibidos: sandbox = simulação interna (cartão demonstração);
+  // modo Revolut = apenas os ativos marcados no painel de configurações.
+  const isRevolutMode = !payMethods.sandbox
+  const showRevolutPay = isRevolutMode && payMethods.revolutPay
+  const showCardPayment = isRevolutMode && payMethods.cardPayment
+  const noMethodsAvailable = isRevolutMode && !payMethods.revolutPay && !payMethods.cardPayment
+  const payMethodLabel = !isRevolutMode
+    ? 'Cartão de crédito (simulado)'
+    : showCardPayment
+      ? 'Cartão de crédito/débito (via Revolut)'
+      : 'Revolut Pay'
+
   const handlePay = async () => {
     if (processing) return
     setProcessing(true)
@@ -139,7 +176,7 @@ export function CheckoutPage() {
           usePoints: applyPoints,
           customerName: user.name || user.email,
           customerNif: nif || undefined,
-          paymentMethod: 'Cartão de crédito (simulado)',
+          paymentMethod: payMethodLabel,
         })) as CreateOrderResult
         if (order.referral_applied) {
           setReferralServerApplied(true)
@@ -190,8 +227,8 @@ export function CheckoutPage() {
           Finalizar matrícula
         </h1>
         <p className="mt-2 text-sm text-[#2D3748] max-w-2xl">
-          Revise o pedido, aplique seus Pontos JV (se quiser) e confirme. O acesso é liberado
-          imediatamente após o pagamento.
+          Revise o pedido, escolha o método de pagamento, aplique seus Pontos JV (se quiser) e
+          confirme. O acesso é liberado imediatamente após o pagamento.
         </p>
 
         <div className="mt-10 grid grid-cols-1 lg:grid-cols-5 gap-8 items-start">
@@ -230,15 +267,7 @@ export function CheckoutPage() {
                 Dados de pagamento
               </h2>
               <div className="space-y-4">
-                <div className="grid gap-2">
-                  <Label htmlFor="cc-name">Nome no cartão</Label>
-                  <Input
-                    id="cc-name"
-                    name="cc-name"
-                    autoComplete="cc-name"
-                    placeholder="Como impresso no cartão"
-                  />
-                </div>
+                {/* NIF é sempre pedido (vai para a fatura). */}
                 <div className="grid gap-2">
                   <Label htmlFor="nif">NIF (para a fatura)</Label>
                   <Input
@@ -250,41 +279,150 @@ export function CheckoutPage() {
                     maxLength={9}
                   />
                 </div>
-                <div className="grid gap-2">
-                  <Label htmlFor="cc-number">Número do cartão</Label>
-                  <Input
-                    id="cc-number"
-                    name="cc-number"
-                    inputMode="numeric"
-                    autoComplete="cc-number"
-                    placeholder="0000 0000 0000 0000"
-                  />
-                </div>
-                <div className="grid grid-cols-2 gap-4">
-                  <div className="grid gap-2">
-                    <Label htmlFor="cc-exp">Validade</Label>
-                    <Input
-                      id="cc-exp"
-                      name="cc-exp"
-                      inputMode="numeric"
-                      autoComplete="cc-exp"
-                      placeholder="MM/AA"
-                    />
-                  </div>
-                  <div className="grid gap-2">
-                    <Label htmlFor="cc-csc">CVV</Label>
-                    <Input
-                      id="cc-csc"
-                      name="cc-csc"
-                      inputMode="numeric"
-                      autoComplete="cc-csc"
-                      placeholder="123"
-                    />
-                  </div>
-                </div>
+
+                {noMethodsAvailable ? (
+                  <p
+                    role="alert"
+                    className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-[#8a5a18]"
+                  >
+                    Nenhum método de pagamento está ativo neste momento. Contacte o suporte da
+                    JV&nbsp;-&nbsp;Academy.
+                  </p>
+                ) : (
+                  <>
+                    {showRevolutPay && (
+                      <div className="rounded-xl border border-[#1E6F50]/30 bg-[#1E6F50]/5 p-4">
+                        <div className="flex items-center gap-2">
+                          <Zap className="h-4 w-4 text-[#1E6F50]" aria-hidden="true" />
+                          <span className="text-sm font-bold text-[#452C26]">
+                            Revolut Pay (1 Clique)
+                          </span>
+                        </div>
+                        <p className="mt-1 text-xs text-[#2D3748]/80">
+                          Pagamento expresso processado pela Revolut Merchant API.
+                        </p>
+                      </div>
+                    )}
+                    {showCardPayment && (
+                      <div className="rounded-xl border border-[#1E6F50]/30 bg-[#1E6F50]/5 p-4 space-y-4">
+                        <div>
+                          <div className="flex items-center gap-2">
+                            <CreditCard className="h-4 w-4 text-[#1E6F50]" aria-hidden="true" />
+                            <span className="text-sm font-bold text-[#452C26]">
+                              Cartão de Crédito / Débito (via Revolut)
+                            </span>
+                          </div>
+                          <p className="mt-1 text-xs text-[#2D3748]/80">
+                            Os dados do cartão são processados pela Revolut Merchant API.
+                          </p>
+                        </div>
+                        <div className="grid gap-2">
+                          <Label htmlFor="cc-name">Nome no cartão</Label>
+                          <Input
+                            id="cc-name"
+                            name="cc-name"
+                            autoComplete="cc-name"
+                            placeholder="Como impresso no cartão"
+                          />
+                        </div>
+                        <div className="grid gap-2">
+                          <Label htmlFor="cc-number">Número do cartão</Label>
+                          <Input
+                            id="cc-number"
+                            name="cc-number"
+                            inputMode="numeric"
+                            autoComplete="cc-number"
+                            placeholder="0000 0000 0000 0000"
+                          />
+                        </div>
+                        <div className="grid grid-cols-2 gap-4">
+                          <div className="grid gap-2">
+                            <Label htmlFor="cc-exp">Validade</Label>
+                            <Input
+                              id="cc-exp"
+                              name="cc-exp"
+                              inputMode="numeric"
+                              autoComplete="cc-exp"
+                              placeholder="MM/AA"
+                            />
+                          </div>
+                          <div className="grid gap-2">
+                            <Label htmlFor="cc-csc">CVV</Label>
+                            <Input
+                              id="cc-csc"
+                              name="cc-csc"
+                              inputMode="numeric"
+                              autoComplete="cc-csc"
+                              placeholder="123"
+                            />
+                          </div>
+                        </div>
+                      </div>
+                    )}
+                    {!isRevolutMode && (
+                      <div className="rounded-xl border border-[#452C26]/10 bg-[#FAF8F5] p-4 space-y-4">
+                        <div>
+                          <div className="flex items-center gap-2">
+                            <Lock className="h-4 w-4 text-[#1E6F50]" aria-hidden="true" />
+                            <span className="text-sm font-bold text-[#452C26]">
+                              Cartão de crédito (simulação interna)
+                            </span>
+                          </div>
+                          <p className="mt-1 text-xs text-[#2D3748]/80">
+                            Modo sandbox: nenhum valor é cobrado e nenhum dado de cartão é
+                            transmitido ou armazenado.
+                          </p>
+                        </div>
+                        <div className="grid gap-2">
+                          <Label htmlFor="cc-name">Nome no cartão</Label>
+                          <Input
+                            id="cc-name"
+                            name="cc-name"
+                            autoComplete="cc-name"
+                            placeholder="Como impresso no cartão"
+                          />
+                        </div>
+                        <div className="grid gap-2">
+                          <Label htmlFor="cc-number">Número do cartão</Label>
+                          <Input
+                            id="cc-number"
+                            name="cc-number"
+                            inputMode="numeric"
+                            autoComplete="cc-number"
+                            placeholder="0000 0000 0000 0000"
+                          />
+                        </div>
+                        <div className="grid grid-cols-2 gap-4">
+                          <div className="grid gap-2">
+                            <Label htmlFor="cc-exp">Validade</Label>
+                            <Input
+                              id="cc-exp"
+                              name="cc-exp"
+                              inputMode="numeric"
+                              autoComplete="cc-exp"
+                              placeholder="MM/AA"
+                            />
+                          </div>
+                          <div className="grid gap-2">
+                            <Label htmlFor="cc-csc">CVV</Label>
+                            <Input
+                              id="cc-csc"
+                              name="cc-csc"
+                              inputMode="numeric"
+                              autoComplete="cc-csc"
+                              placeholder="123"
+                            />
+                          </div>
+                        </div>
+                      </div>
+                    )}
+                  </>
+                )}
+
                 <p className="flex items-center gap-2 text-xs text-[#2D3748]/80">
                   <Lock className="h-3.5 w-3.5 text-[#1E6F50]" aria-hidden="true" />
-                  Ambiente de demonstração — nenhum dado de cartão é transmitido ou armazenado.
+                  Pagamento seguro{' '}
+                  {isRevolutMode ? 'via Revolut Merchant API' : '(ambiente de demonstração)'}.
                 </p>
               </div>
             </section>
@@ -400,7 +538,7 @@ export function CheckoutPage() {
                 <Button
                   type="button"
                   onClick={handlePay}
-                  disabled={processing}
+                  disabled={processing || noMethodsAvailable}
                   className="w-full h-12 bg-[#1E6F50] hover:bg-[#175A42] text-white font-semibold rounded-xl shadow-md"
                 >
                   {processing ? (
@@ -408,8 +546,10 @@ export function CheckoutPage() {
                       <Loader2 className="mr-2 h-4 w-4 animate-spin" aria-hidden="true" />
                       Processando…
                     </>
+                  ) : noMethodsAvailable ? (
+                    'Pagamento indisponível'
                   ) : (
-                    `Pagar ${formatEur(finalEur)}`
+                    `Pagar ${formatEur(finalEur)}${showRevolutPay ? ' com Revolut Pay' : ''}`
                   )}
                 </Button>
               ) : (
