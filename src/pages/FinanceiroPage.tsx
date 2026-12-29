@@ -128,9 +128,16 @@ const FinanceDenied: React.FC<{ signedIn: boolean }> = ({ signedIn }) => (
 
 export function FinanceiroPage() {
   const { user, loading: authLoading } = useAuth()
-  const [searchParams] = useSearchParams()
-  const initialTab: TabId = searchParams.get('tab') === 'faturacao' ? 'faturacao' : 'visao'
+  const [searchParams, setSearchParams] = useSearchParams()
+  const tabParam = searchParams.get('tab')
+  const initialTab: TabId = TAB_IDS.includes(tabParam as TabId) ? (tabParam as TabId) : 'visao'
   const [tab, setTab] = useState<TabId>(initialTab)
+
+  useEffect(() => {
+    if (tabParam && TAB_IDS.includes(tabParam as TabId)) {
+      setTab(tabParam as TabId)
+    }
+  }, [tabParam])
   const [period, setPeriod] = useState<PeriodFilter>('month')
   const [kpis, setKpis] = useState<FinanceKpis | null>(null)
   const [kpisLoading, setKpisLoading] = useState(true)
@@ -305,7 +312,10 @@ export function FinanceiroPage() {
                 aria-selected={selected}
                 aria-controls={`fin-panel-${id}`}
                 id={`fin-tab-${id}`}
-                onClick={() => setTab(id)}
+                onClick={() => {
+                  setTab(id)
+                  setSearchParams(id === 'visao' ? {} : { tab: id })
+                }}
                 className={`inline-flex items-center gap-2 rounded-t-xl px-4 py-2.5 text-sm font-bold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D4933B] ${
                   selected
                     ? 'bg-white text-[#452C26] shadow-[0_-2px_0_0_#D4933B_inset]'

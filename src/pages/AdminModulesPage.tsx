@@ -48,7 +48,7 @@ type HubCard = {
 const CARDS: HubCard[] = [
   {
     to: '/admin/financeiro',
-    title: 'Financeiro & Fluxo de Caixa',
+    title: 'Financeiro | Fluxo de Caixa',
     description: 'Receitas, matrículas, reembolsos e faturamento.',
     icon: TrendingUp,
     roles: ['super_admin', 'financeiro'],
@@ -57,8 +57,8 @@ const CARDS: HubCard[] = [
   },
   {
     to: '/admin/financeiro?tab=faturacao',
-    title: 'Faturação Manual (NIF)',
-    description: 'Emissão de faturas, recibos e notas fiscais.',
+    title: 'Faturação Manual',
+    description: 'Emissão de faturas, recibos e notas fiscais com NIF.',
     icon: Receipt,
     roles: ['super_admin', 'financeiro'],
     linkLabel: 'Gerar fatura',
@@ -66,7 +66,7 @@ const CARDS: HubCard[] = [
   },
   {
     to: '/admin/gestao-cursos',
-    title: 'Gestão de Cursos & Aulas',
+    title: 'Gestão de Cursos | Aulas',
     description: 'Capas, vídeos, módulos e materiais PDF.',
     icon: GraduationCap,
     roles: ['super_admin', 'docente'],
@@ -98,7 +98,7 @@ const CARDS: HubCard[] = [
   },
   {
     to: '/admin/configuracoes?tab=publicos',
-    title: 'Públicos-Alvo & Categorias',
+    title: 'Público Alvo | Categorias',
     description: 'Advogados, Imigrantes e Família.',
     icon: Users,
     roles: ['super_admin'],
@@ -107,7 +107,7 @@ const CARDS: HubCard[] = [
   },
   {
     to: '/admin/configuracoes?tab=pontos',
-    title: 'Pontos & Indicações',
+    title: 'Pontos | Indicações',
     description: 'Regras de cashback, afiliados e WhatsApp.',
     icon: Coins,
     roles: ['super_admin'],
@@ -116,7 +116,7 @@ const CARDS: HubCard[] = [
   },
   {
     to: '/admin/configuracoes?tab=pagamentos',
-    title: 'API de Pagamentos & Revolut',
+    title: 'API Revolut',
     description: 'Gateway de pagamentos da plataforma (Revolut Merchant API e MB Way).',
     icon: CreditCard,
     roles: ['super_admin'],
@@ -125,7 +125,7 @@ const CARDS: HubCard[] = [
   },
   {
     to: '/admin/configuracoes?tab=identidade',
-    title: 'Identidade, Equipa & Ajustes',
+    title: 'Ajuste | Identidade | Equipa',
     description: 'Logótipo, textos, imagens e permissões.',
     icon: Settings,
     roles: ['super_admin'],

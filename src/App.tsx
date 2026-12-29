@@ -19,6 +19,7 @@ import { FinanceiroPage } from './pages/FinanceiroPage'
 import { AdminSettingsPage } from './pages/AdminSettingsPage'
 import { AdminModulesPage } from './pages/AdminModulesPage'
 import { AdminEmPreparacaoPage } from './pages/AdminEmPreparacaoPage'
+import { EstudioProducaoPage } from './pages/EstudioProducaoPage'
 import { CheckoutPage } from './pages/CheckoutPage'
 import { CheckoutConfirmPage } from './pages/CheckoutConfirmPage'
 import { StudentAreaPage } from './pages/StudentAreaPage'
@@ -186,7 +187,7 @@ const App = () => (
           <Route path="/admin/gestao-cursos" element={safeGate(<CourseEditorPage />)} />
           <Route path="/admin/financeiro" element={safeGate(<FinanceiroPage />)} />
           <Route path="/admin/configuracoes" element={safeGate(<AdminSettingsPage />)} />
-          <Route path="/admin/estudio-producao" element={safeGate(<AdminEmPreparacaoPage />)} />
+          <Route path="/admin/estudio-producao" element={safeGate(<EstudioProducaoPage />)} />
           <Route path="/controle" element={safeControle()} />
           {/* ADD ALL CUSTOM ROUTES MUST BE ADDED HERE */}
         </Route>

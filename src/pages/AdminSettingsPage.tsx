@@ -83,13 +83,17 @@ export function AdminSettingsPage() {
     if (!activeTab || !isReady) return
     const target = document.getElementById(activeTab)
     if (!target) return
-    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    target.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' })
+    // Pequeno timeout para garantir que o layout renderizou por completo
+    const timer = setTimeout(() => {
+      const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+      target.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' })
+    }, 50)
+    return () => clearTimeout(timer)
   }, [activeTab, isReady])
 
   const highlightClass = (key: string) =>
     activeTab === key
-      ? 'rounded-2xl ring-2 ring-[#D4933B] ring-offset-4 ring-offset-[#FAF8F5]'
+      ? 'rounded-2xl ring-2 ring-[#D4933B] ring-offset-4 ring-offset-[#FAF8F5] transition-all'
       : undefined
 
   const load = useCallback(async () => {
