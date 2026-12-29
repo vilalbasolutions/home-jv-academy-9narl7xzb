@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import { Star, Clock, ArrowRight, BookOpen, CheckCircle2 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Course3DBox } from '@/components/Course3DBox'
+import { useSettingsFileUrl } from '@/hooks/use-settings-file'
 import type { Course } from '@/data/courses'
 import { useAudiences } from '@/hooks/use-audiences'
 import { profileDescriptions } from '@/lib/audienceDescriptions'
@@ -21,6 +22,8 @@ export const CoursesShowcase: React.FC<CoursesShowcaseProps> = ({
   // Nome do público ativo (label do banco) para o "Filtro ativo: X"
   const { audiences } = useAudiences()
   const activeAudience = audiences.find((a) => a.slug === selectedProfile)
+  // Capa padrão configurada em jv_settings (fallback para cursos sem capa própria)
+  const fallbackCoverUrl = useSettingsFileUrl('fallbackCourseCover')
 
   return (
     <section
@@ -82,10 +85,10 @@ export const CoursesShowcase: React.FC<CoursesShowcaseProps> = ({
               className="group bg-white rounded-2xl border border-[#452C26]/10 shadow-[0_4px_20px_rgba(69,44,38,0.06)] hover:shadow-[0_12px_32px_rgba(69,44,38,0.14)] hover:-translate-y-1 transition-all duration-300 ease-out flex flex-col overflow-hidden"
             >
               {/* TOPO DO CARTÃO: capa editorial 16:9 OU caixa 3D em degradê bege (fallback) */}
-              {course.capaUrl ? (
+              {course.capaUrl || fallbackCoverUrl ? (
                 <div className="relative w-full aspect-[16/9] overflow-hidden rounded-t-2xl border-b border-[#F0E6D8] bg-[#F0E6D8]">
                   <img
-                    src={course.capaUrl}
+                    src={course.capaUrl || fallbackCoverUrl!}
                     alt={`Capa do curso ${course.title}`}
                     loading="lazy"
                     decoding="async"

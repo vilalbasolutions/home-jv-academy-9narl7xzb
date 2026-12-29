@@ -21,6 +21,7 @@ import { CheckoutPage } from './pages/CheckoutPage'
 import { CheckoutConfirmPage } from './pages/CheckoutConfirmPage'
 import { StudentAreaPage } from './pages/StudentAreaPage'
 import { ClassroomPage } from './pages/ClassroomPage'
+import { PrivacyPage, TermsPage } from './pages/LegalPages'
 import { SessionKickedBanner } from './components/SessionKickedBanner'
 import { ReferralBindWatcher } from './components/ReferralBindWatcher'
 import { AdminLoginGate } from '@/components/admin/AdminLoginGate'
@@ -156,6 +157,9 @@ const App = () => (
           <Route path="/area-do-aluno" element={pub(<StudentAreaPage />)} />
           <Route path="/curso/:slug/aula/:lessonId" element={pub(<ClassroomPage />)} />
           <Route path="/curso/:slug/aula" element={pub(<ClassroomPage />)} />
+          {/* Legais — Etapa Final B (textos de jv_settings com fallback padrão) */}
+          <Route path="/privacidade" element={pub(<PrivacyPage />)} />
+          <Route path="/termos" element={pub(<TermsPage />)} />
           {/* Painel administrativo: bloqueado no domínio público de produção */}
           <Route path="/admin" element={adminGate(<AdminPage />)} />
           <Route path="/admin/conteudos" element={adminGate(<AdminContentsPage />)} />

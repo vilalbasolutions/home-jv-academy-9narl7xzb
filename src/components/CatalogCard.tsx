@@ -3,6 +3,7 @@ import { Clock, ArrowRight } from 'lucide-react'
 import { Course3DBox } from '@/components/Course3DBox'
 import { useNavigate } from 'react-router-dom'
 import { FORMAT_LABELS, type Course } from '@/data/courses'
+import { useSettingsFileUrl } from '@/hooks/use-settings-file'
 
 interface CatalogCardProps {
   course: Course
@@ -11,17 +12,19 @@ interface CatalogCardProps {
 
 export const CatalogCard: React.FC<CatalogCardProps> = ({ course }) => {
   const navigate = useNavigate()
+  // Capa padrão configurada em jv_settings (fallback para cursos sem capa própria)
+  const fallbackCoverUrl = useSettingsFileUrl('fallbackCourseCover')
 
   return (
     <article
       className="group bg-white rounded-2xl overflow-hidden border border-[#D4933B]/25 shadow-[0_6px_20px_rgba(69,44,38,0.08)] flex flex-col transition-all hover:shadow-[0_12px_32px_rgba(69,44,38,0.14)] hover:-translate-y-1 focus-within:ring-2 focus-within:ring-[#D4933B]"
       aria-label={course.title}
     >
-      {/* TOPO DO CARTÃO: capa editorial 16:9 OU caixa 3D em degradê bege (fallback) */}
-      {course.capaUrl ? (
+      {/* TOPO DO CARTÃO: capa editorial 16:9 OU capa padrão de jv_settings OU caixa 3D bege */}
+      {course.capaUrl || fallbackCoverUrl ? (
         <div className="relative w-full aspect-[16/9] overflow-hidden bg-[#F0E6D8]">
           <img
-            src={course.capaUrl}
+            src={course.capaUrl || fallbackCoverUrl!}
             alt={`Capa do curso ${course.title}`}
             loading="lazy"
             decoding="async"

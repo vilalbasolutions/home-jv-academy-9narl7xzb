@@ -1,10 +1,11 @@
 import React from 'react'
-import { Star, ArrowRight, MessageSquare, Check, Sparkles } from 'lucide-react'
+import { Star, ArrowRight, MessageSquare, Check, Sparkles, ExternalLink } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { smoothScrollTo } from '@/components/SmoothScroll'
 import { ProfileTabs } from '@/components/ProfileTabs'
 import type { ProfileFilter } from '@/lib/profile-match'
-import type { Audience } from '@/services/audiencesService'
+import { usePlatformSettings } from '@/hooks/use-platform-settings'
+import { jvSettingsFileUrl } from '@/services/jvSettingsService'
 
 interface HeroBannerProps {
   selectedProfile: ProfileFilter | null
@@ -17,6 +18,23 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
   onSelectProfile,
   onOpenConsultantModal,
 }) => {
+  const settings = usePlatformSettings()
+  const portraitUrl = jvSettingsFileUrl(settings.id, settings.heroPortraitFile)
+  const heroBadge = settings.heroBadgeText.trim() || '★ DO DIREITO TEÓRICO À PRÁTICA DE EXCELÊNCIA'
+  const heroTitle = settings.heroTitle.trim() || 'Domine a Prática Jurídica com Autoridade'
+  const heroSubtitle =
+    settings.heroSubtitle.trim() ||
+    'Formações práticas, guias objetivos e mentoria especializada com a Dra. Jacqueline Jabour Vilalba.'
+  const coordinator = settings.coordinatorName.trim() || 'Dra. Jacqueline Jabour Vilalba'
+  // WhatsApp real quando há número configurado; senão mantém o modal atual.
+  const whatsappHref =
+    settings.whatsappNumber.trim() !== ''
+      ? `https://wa.me/${settings.whatsappNumber.replace(/\D/g, '')}?text=${encodeURIComponent(
+          settings.whatsappDefaultMessage.trim() ||
+            'Olá! Gostaria de falar com um consultor da JV - Academy.',
+        )}`
+      : null
+
   return (
     <section
       id="topo"
@@ -65,24 +83,23 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
             {/* a) Selo pílula dourado no topo */}
             <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#D4933B] text-[#1E120F] text-xs sm:text-[13px] font-bold tracking-wider shadow-sm uppercase">
               <Sparkles className="w-3.5 h-3.5 text-[#1E120F]" />
-              <span>★ DO DIREITO TEÓRICO À PRÁTICA DE EXCELÊNCIA</span>
+              <span>{heroBadge}</span>
             </div>
 
             {/* b) Título principal grande em branco, serifada clássica */}
             <h1 className="font-serif font-bold text-3xl sm:text-4xl md:text-5xl lg:text-[3.5rem] leading-[1.12] text-white tracking-tight text-balance">
-              Domine a Prática Jurídica com Autoridade
+              {heroTitle}
             </h1>
 
             {/* c) Subtítulo em bege claro */}
             <p className="text-[#EFE3D3] text-lg sm:text-xl md:text-[1.3rem] leading-relaxed max-w-2xl font-sans font-normal">
-              Formações práticas, guias objetivos e mentoria especializada com a Dra. Jacqueline
-              Jabour Vilalba.
+              {heroSubtitle}
             </p>
 
             {/* d) Linha de credibilidade em dourado: coordenação + 5 estrelas */}
             <div className="flex flex-wrap items-center gap-3 pt-1">
               <span className="text-[#D4933B] font-semibold text-sm sm:text-base tracking-wide">
-                Coordenação: Dra. Jacqueline Jabour Vilalba
+                Coordenação: {coordinator}
               </span>
               <div className="flex items-center gap-1" aria-label="Avaliação 5 de 5 estrelas">
                 {[...Array(5)].map((_, i) => (
@@ -111,15 +128,29 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
                 </a>
               </Button>
 
-              <Button
-                type="button"
-                variant="outline"
-                onClick={onOpenConsultantModal}
-                className="border-white/25 text-white bg-white/5 hover:bg-white/10 hover:text-white hover:border-white/40 font-medium text-sm sm:text-base h-12 px-6 rounded-xl transition-all"
-              >
-                <MessageSquare className="w-4 h-4 mr-2 text-[#D4933B]" />
-                Falar com Consultor
-              </Button>
+              {whatsappHref ? (
+                <Button
+                  asChild
+                  variant="outline"
+                  className="border-white/25 text-white bg-white/5 hover:bg-white/10 hover:text-white hover:border-white/40 font-medium text-sm sm:text-base h-12 px-6 rounded-xl transition-all"
+                >
+                  <a href={whatsappHref} target="_blank" rel="noopener noreferrer">
+                    <MessageSquare className="w-4 h-4 mr-2 text-[#D4933B]" />
+                    Falar com Consultor
+                    <ExternalLink className="w-3 h-3 ml-1 opacity-60" aria-hidden="true" />
+                  </a>
+                </Button>
+              ) : (
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={onOpenConsultantModal}
+                  className="border-white/25 text-white bg-white/5 hover:bg-white/10 hover:text-white hover:border-white/40 font-medium text-sm sm:text-base h-12 px-6 rounded-xl transition-all"
+                >
+                  <MessageSquare className="w-4 h-4 mr-2 text-[#D4933B]" />
+                  Falar com Consultor
+                </Button>
+              )}
             </div>
 
             {/* f) LOGO ABAIXO DOS BOTÕES — Triagem de Público */}
@@ -183,10 +214,17 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
                 }}
               >
                 <img
-                  src="https://img.usecurling.com/p/800/1000?q=lawyer%20woman%20portrait&color=orange"
-                  srcSet="https://img.usecurling.com/p/480/600?q=lawyer%20woman%20portrait&color=orange 480w, https://img.usecurling.com/p/800/1000?q=lawyer%20woman%20portrait&color=orange 800w"
-                  sizes="(max-width: 1024px) 380px, 460px"
-                  alt="Fotografia profissional da Dra. Jacqueline Jabour Vilalba, coordenadora e advogada especialista"
+                  src={
+                    portraitUrl ??
+                    'https://img.usecurling.com/p/800/1000?q=lawyer%20woman%20portrait&color=orange'
+                  }
+                  srcSet={
+                    portraitUrl
+                      ? undefined
+                      : 'https://img.usecurling.com/p/480/600?q=lawyer%20woman%20portrait&color=orange 480w, https://img.usecurling.com/p/800/1000?q=lawyer%20woman%20portrait&color=orange 800w'
+                  }
+                  sizes={portraitUrl ? undefined : '(max-width: 1024px) 380px, 460px'}
+                  alt={`Fotografia profissional de ${coordinator}, coordenador(a) e advogado(a) especialista`}
                   width={800}
                   height={1000}
                   fetchPriority="high"
@@ -208,11 +246,9 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
               {/* Legenda flutuante discreta para autoridade */}
               <div className="absolute bottom-3 left-4 right-4 bg-[#36221E]/80 backdrop-blur-sm border border-[#D4933B]/30 rounded-xl px-4 py-2.5 shadow-lg flex items-center justify-between text-left">
                 <div>
-                  <div className="font-serif font-bold text-sm text-white">
-                    Dra. Jacqueline Jabour Vilalba
-                  </div>
+                  <div className="font-serif font-bold text-sm text-white">{coordinator}</div>
                   <div className="text-[11px] text-[#D4933B] font-medium">
-                    Advogada &amp; Coordenadora Acadêmica
+                    Coordenação Acadêmica
                   </div>
                 </div>
                 <div className="text-right">

@@ -1,27 +1,42 @@
 import React from 'react'
-import { Clock, Sparkles } from 'lucide-react'
+import { Sparkles } from 'lucide-react'
 import { useInView } from '@/hooks/useInView'
+import { usePlatformSettings } from '@/hooks/use-platform-settings'
+import { extractYoutubeId, youtubeEmbedUrl } from '@/services/freeContents'
 
 /**
  * Secção de Boas-Vindas da Home — fundo Marfim #FAF8F5, layout editorial.
- * Proporções: vídeo grande (2/3 em desktop) + texto compacto (1/3) ao lado.
- * Em mobile, o vídeo fica acima e o texto abaixo.
- *
- * VÍDEO DE EXEMPLO: o <video> abaixo toca um MP4 público de demonstração
- * (Big Buck Bunny) só para mostrar tamanho e comportamento do player.
- * TROCAR PELO VÍDEO REAL DA DRA. JACQUELINE: substituir o `src` do <source>
- * (ou usar um embed) e a miniatura `VIDEO_POSTER_URL`.
+ * RENDERS ONLY WHEN `welcomeVideoUrl` is set on jv_settings (Etapa Final B);
+ * otherwise the section is not rendered at all.
+ * Player: YouTube/Vimeo embed when the URL matches, <video> otherwise (MP4).
  */
 
-const VIDEO_POSTER_URL =
-  'https://img.usecurling.com/p/1280/720?q=lawyer%20woman%20portrait&color=orange'
-// TODO(vídeo real): trocar pelo MP4 da mensagem da Dra. Jacqueline.
-const VIDEO_SAMPLE_SRC =
-  'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4'
-const VIDEO_DURATION = '01:45'
+/** ID de vídeo Vimeo de uma URL embed/watch. */
+function extractVimeoId(url: string): string | null {
+  const m = url.match(/vimeo\.com\/(?:video\/)?(\d+)/)
+  return m ? m[1] : null
+}
 
 export const WelcomeSection: React.FC = () => {
   const { ref, inView } = useInView<HTMLDivElement>()
+  const settings = usePlatformSettings()
+
+  const videoUrl = settings.welcomeVideoUrl.trim()
+  if (!videoUrl) return null
+
+  const ytId = extractYoutubeId(videoUrl)
+  const vimeoId = ytId ? null : extractVimeoId(videoUrl)
+  const isEmbed = Boolean(ytId || vimeoId)
+
+  const title = settings.welcomeTitle.trim() || 'Uma Mensagem de Boas-Vindas da Coordenação'
+  const text = settings.welcomeText.trim()
+  const coordinator = settings.coordinatorName.trim() || 'JV - Academy'
+
+  const embedSrc = ytId
+    ? youtubeEmbedUrl(ytId)
+    : vimeoId
+      ? `https://player.vimeo.com/video/${vimeoId}`
+      : null
 
   return (
     <section
@@ -44,29 +59,33 @@ export const WelcomeSection: React.FC = () => {
           {/* ══ COLUNA ESQUERDA — PLAYER DE VÍDEO (2/3) ══ */}
           <div className="order-1 lg:col-span-2 w-full">
             <div className="relative w-full aspect-video rounded-2xl overflow-hidden border border-[#D4933B] shadow-[0_8px_28px_rgba(69,44,38,0.12)] bg-[#452C26]">
-              <video
-                className="absolute inset-0 w-full h-full object-cover bg-[#452C26]"
-                controls
-                preload="metadata"
-                poster={VIDEO_POSTER_URL}
-                width={1280}
-                height={720}
-                playsInline
-                aria-label={`Mensagem de boas-vindas da Dra. Jacqueline Jabour Vilalba, duração ${VIDEO_DURATION}`}
-              >
-                <source src={VIDEO_SAMPLE_SRC} type="video/mp4" />
-                Seu navegador não suporta a reprodução de vídeo.
-              </video>
+              {embedSrc ? (
+                <iframe
+                  src={embedSrc}
+                  title={`Mensagem de boas-vindas de ${coordinator}`}
+                  className="absolute inset-0 h-full w-full"
+                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen"
+                  allowFullScreen
+                  loading="lazy"
+                />
+              ) : (
+                <video
+                  className="absolute inset-0 w-full h-full object-cover bg-[#452C26]"
+                  controls
+                  preload="metadata"
+                  width={1280}
+                  height={720}
+                  playsInline
+                  aria-label={`Mensagem de boas-vindas de ${coordinator}`}
+                >
+                  <source src={videoUrl} />
+                  Seu navegador não suporta a reprodução de vídeo.
+                </video>
+              )}
 
               {/* Legenda curta no canto superior esquerdo */}
               <div className="pointer-events-none absolute top-2.5 left-2.5 text-[10px] sm:text-[11px] font-medium text-white/90 bg-[#1E120F]/60 backdrop-blur-sm px-2 py-1 rounded-md border border-white/10">
                 Mensagem de Boas-Vindas
-              </div>
-
-              {/* Etiqueta de duração no canto superior direito */}
-              <div className="pointer-events-none absolute top-2.5 right-2.5 inline-flex items-center gap-1 bg-[#1E120F]/80 backdrop-blur-sm text-white text-[11px] font-semibold px-2 py-1 rounded-md border border-[#D4933B]/40">
-                <Clock className="w-3 h-3 text-[#D4933B]" aria-hidden="true" />
-                <span>{VIDEO_DURATION}</span>
               </div>
             </div>
           </div>
@@ -84,27 +103,15 @@ export const WelcomeSection: React.FC = () => {
               id="boas-vindas-titulo"
               className="font-serif font-bold text-2xl sm:text-3xl text-[#452C26] tracking-tight leading-[1.15] text-balance"
             >
-              Uma Mensagem de Boas-Vindas da Dra. Jacqueline
+              {title}
             </h2>
 
-            {/* Texto acolhedor direcionado aos 3 perfis */}
-            <div className="space-y-3 text-[#2D3748] text-sm sm:text-base leading-relaxed">
-              <p>
-                Antes de qualquer aula, um convite: sinta-se em casa. Esta plataforma nasceu do
-                desejo de tornar o Direito acessível, humano e verdadeiramente útil — para quem
-                defende causas, para quem recomeça a vida em um novo país e para quem protege o que
-                mais ama.
-              </p>
-              <p>
-                <strong className="font-semibold text-[#452C26]">Advogados</strong>, aqui você
-                encontra prática refinada e segurança técnica para crescer com autoridade.{' '}
-                <strong className="font-semibold text-[#452C26]">Imigrantes e famílias</strong>,
-                encontram orientação clara e acolhedora para cada etapa dessa jornada.
-              </p>
-              <p className="text-[#2D3748]/90 italic">
-                Assistir à mensagem ao lado é o primeiro passo para caminhar conosco.
-              </p>
-            </div>
+            {/* Texto acolhedor configurado (multilinha preservado) */}
+            {text && (
+              <div className="space-y-3 text-[#2D3748] text-sm sm:text-base leading-relaxed whitespace-pre-line">
+                {text}
+              </div>
+            )}
 
             {/* Assinatura caligráfica dourada */}
             <div className="pt-1 flex flex-col items-start gap-1">
@@ -113,10 +120,10 @@ export const WelcomeSection: React.FC = () => {
                 style={{ fontFamily: "'Great Vibes', cursive" }}
                 aria-hidden="true"
               >
-                Dra. Jacqueline Jabour Vilalba
+                {coordinator}
               </span>
               <span className="text-[11px] font-semibold tracking-[0.16em] uppercase text-[#452C26]/70 font-sans">
-                Coordenação Acadêmica · JV - Academy
+                Coordenação Acadêmica · {settings.platformName}
               </span>
             </div>
           </div>

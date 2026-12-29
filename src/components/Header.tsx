@@ -5,6 +5,8 @@ import { useNavigate } from 'react-router-dom'
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
 import { smoothScrollTo } from '@/components/SmoothScroll'
+import { usePlatformSettings } from '@/hooks/use-platform-settings'
+import { jvSettingsFileUrl } from '@/services/jvSettingsService'
 
 interface HeaderProps {
   /** Abre o modal "Área do Aluno" (Home). Sem ele, navega para /area-do-aluno. */
@@ -17,6 +19,9 @@ export const Header: React.FC<HeaderProps> = ({ onOpenStudentArea, onOpenEnrollM
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
   const location = useLocation()
   const navigate = useNavigate()
+  const settings = usePlatformSettings()
+  const logoUrl = jvSettingsFileUrl(settings.id, settings.logoFile)
+  const platformName = settings.platformName
   const isHome = location.pathname === '/'
 
   const navLinks: { label: string; to: string; targetId?: string; kind?: 'route' }[] = [
@@ -63,17 +68,27 @@ export const Header: React.FC<HeaderProps> = ({ onOpenStudentArea, onOpenEnrollM
         <Link
           to="/"
           className="flex items-center gap-2.5 text-left group shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D4933B] rounded-lg p-1 transition-transform"
-          aria-label="JV - Academy: Voltar à página inicial"
+          aria-label={`${platformName}: Voltar à página inicial`}
         >
-          <span className="w-9 h-9 rounded-lg bg-[#D4933B]/15 border border-[#D4933B]/40 flex items-center justify-center shadow-inner transition-colors group-hover:bg-[#D4933B]/25">
-            <BookOpen className="w-5 h-5 text-[#D4933B]" strokeWidth={2} aria-hidden="true" />
+          <span className="w-9 h-9 rounded-lg bg-[#D4933B]/15 border border-[#D4933B]/40 flex items-center justify-center shadow-inner transition-colors group-hover:bg-[#D4933B]/25 overflow-hidden">
+            {logoUrl ? (
+              <img
+                src={logoUrl}
+                alt={`Logótipo ${platformName}`}
+                width={36}
+                height={36}
+                className="w-full h-full object-contain"
+              />
+            ) : (
+              <BookOpen className="w-5 h-5 text-[#D4933B]" strokeWidth={2} aria-hidden="true" />
+            )}
           </span>
           <span className="flex items-baseline gap-1.5">
             <span className="font-serif italic font-bold text-lg text-[#D4933B] tracking-tight">
               jv
             </span>
             <span className="font-serif font-semibold text-lg text-[#D4933B] tracking-wide hidden sm:inline">
-              JV - Academy
+              {platformName}
             </span>
           </span>
         </Link>
