@@ -1,10 +1,11 @@
 import React from 'react'
-import { Star, ArrowRight, MessageSquare, Check, Sparkles, ExternalLink } from 'lucide-react'
+import { Star, ArrowRight, MessageSquare, Check, ExternalLink } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { smoothScrollTo } from '@/components/SmoothScroll'
-import { ProfileTabs } from '@/components/ProfileTabs'
 import type { ProfileFilter } from '@/lib/profile-match'
+import { cn } from '@/lib/utils'
 import { usePlatformSettings } from '@/hooks/use-platform-settings'
+import { useAudiences } from '@/hooks/use-audiences'
 import { jvSettingsFileUrl } from '@/services/jvSettingsService'
 
 interface HeroBannerProps {
@@ -19,6 +20,7 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
   onOpenConsultantModal,
 }) => {
   const settings = usePlatformSettings()
+  const { audiences } = useAudiences()
   const portraitUrl = jvSettingsFileUrl(settings.id, settings.heroPortraitFile)
   const heroBadge = settings.heroBadgeText.trim() || '★ DO DIREITO TEÓRICO À PRÁTICA DE EXCELÊNCIA'
   const heroTitle = settings.heroTitle.trim() || 'Domine a Prática Jurídica com Autoridade'
@@ -36,229 +38,184 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
       : null
 
   return (
-    <section
-      id="topo"
-      className="relative w-full bg-[#452C26] text-white overflow-hidden min-h-[92vh] flex flex-col justify-center py-12 lg:py-16"
-    >
-      {/* TEXTURA GEOMÉTRICA DOURADA SUTIL NAS LATERAIS */}
-      {/* Margem Lateral Esquerda: Linhas verticais/diagonais douradas a 0.12 - 0.15 de opacidade */}
-      <div
-        className="absolute inset-y-0 left-0 w-32 sm:w-48 lg:w-64 pointer-events-none opacity-[0.14] select-none"
+    <section id="topo" className="relative w-full bg-[#452C26] text-white overflow-hidden">
+      {/* Linhas geométricas douradas finas (opacidade 0.08) nas extremidades laterais */}
+      <svg
+        className="absolute inset-y-0 left-0 h-full w-40 lg:w-64 pointer-events-none select-none opacity-[0.08]"
+        viewBox="0 0 256 450"
+        preserveAspectRatio="none"
         aria-hidden="true"
-        style={{
-          backgroundImage: `
-            repeating-linear-gradient(90deg, #D4933B 0px, #D4933B 1px, transparent 1px, transparent 28px),
-            repeating-linear-gradient(135deg, #D4933B 0px, #D4933B 1px, transparent 1px, transparent 56px)
-          `,
-          maskImage: 'linear-gradient(to right, rgba(0,0,0,1) 30%, rgba(0,0,0,0) 100%)',
-          WebkitMaskImage: 'linear-gradient(to right, rgba(0,0,0,1) 30%, rgba(0,0,0,0) 100%)',
-        }}
-      />
-
-      {/* Margem Lateral Direita: Linhas verticais/diagonais douradas a 0.12 - 0.15 de opacidade */}
-      <div
-        className="absolute inset-y-0 right-0 w-32 sm:w-48 lg:w-64 pointer-events-none opacity-[0.14] select-none"
+        focusable="false"
+      >
+        <g fill="none" stroke="#D4933B" strokeWidth="1">
+          <line x1="0" y1="0" x2="256" y2="450" />
+          <line x1="0" y1="90" x2="256" y2="540" />
+          <line x1="0" y1="180" x2="256" y2="630" />
+          <line x1="0" y1="270" x2="256" y2="720" />
+          <line x1="0" y1="360" x2="256" y2="810" />
+          <line x1="40" y1="0" x2="40" y2="450" />
+          <line x1="120" y1="0" x2="120" y2="450" />
+        </g>
+      </svg>
+      <svg
+        className="absolute inset-y-0 right-0 h-full w-40 lg:w-64 pointer-events-none select-none opacity-[0.08]"
+        viewBox="0 0 256 450"
+        preserveAspectRatio="none"
         aria-hidden="true"
-        style={{
-          backgroundImage: `
-            repeating-linear-gradient(90deg, #D4933B 0px, #D4933B 1px, transparent 1px, transparent 28px),
-            repeating-linear-gradient(45deg, #D4933B 0px, #D4933B 1px, transparent 1px, transparent 56px)
-          `,
-          maskImage: 'linear-gradient(to left, rgba(0,0,0,1) 30%, rgba(0,0,0,0) 100%)',
-          WebkitMaskImage: 'linear-gradient(to left, rgba(0,0,0,1) 30%, rgba(0,0,0,0) 100%)',
-        }}
-      />
+        focusable="false"
+      >
+        <g fill="none" stroke="#D4933B" strokeWidth="1">
+          <line x1="256" y1="0" x2="0" y2="450" />
+          <line x1="256" y1="90" x2="0" y2="540" />
+          <line x1="256" y1="180" x2="0" y2="630" />
+          <line x1="256" y1="270" x2="0" y2="720" />
+          <line x1="256" y1="360" x2="0" y2="810" />
+          <line x1="216" y1="0" x2="216" y2="450" />
+          <line x1="136" y1="0" x2="136" y2="450" />
+        </g>
+      </svg>
 
-      {/* Brilho radial suave ambiente */}
-      <div
-        className="absolute top-1/4 left-1/3 w-[500px] h-[500px] rounded-full pointer-events-none opacity-20 blur-3xl"
-        style={{ background: 'radial-gradient(circle, #D4933B 0%, transparent 70%)' }}
-        aria-hidden="true"
-      />
+      <div className="relative z-10 max-w-[1200px] mx-auto px-6 grid grid-cols-1 lg:grid-cols-12 items-end gap-8 pt-8 lg:pt-10">
+        {/* COLUNA ESQUERDA */}
+        <div className="lg:col-span-7 pb-10">
+          {/* Selo */}
+          <span className="inline-flex px-3 py-1 rounded-full bg-[#D4933B]/15 border border-[#D4933B]/40 text-[#D4933B] text-[11px] font-semibold uppercase">
+            {heroBadge}
+          </span>
 
-      <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full flex-1 flex flex-col justify-center">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
-          {/* COLUNA ESQUERDA (7 colunas no desktop) */}
-          <div className="lg:col-span-7 flex flex-col items-start text-left space-y-6 lg:space-y-7">
-            {/* a) Selo pílula dourado no topo */}
-            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#D4933B] text-[#1E120F] text-xs sm:text-[13px] font-bold tracking-wider shadow-sm uppercase">
-              <Sparkles className="w-3.5 h-3.5 text-[#1E120F]" />
-              <span>{heroBadge}</span>
-            </div>
+          {/* Título */}
+          <h1 className="font-serif text-3xl sm:text-4xl lg:text-[42px] leading-[1.15] font-bold text-white mt-3">
+            {heroTitle}
+          </h1>
 
-            {/* b) Título principal grande em branco, serifada clássica */}
-            <h1 className="font-serif font-bold text-3xl sm:text-4xl md:text-5xl lg:text-[3.5rem] leading-[1.12] text-white tracking-tight text-balance">
-              {heroTitle}
-            </h1>
+          {/* Subtítulo */}
+          <p className="text-sm sm:text-[15px] text-[#E8DFD5]/85 leading-relaxed mt-3 max-w-[540px]">
+            {heroSubtitle}
+          </p>
 
-            {/* c) Subtítulo em bege claro */}
-            <p className="text-[#EFE3D3] text-lg sm:text-xl md:text-[1.3rem] leading-relaxed max-w-2xl font-sans font-normal">
-              {heroSubtitle}
-            </p>
+          {/* Coordenação */}
+          <div className="flex items-center gap-2 mt-3 text-xs text-[#D4933B] font-medium">
+            <span>Coordenação: {coordinator}</span>
+            <span aria-hidden="true" className="tracking-tight">
+              ★★★★★
+            </span>
+            <span className="sr-only">Avaliação 5 de 5 estrelas</span>
+          </div>
 
-            {/* d) Linha de credibilidade em dourado: coordenação + 5 estrelas */}
-            <div className="flex flex-wrap items-center gap-3 pt-1">
-              <span className="text-[#D4933B] font-semibold text-sm sm:text-base tracking-wide">
-                Coordenação: {coordinator}
-              </span>
-              <div className="flex items-center gap-1" aria-label="Avaliação 5 de 5 estrelas">
-                {[...Array(5)].map((_, i) => (
-                  <Star
-                    key={i}
-                    className="w-4 h-4 fill-[#D4933B] text-[#D4933B]"
-                    aria-hidden="true"
-                  />
-                ))}
-              </div>
-            </div>
+          {/* Botões */}
+          <div className="mt-5 flex flex-wrap gap-3">
+            <Button
+              asChild
+              className="bg-[#D4933B] hover:bg-[#c2822e] text-[#2A1915] font-semibold h-10 px-5 rounded-md text-xs uppercase"
+            >
+              <a
+                href="#cursos"
+                onClick={(e) => smoothScrollTo(e, 'cursos')}
+                className="inline-flex items-center gap-2"
+              >
+                <span>CONHECER CURSOS</span>
+                <ArrowRight className="w-4 h-4" aria-hidden="true" />
+              </a>
+            </Button>
 
-            {/* e) Dois botões lado a lado */}
-            <div className="flex flex-wrap items-center gap-4 pt-1 w-full sm:w-auto">
+            {whatsappHref ? (
               <Button
                 asChild
-                className="bg-[#D4933B] text-[#1E120F] hover:bg-[#BE7F2F] hover:text-[#100907] font-bold text-sm sm:text-base h-12 px-7 rounded-xl shadow-lg transition-all hover:scale-[1.02] active:scale-[0.98] focus-visible:ring-[#D4933B]"
+                variant="outline"
+                className="border border-[#F5EFE6]/30 hover:border-[#D4933B] bg-transparent text-[#F5EFE6] hover:bg-transparent hover:text-[#F5EFE6] h-10 px-5 rounded-md text-xs transition-all"
               >
-                <a
-                  href="#cursos"
-                  onClick={(e) => smoothScrollTo(e, 'cursos')}
-                  className="inline-flex items-center gap-2"
-                >
-                  <span>CONHECER CURSOS</span>
-                  <ArrowRight className="w-4 h-4" />
+                <a href={whatsappHref} target="_blank" rel="noopener noreferrer">
+                  <MessageSquare className="w-4 h-4 mr-2 text-[#D4933B]" aria-hidden="true" />
+                  Falar com Consultor
+                  <ExternalLink className="w-3 h-3 ml-1 opacity-60" aria-hidden="true" />
                 </a>
               </Button>
-
-              {whatsappHref ? (
-                <Button
-                  asChild
-                  variant="outline"
-                  className="border-white/25 text-white bg-white/5 hover:bg-white/10 hover:text-white hover:border-white/40 font-medium text-sm sm:text-base h-12 px-6 rounded-xl transition-all"
-                >
-                  <a href={whatsappHref} target="_blank" rel="noopener noreferrer">
-                    <MessageSquare className="w-4 h-4 mr-2 text-[#D4933B]" />
-                    Falar com Consultor
-                    <ExternalLink className="w-3 h-3 ml-1 opacity-60" aria-hidden="true" />
-                  </a>
-                </Button>
-              ) : (
-                <Button
-                  type="button"
-                  variant="outline"
-                  onClick={onOpenConsultantModal}
-                  className="border-white/25 text-white bg-white/5 hover:bg-white/10 hover:text-white hover:border-white/40 font-medium text-sm sm:text-base h-12 px-6 rounded-xl transition-all"
-                >
-                  <MessageSquare className="w-4 h-4 mr-2 text-[#D4933B]" />
-                  Falar com Consultor
-                </Button>
-              )}
-            </div>
-
-            {/* f) LOGO ABAIXO DOS BOTÕES — Triagem de Público */}
-            <div className="w-full pt-4 border-t border-[#D4933B]/20">
-              <div className="text-xs font-bold tracking-[0.18em] text-[#D4933B] uppercase mb-3 font-sans">
-                ESCOLHA O SEU PERFIL:
-              </div>
-
-              <div
-                role="group"
-                aria-label="Filtrar cursos por perfil"
-                className="flex flex-wrap gap-2.5 sm:gap-3"
+            ) : (
+              <Button
+                type="button"
+                variant="outline"
+                onClick={onOpenConsultantModal}
+                className="border border-[#F5EFE6]/30 hover:border-[#D4933B] bg-transparent text-[#F5EFE6] hover:bg-transparent hover:text-[#F5EFE6] h-10 px-5 rounded-md text-xs transition-all"
               >
-                <ProfileTabs
-                  selectedProfile={selectedProfile}
-                  onSelectProfile={onSelectProfile}
-                  variant="hero"
-                  className="w-full"
-                />
-              </div>
-            </div>
+                <MessageSquare className="w-4 h-4 mr-2 text-[#D4933B]" aria-hidden="true" />
+                Falar com Consultor
+              </Button>
+            )}
+          </div>
 
-            {/* g) Linha de benefícios no rodapé do banner */}
-            <div className="pt-2 flex flex-wrap items-center gap-x-6 gap-y-2 text-xs sm:text-sm text-[#EFE3D3]/90 font-medium">
-              <span className="inline-flex items-center gap-1.5">
-                <Check className="w-4 h-4 text-[#D4933B]" strokeWidth={2.5} />
-                Certificação Válida
-              </span>
-              <span className="inline-flex items-center gap-1.5">
-                <Check className="w-4 h-4 text-[#D4933B]" strokeWidth={2.5} />
-                Acesso Imediato
-              </span>
-              <span className="inline-flex items-center gap-1.5">
-                <Check className="w-4 h-4 text-[#D4933B]" strokeWidth={2.5} />
-                Modelos Editáveis
-              </span>
+          {/* Seletor de perfil */}
+          <div className="mt-6 pt-4 border-t border-[#D4933B]/15">
+            <div className="text-[11px] font-bold tracking-[0.18em] text-[#D4933B] uppercase mb-3">
+              ESCOLHA O SEU PERFIL:
+            </div>
+            <div
+              role="group"
+              aria-label="Filtrar cursos por perfil"
+              className="flex flex-wrap gap-2"
+            >
+              {audiences.map((audience) => {
+                const isActive = selectedProfile === audience.slug
+                return (
+                  <button
+                    key={audience.slug}
+                    type="button"
+                    onClick={() => onSelectProfile(audience.slug)}
+                    aria-pressed={isActive}
+                    className={cn(
+                      'inline-flex items-center h-8 px-3.5 rounded-full text-xs border transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D4933B] focus-visible:ring-offset-2 focus-visible:ring-offset-[#452C26] motion-reduce:transition-none',
+                      isActive
+                        ? 'bg-[#D4933B] text-[#2A1915] border-[#D4933B] font-semibold'
+                        : 'bg-transparent text-[#F5EFE6] border-[#F5EFE6]/30 hover:border-[#D4933B] font-medium',
+                    )}
+                  >
+                    {audience.nome}
+                  </button>
+                )
+              })}
             </div>
           </div>
 
-          {/* COLUNA DIREITA (5 colunas no desktop) — FOTOGRAFIA PERFEITAMENTE INTEGRADA */}
-          <div className="lg:col-span-5 relative flex items-center justify-center lg:justify-end mt-4 lg:mt-0">
-            <div className="relative w-full max-w-[420px] lg:max-w-[460px] aspect-[4/5] flex items-center justify-center">
-              {/* Brilho dourado atrás da advogada */}
-              <div
-                className="absolute inset-0 rounded-full opacity-25 blur-2xl pointer-events-none transform -translate-y-4"
-                style={{
-                  background: 'radial-gradient(circle, #D4933B 0%, rgba(69,44,38,0) 70%)',
-                }}
-                aria-hidden="true"
-              />
-
-              {/* Imagem da Dra. Jacqueline Jabour Vilalba integrada SEM bordas, caixas ou molduras */}
-              <div
-                className="relative w-full h-full overflow-hidden"
-                style={{
-                  // Máscara radial e gradientes verticais para fundir as bordas no castanho-café #452C26
-                  maskImage:
-                    'radial-gradient(ellipse 85% 85% at 50% 45%, black 45%, transparent 95%), linear-gradient(to bottom, black 70%, transparent 100%)',
-                  WebkitMaskImage:
-                    'radial-gradient(ellipse 85% 85% at 50% 45%, black 45%, transparent 95%), linear-gradient(to bottom, black 70%, transparent 100%)',
-                }}
-              >
-                <img
-                  src={
-                    portraitUrl ??
-                    'https://img.usecurling.com/p/800/1000?q=lawyer%20woman%20portrait&color=orange'
-                  }
-                  srcSet={
-                    portraitUrl
-                      ? undefined
-                      : 'https://img.usecurling.com/p/480/600?q=lawyer%20woman%20portrait&color=orange 480w, https://img.usecurling.com/p/800/1000?q=lawyer%20woman%20portrait&color=orange 800w'
-                  }
-                  sizes={portraitUrl ? undefined : '(max-width: 1024px) 380px, 460px'}
-                  alt={`Fotografia profissional de ${coordinator}, coordenador(a) e advogado(a) especialista`}
-                  width={800}
-                  height={1000}
-                  fetchPriority="high"
-                  decoding="async"
-                  className="w-full h-full object-cover object-top mix-blend-normal filter contrast-[1.04] brightness-[0.98]"
-                />
-              </div>
-
-              {/* Degradê inferior e lateral para garantir transição suave e imperceptível com o fundo #452C26 */}
-              <div
-                className="absolute inset-0 pointer-events-none"
-                style={{
-                  background:
-                    'linear-gradient(to bottom, transparent 65%, #452C26 100%), linear-gradient(to right, #452C26 0%, transparent 15%, transparent 85%, #452C26 100%)',
-                }}
-                aria-hidden="true"
-              />
-
-              {/* Legenda flutuante discreta para autoridade */}
-              <div className="absolute bottom-3 left-4 right-4 bg-[#36221E]/80 backdrop-blur-sm border border-[#D4933B]/30 rounded-xl px-4 py-2.5 shadow-lg flex items-center justify-between text-left">
-                <div>
-                  <div className="font-serif font-bold text-sm text-white">{coordinator}</div>
-                  <div className="text-[11px] text-[#D4933B] font-medium">
-                    Coordenação Acadêmica
-                  </div>
-                </div>
-                <div className="text-right">
-                  <span className="text-[11px] font-semibold text-[#EFE3D3] bg-[#D4933B]/20 border border-[#D4933B]/40 px-2 py-0.5 rounded-md">
-                    OAB Ativa
-                  </span>
-                </div>
-              </div>
-            </div>
+          {/* Linha inferior de benefícios */}
+          <div className="mt-5 flex flex-wrap gap-4 text-[11px] text-[#E8DFD5]/75">
+            <span className="inline-flex items-center gap-1.5">
+              <Check className="w-3.5 h-3.5 text-[#D4933B]" strokeWidth={2.5} aria-hidden="true" />
+              Certificação Válida
+            </span>
+            <span className="inline-flex items-center gap-1.5">
+              <Check className="w-3.5 h-3.5 text-[#D4933B]" strokeWidth={2.5} aria-hidden="true" />
+              Acesso Imediato
+            </span>
+            <span className="inline-flex items-center gap-1.5">
+              <Check className="w-3.5 h-3.5 text-[#D4933B]" strokeWidth={2.5} aria-hidden="true" />
+              Modelos Editáveis
+            </span>
           </div>
+        </div>
+
+        {/* COLUNA DIREITA — retrato PNG transparente integrado à base */}
+        <div className="lg:col-span-5 flex justify-center lg:justify-end self-end">
+          {portraitUrl ? (
+            <img
+              src={portraitUrl}
+              alt={`Retrato de ${coordinator}, coordenação da JV - Academy`}
+              width={360}
+              height={420}
+              decoding="async"
+              fetchPriority="high"
+              className="max-h-[420px] w-auto object-contain object-bottom bg-transparent"
+              style={{
+                maskImage: 'linear-gradient(to top, transparent 0%, black 10%, black 100%)',
+                WebkitMaskImage: 'linear-gradient(to top, transparent 0%, black 10%, black 100%)',
+              }}
+            />
+          ) : (
+            <div className="w-[300px] h-[360px] rounded-t-2xl border border-dashed border-[#D4933B]/35 bg-[#D4933B]/5 flex flex-col items-center justify-center text-center p-6">
+              <p className="text-sm text-[#E8DFD5]/75">
+                Retrato da Dra. Jacqueline (carregar PNG sem fundo em Configurações → Identidade &
+                Home)
+              </p>
+            </div>
+          )}
         </div>
       </div>
     </section>
