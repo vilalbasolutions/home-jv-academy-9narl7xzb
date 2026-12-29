@@ -148,8 +148,153 @@ routerAdd(
       .replace(/\D/g, '')
       .slice(0, 20)
 
-    // ── Gravação atómica: pedido + débito de pontos na MESMA transação ─────
     let orderId = ''
+
+    // ── Modo Revolut Merchant API (activeMode = 'revolut') ──────────────────
+    // O pedido nasce 'pending_payment' (SEM débito/crédito de pontos aqui):
+    // a transação de pontos e a matrícula só acontecem quando o webhook
+    // ORDER_COMPLETED confirma o pagamento. O servidor cria a encomenda na
+    // Revolut e devolve a checkout_url hospedada — a secret key nunca sai
+    // do servidor.
+    let revolutMode = false
+    let revolutSecret = ''
+    let revolutEnv = 'test'
+    try {
+      const payCfg = $app.findFirstRecordByFilter('jv_payment_config', "id != ''")
+      if (payCfg.getString('activeMode') === 'revolut') {
+        revolutMode = true
+        revolutEnv = payCfg.getString('environmentMode') === 'live' ? 'live' : 'test'
+        revolutSecret = payCfg.getString('revolutSecretKey') || ''
+      }
+    } catch (_) {}
+
+    if (revolutMode) {
+      if (!revolutSecret) {
+        throw new ApiError(
+          503,
+          'Pagamento por Revolut indisponível — configuração incompleta. Contacte o suporte.',
+        )
+      }
+
+      // Pedido 'pending_payment': nenhum movimento de pontos agora.
+      const rec = new Record($app.findCollectionByNameOrId('jv_orders'))
+      rec.set('user', auth.id)
+      rec.set('course_slug', slug)
+      rec.set('course_title', course.getString('titulo'))
+      rec.set('amount_eur', finalEur)
+      rec.set('points_used', pointsUsed)
+      rec.set('points_earned', pointsEarned)
+      rec.set('status', 'pending_payment')
+      rec.set(
+        'customer_name',
+        String(body.customerName || auth.getString('name') || '').slice(0, 200),
+      )
+      rec.set('customer_nif', nif)
+      rec.set('customer_address', String(body.customerAddress || '').slice(0, 300))
+      rec.set('payment_method', String(body.paymentMethod || 'Revolut').slice(0, 60))
+      rec.set('discount_eur', round2(couponEur + pointsDiscountEur))
+      rec.set('referral_code', referralActive ? referralCode : '')
+      $app.save(rec)
+      orderId = rec.id
+
+      // URL de retorno do navegador: frontend + /checkout/confirmacao?order=ID.
+      // O referer é enviado pelo próprio navegador (header Referer) e nunca
+      // contém segredo — é apenas a página pública onde o aluno estava.
+      let origin = String((e.requestInfo().headers || {})['referer'] || '')
+        .replace(/([^:]+:\/\/[^/]+).*/, '$1')
+        .trim()
+      if (origin.indexOf('http') !== 0) {
+        origin = 'https://jvacademy.pt'
+      }
+      const redirectUrl = origin + '/checkout/confirmacao?order=' + orderId
+
+      // POST /api/orders na Revolut (sandbox ou produção conforme envMode).
+      const apiBase =
+        revolutEnv === 'live'
+          ? 'https://merchant.revolut.com'
+          : 'https://sandbox-merchant.revolut.com'
+      let revRes = null
+      try {
+        revRes = $http.send({
+          url: apiBase + '/api/orders',
+          method: 'POST',
+          headers: {
+            Authorization: 'Bearer ' + revolutSecret,
+            'Content-Type': 'application/json',
+            'Revolut-Api-Version': '2026-10-06',
+          },
+          body: JSON.stringify({
+            amount: Math.round(finalEur * 100),
+            currency: 'EUR',
+            description: course.getString('titulo'),
+            customer: {
+              email: (auth.getString('email') || '').trim(),
+              full_name: String(body.customerName || auth.getString('name') || '').slice(0, 200),
+            },
+            merchant_order_data: {
+              reference: orderId,
+            },
+            redirect_url: redirectUrl,
+          }),
+          timeout: 15,
+        })
+      } catch (err) {
+        console.log('Falha Revolut (POST /api/orders): ' + err)
+        throw new ApiError(
+          502,
+          'Não foi possível iniciar o pagamento com a Revolut. Tente novamente.',
+        )
+      }
+      if (revRes.statusCode < 200 || revRes.statusCode >= 300) {
+        console.log(
+          'Revolut /api/orders devolveu ' + revRes.statusCode + ': ' + String(revRes.body || ''),
+        )
+        throw new ApiError(
+          502,
+          'A Revolut recusou a criação do pagamento. Tente novamente ou contacte o suporte.',
+        )
+      }
+
+      // Guarda o id, o token e a checkout_url devolvidos pela Revolut.
+      const rev = revRes.json || {}
+      const revolutOrderId = String(rev.id || '')
+      const publicOrder = rev.public_id ? rev.public_id : revolutOrderId
+      const checkoutUrl =
+        String(rev.checkout_url || '') ||
+        (publicOrder ? 'https://checkout.revolut.com/payment-link/' + publicOrder : '')
+      if (!revolutOrderId || !checkoutUrl) {
+        console.log('Revolut /api/orders sem id/checkout_url na resposta: ' + JSON.stringify(rev))
+        throw new ApiError(
+          502,
+          'Resposta inesperada da Revolut. Tente novamente ou contacte o suporte.',
+        )
+      }
+      rec.set('revolut_order_id', revolutOrderId.slice(0, 100))
+      rec.set('checkout_token', String(publicOrder || '').slice(0, 300))
+      rec.set('checkout_url', checkoutUrl)
+      $app.save(rec)
+
+      return e.json(200, {
+        id: orderId,
+        course_slug: slug,
+        course_title: course.getString('titulo'),
+        amount_eur: finalEur,
+        points_used: pointsUsed,
+        points_earned: pointsEarned,
+        status: 'pending_payment',
+        customer_nif: nif,
+        discount_eur: round2(couponEur + pointsDiscountEur),
+        referral_applied: referralActive,
+        referral_code: referralActive ? referralCode : '',
+        balance: realPoints,
+        checkout_url: checkoutUrl,
+      })
+    }
+
+    // Email do comprador (necessário apenas no ramo de crédito de indicação).
+    const buyerEmail = (auth.getString('email') || '').trim().toLowerCase()
+
+    // ── Gravação atómica: pedido + débito de pontos na MESMA transação ─────
     let remainingBalance = realPoints
     $app.runInTransaction((txApp) => {
       const rec = new Record(txApp.findCollectionByNameOrId('jv_orders'))
@@ -247,7 +392,6 @@ routerAdd(
 
       // +100 pts ao indicador na 1ª compra do indicado (antifraude de e-mail).
       if (referralActive && referrerAcc && !referrerAcc.getBool('referral_credited')) {
-        const buyerEmail = (auth.getString('email') || '').trim().toLowerCase()
         referrerAcc.set('referral_credited', true)
         referrerAcc.set('referral_credited_at', new Date().toISOString())
         txApp.save(referrerAcc)

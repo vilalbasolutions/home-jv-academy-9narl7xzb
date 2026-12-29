@@ -8,7 +8,7 @@ import { PartyBurst } from '@/components/PartyBurst'
 import { FooterTrustBar } from '@/components/FooterTrustBar'
 import { Header } from '@/components/Header'
 import type { JvOrder } from '@/services/jvOrdersService'
-import { listOrdersByUser } from '@/services/jvOrdersService'
+import { getOrder, listOrdersByUser } from '@/services/jvOrdersService'
 
 /**
  * Página de Confirmação de Compra (/checkout/confirmacao) — lado do aluno,
@@ -119,10 +119,59 @@ export function CheckoutConfirmPage() {
     }
   }, [user, orderParam, cursoParam, navigate])
 
+  // ── Modo Revolut: pedido 'pending_payment' → polling a cada 2 s ───────────
+  // O aluno regressa da Hosted Checkout Page da Revolut para esta página. O
+  // pagamento pode demorar alguns segundos a ser confirmado pelo webhook
+  // ORDER_COMPLETED: enquanto isso, mostramos o ecrã "A confirmar…" e
+  // consultamos o estado do pedido de 2 em 2 segundos (máx. ~3 min). Quando
+  // vira 'paid', a celebração dispara (PartyBurst é montado só então).
+  const [awaitingPayment, setAwaitingPayment] = useState(false)
+  useEffect(() => {
+    if (!order || order.status !== 'pending_payment') {
+      setAwaitingPayment(false)
+      return
+    }
+    let active = true
+    setAwaitingPayment(true)
+    const deadline = Date.now() + 180_000
+    const tick = async () => {
+      if (!orderParam) return
+      try {
+        const fresh = await getOrder(orderParam)
+        if (!active) return
+        if (fresh && fresh.status !== 'pending_payment') {
+          setOrder(fresh)
+          setAwaitingPayment(false)
+          return
+        }
+      } catch {
+        /* rede instável: tenta de novo no próximo tick */
+      }
+      if (Date.now() < deadline) {
+        timer = window.setTimeout(tick, 2000)
+      } else if (active) {
+        setAwaitingPayment(false)
+      }
+    }
+    let timer = window.setTimeout(tick, 2000)
+    return () => {
+      active = false
+      window.clearTimeout(timer)
+    }
+  }, [order, orderParam])
+
+  // 'paid' (Revolut) ou qualquer estado legacy já faturável = pagamento concluído.
+  const paid =
+    order?.status === 'paid' ||
+    order?.status === 'pendente_faturacao' ||
+    order?.status === 'fatura_emitida'
   const pointsEarned = order?.points_earned ?? 0
-  const pendingInvoice = (order?.status ?? 'pendente_faturacao') !== 'fatura_emitida'
-  const awaitingOrder = !loading && !order
-  const show = !loading && !!order
+  // Em 'paid' a fatura ainda não foi emitida (emissão manual com NIF); nos
+  // estados legacy mantém-se o significado anterior da pílula.
+  const pendingInvoice =
+    order?.status === 'paid' || (order?.status ?? 'pendente_faturacao') !== 'fatura_emitida'
+  const awaitingOrder = !loading && !order && !awaitingPayment
+  const show = !loading && !!order && !awaitingPayment
 
   useEffect(() => {
     if (awaitingOrder) navigate('/area-do-aluno', { replace: true })
@@ -139,13 +188,27 @@ export function CheckoutConfirmPage() {
 
   return (
     <div className="flex min-h-dvh flex-col bg-[#FAF8F5]">
-      <PartyBurst />
+      {paid && <PartyBurst />}
       <Header />
       <main className="flex flex-1 items-center justify-center px-4 py-10 sm:py-14">
-        {loading ? (
-          <div className="flex items-center gap-3 text-[#452C26]/70" role="status">
-            <Loader2 className="h-5 w-5 animate-spin" aria-hidden="true" />
-            <span>A preparar a sua celebração…</span>
+        {loading || awaitingPayment ? (
+          <div
+            className="flex flex-col items-center gap-4 text-[#452C26]/80"
+            role="status"
+            aria-live="polite"
+          >
+            <Loader2 className="h-7 w-7 animate-spin text-[#D4933B]" aria-hidden="true" />
+            <p className="text-center">
+              {loading
+                ? 'A preparar a sua celebração…'
+                : 'A confirmar o seu pagamento com a Revolut…'}
+            </p>
+            {!loading && (
+              <p className="max-w-sm text-center text-sm text-[#452C26]/60">
+                Não feche esta janela — assim que a Revolut confirmar o pagamento, o acesso é
+                liberado automaticamente.
+              </p>
+            )}
           </div>
         ) : order ? (
           <article
@@ -174,7 +237,10 @@ export function CheckoutConfirmPage() {
             </p>
             <div className="mt-5 flex justify-center">
               <span className="inline-flex flex-wrap items-center justify-center gap-x-2 rounded-full border border-[#D4933B]/40 bg-[#D4933B]/10 px-4 py-1.5 text-sm font-semibold text-[#452C26]">
-                <span>+{pointsEarned} Pontos JV creditados</span>
+                <span>
+                  +{pointsEarned}{' '}
+                  {order.status === 'paid' ? 'Pontos JV a creditar' : 'Pontos JV creditados'}
+                </span>
                 <span aria-hidden="true" className="text-[#D4933B]">
                   •
                 </span>

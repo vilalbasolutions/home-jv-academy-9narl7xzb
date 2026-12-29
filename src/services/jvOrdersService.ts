@@ -1,6 +1,6 @@
 import pb from '@/lib/pocketbase/client'
 
-export type JvOrderStatus = 'pendente_faturacao' | 'fatura_emitida'
+export type JvOrderStatus = 'pendente_faturacao' | 'fatura_emitida' | 'pending_payment' | 'paid'
 
 export interface JvOrder {
   id: string
@@ -40,6 +40,18 @@ export interface CreateOrderResult extends JvOrder {
   balance?: number
   /** Indica se o cupão de indicação foi de facto aplicado pelo servidor. */
   referral_applied?: boolean
+  /** Modo Revolut: URL hospedada de pagamento (Hosted Checkout Page). */
+  checkout_url?: string
+}
+
+/** Lê um pedido diretamente pelo id (rota server-side, via PocketBase). */
+export async function getOrder(orderId: string): Promise<JvOrder | null> {
+  try {
+    const rec = await pb.collection('jv_orders').getOne(orderId)
+    return rec as unknown as JvOrder
+  } catch {
+    return null
+  }
 }
 
 export async function createOrder(input: {

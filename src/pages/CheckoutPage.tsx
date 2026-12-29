@@ -188,6 +188,12 @@ export function CheckoutPage() {
         if (typeof order.balance === 'number') {
           setAccount((prev) => (prev ? { ...prev, balance: order.balance as number } : prev))
         }
+        // Modo Revolut: o servidor devolve a checkout_url hospedada (Hosted
+        // Checkout Page). Redireciona o aluno — a secret key nunca chega aqui.
+        if (order.checkout_url) {
+          window.location.href = order.checkout_url
+          return
+        }
         // Página de confirmação festiva recebe o pedido recém-pago
         navigate(`/checkout/confirmacao?order=${order.id}`, { replace: true })
         return
