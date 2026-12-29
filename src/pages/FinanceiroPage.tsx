@@ -4,6 +4,8 @@ import { Header } from '@/components/Header'
 import { FooterTrustBar } from '@/components/FooterTrustBar'
 import { InvoicingTab } from '@/components/admin/InvoicingTab'
 import { ContasTab } from '@/components/admin/ContasTab'
+import { VisaoTab } from '@/components/admin/VisaoTab'
+import { RelatoriosTab } from '@/components/admin/RelatoriosTab'
 import { Button } from '@/components/ui/button'
 import { useAuth } from '@/hooks/use-auth'
 import {
@@ -11,9 +13,15 @@ import {
   isFinanceRole,
   getAuthRole,
   loadFinanceKpis,
+  listFinancialEntries,
   type FinanceKpis,
+  type JvFinancialEntry,
   type PeriodFilter,
 } from '@/services/jvFinancialService'
+import { listShowcaseCourses } from '@/services/jvCoursesService'
+import { listAudiences } from '@/services/audiencesService'
+import { listOrders, type JvOrder } from '@/services/jvOrdersService'
+import type { JvCourseRecord } from '@/services/jvCoursesService'
 import { formatEur } from '@/lib/jvPoints'
 import {
   ArrowLeft,
@@ -80,26 +88,6 @@ const KpiCard: React.FC<{
   </div>
 )
 
-/* ─── Estado vazio das abas futuras ──────────────────────────────────────── */
-
-const ComingSoon: React.FC<{ icon: React.ElementType; title: string; text: string }> = ({
-  icon: Icon,
-  title,
-  text,
-}) => (
-  <div className="rounded-2xl border border-dashed border-[#D4933B]/50 bg-[#FAF8F5] p-12 text-center">
-    <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-[#452C26]/10">
-      <Icon className="h-7 w-7 text-[#D4933B]" aria-hidden="true" />
-    </div>
-    <h3 className="mt-4 font-serif text-lg font-bold text-[#452C26]">{title}</h3>
-    <p className="mx-auto mt-1 max-w-md text-sm text-[#452C26]/70">{text}</p>
-    <span className="mt-5 inline-flex items-center gap-1.5 rounded-full bg-[#1E6F50]/10 px-3 py-1 text-xs font-bold uppercase tracking-wide text-[#1E6F50]">
-      <Lock className="h-3.5 w-3.5" aria-hidden="true" />
-      Disponível na próxima etapa
-    </span>
-  </div>
-)
-
 /* ─── Acesso negado (padrão ClassroomDenied) ─────────────────────────────── */
 
 const FinanceDenied: React.FC<{ signedIn: boolean }> = ({ signedIn }) => (
@@ -148,6 +136,10 @@ export function FinanceiroPage() {
   const [kpis, setKpis] = useState<FinanceKpis | null>(null)
   const [kpisLoading, setKpisLoading] = useState(true)
   const [kpiError, setKpiError] = useState<string | null>(null)
+  const [orders, setOrders] = useState<JvOrder[]>([])
+  const [entries, setEntries] = useState<JvFinancialEntry[]>([])
+  const [courses, setCourses] = useState<JvCourseRecord[]>([])
+  const [audiences, setAudiences] = useState<{ id: string; nome: string; slug: string }[]>([])
 
   const role = getAuthRole()
   const allowed = useMemo(() => isFinanceRole(role), [role])
@@ -164,9 +156,23 @@ export function FinanceiroPage() {
     }
   }, [])
 
+  const reloadTabData = useCallback(async () => {
+    const [ordersRes, entriesRes, coursesRes, audiencesRes] = await Promise.all([
+      listOrders().catch(() => [] as JvOrder[]),
+      listFinancialEntries().catch(() => [] as JvFinancialEntry[]),
+      listShowcaseCourses().catch(() => []),
+      listAudiences(true).catch(() => []),
+    ])
+    setOrders(ordersRes)
+    setEntries(entriesRes)
+    setCourses(coursesRes)
+    setAudiences(audiencesRes.map((a) => ({ id: a.id, nome: a.nome, slug: a.slug })))
+  }, [])
+
   useEffect(() => {
     if (allowed) void reloadKpis(period)
-  }, [allowed, period, reloadKpis])
+    if (allowed) void reloadTabData()
+  }, [allowed, period, reloadKpis, reloadTabData])
 
   if (authLoading) {
     return (
@@ -322,19 +328,22 @@ export function FinanceiroPage() {
           className="rounded-b-3xl border border-t-0 border-[#D4933B]/25 bg-white p-5 shadow-sm sm:p-8"
         >
           {tab === 'visao' && (
-            <ComingSoon
-              icon={BarChart3}
-              title="Visão Geral & Gráficos"
-              text="Gráficos de evolução da faturação, despesas por categoria e comparativos mensais chegam na próxima etapa do módulo."
+            <VisaoTab
+              period={period}
+              orders={orders}
+              entries={entries}
+              courses={courses}
+              audiences={audiences}
             />
           )}
           {tab === 'faturacao' && <InvoicingTab />}
           {tab === 'contas' && <ContasTab onKpisRefresh={() => void reloadKpis(period)} />}
           {tab === 'relatorios' && (
-            <ComingSoon
-              icon={FileText}
-              title="Relatórios por Curso"
-              text="Receita, matrículas e rentabilidade de cada formação, curso a curso — disponível na próxima etapa."
+            <RelatoriosTab
+              period={period}
+              orders={orders}
+              courses={courses}
+              audiences={audiences}
             />
           )}
         </div>
