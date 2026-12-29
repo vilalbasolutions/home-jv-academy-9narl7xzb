@@ -205,7 +205,7 @@ export const InvoicingTab: React.FC<{ onPendingCountChange?: (count: number) => 
       ) : (
         <div className="overflow-x-auto rounded-2xl border border-gold/40 bg-white shadow-sm">
           <table className="w-full min-w-[900px] text-left text-sm">
-            <caption className="sr-only">Pedidos aguardando emissão de fatura</caption>
+            <caption className="sr-only">Pedidos a aguardar emissão de fatura</caption>
             <thead>
               <tr className="border-b border-gold/30 bg-ivory text-[11px] uppercase tracking-wider text-lead-muted/80">
                 <th scope="col" className="px-4 py-3 font-bold">

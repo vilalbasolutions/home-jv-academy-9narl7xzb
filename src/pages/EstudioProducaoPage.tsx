@@ -50,10 +50,10 @@ const DEFAULT_SCRIPTS: ScriptItem[] = [
     audience: 'Imigrantes',
     format: 'Vídeo Longo YouTube',
     status: 'roteirizado',
-    hook: 'Se você está a aplicar para o visto em Portugal, estes 3 detalhes na documentação financeira reprovam o pedido de imediato.',
+    hook: 'Quem está a aplicar para o visto em Portugal conhece estes 3 detalhes na documentação financeira que reprovam o pedido de imediato.',
     development:
       '1. Extratos bancários sem carimbo ou certificação formal.\n2. Não comprovação de rendimentos passivos contínuos.\n3. Falta de contrato de arrendamento registado nas Finanças.',
-    cta: 'Baixe o nosso guia gratuito de imigração ou consulte a Formação Completa na JV - Academy.',
+    cta: 'Descarregue o nosso guia gratuito de imigração ou consulte a Formação Completa na JV - Academy.',
     scheduledDate: '2026-01-15',
   },
   {
@@ -64,7 +64,7 @@ const DEFAULT_SCRIPTS: ScriptItem[] = [
     status: 'gravado',
     hook: 'Quer advogar em Portugal mas tem medo da burocracia da Ordem dos Advogados?',
     development:
-      'Mostre passo a passo: certidão de reciprocity, documentos apostilados e inscrição no Conselho Regional.',
+      'Mostre passo a passo: certidão de reciprocidade, documentos apostilados e inscrição no Conselho Regional.',
     cta: 'Comente "ORDEM" para receber o checklist de homologação.',
     scheduledDate: '2026-01-18',
   },
@@ -74,7 +74,7 @@ const DEFAULT_SCRIPTS: ScriptItem[] = [
     audience: 'Família & Mães',
     format: 'Vídeo Longo YouTube',
     status: 'ideia',
-    hook: 'O pai do seu filho vive noutro país da UE e não paga a pensão? A Convenção de Haia protege o seu direito.',
+    hook: 'O pai da criança vive noutro país da UE e não paga a pensão? A Convenção de Haia protege esse direito.',
     development:
       'Explicação da cobrança via Direção-Geral da Administração da Justiça (DGAJ) e cooperação judicial internacional.',
     cta: 'Partilhe este vídeo com outra mãe que passa por isso e subscreva o canal.',
@@ -176,7 +176,7 @@ export function EstudioProducaoPage() {
     if (!newTitle.trim()) {
       toast({
         title: 'Título obrigatório',
-        description: 'Dê um título ao seu roteiro ou gravação.',
+        description: 'Dê um título ao roteiro ou à gravação.',
         variant: 'destructive',
       })
       return

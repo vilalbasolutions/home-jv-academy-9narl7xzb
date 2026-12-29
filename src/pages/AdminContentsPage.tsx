@@ -162,17 +162,18 @@ export function AdminContentsPage({ embedded = false }: { embedded?: boolean } =
 
   const handleDelete = async (content: FreeContent) => {
     if (deletingId) return
-    if (!window.confirm(`Excluir definitivamente "${content.title}" e os seus comentários?`)) return
+    if (!window.confirm(`Eliminar definitivamente "${content.title}" e os seus comentários?`))
+      return
     setDeletingId(content.id)
     try {
       await deleteContent(content.id)
       setContents((previous) => previous.filter((item) => item.id !== content.id))
       setComments((previous) => previous.filter((item) => item.content !== content.id))
       if (form.id === content.id) resetForm()
-      toast({ title: 'Conteúdo excluído.' })
+      toast({ title: 'Conteúdo eliminado.' })
     } catch (_) {
       toast({
-        title: 'Não foi possível excluir',
+        title: 'Não foi possível eliminar',
         description: 'Tente novamente em instantes.',
         variant: 'destructive',
       })
@@ -206,15 +207,15 @@ export function AdminContentsPage({ embedded = false }: { embedded?: boolean } =
 
   const handleDeleteComment = async (commentId: string) => {
     if (busyCommentId) return
-    if (!window.confirm('Excluir este comentário?')) return
+    if (!window.confirm('Eliminar este comentário?')) return
     setBusyCommentId(commentId)
     try {
       await deleteComment(commentId)
       setComments((previous) => previous.filter((item) => item.id !== commentId))
-      toast({ title: 'Comentário excluído.' })
+      toast({ title: 'Comentário eliminado.' })
     } catch (_) {
       toast({
-        title: 'Não foi possível excluir o comentário',
+        title: 'Não foi possível eliminar o comentário',
         description: 'Tente novamente em instantes.',
         variant: 'destructive',
       })
@@ -471,7 +472,7 @@ export function AdminContentsPage({ embedded = false }: { embedded?: boolean } =
                         type="button"
                         variant="ghost"
                         size="icon"
-                        aria-label={`Excluir ${content.title}`}
+                        aria-label={`Eliminar ${content.title}`}
                         className="text-lead-light hover:text-red-600"
                         onClick={() => handleDelete(content)}
                         disabled={deletingId === content.id}

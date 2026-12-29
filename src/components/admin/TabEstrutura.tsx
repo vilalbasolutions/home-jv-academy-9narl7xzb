@@ -140,7 +140,7 @@ export function TabEstrutura({
                   type="button"
                   variant="ghost"
                   size="icon"
-                  aria-label={`Excluir módulo ${mi + 1}`}
+                  aria-label={`Eliminar módulo ${mi + 1}`}
                   onClick={() => removeModule(mi)}
                   className="h-8 w-8 text-[#B03A2E] hover:bg-[#B03A2E]/10 hover:text-[#B03A2E]"
                 >
@@ -250,7 +250,7 @@ function LessonEditor({
             type="button"
             variant="ghost"
             size="icon"
-            aria-label={`Excluir aula ${n}`}
+            aria-label={`Eliminar aula ${n}`}
             onClick={onRemove}
             className="h-8 w-8 text-[#B03A2E] hover:bg-[#B03A2E]/10 hover:text-[#B03A2E]"
           >
@@ -315,7 +315,7 @@ function LessonEditor({
               <div className="space-y-1" role="status" aria-label="Progresso do upload do vídeo">
                 <Progress value={uploadPercent} className="h-2" />
                 <p className="text-xs text-[#452C26]/70">
-                  {uploadPercent < 100 ? `A enviar… ${uploadPercent}%` : 'Upload concluído'}
+                  {uploadPercent < 100 ? `A enviar… ${uploadPercent}%` : 'Envio concluído'}
                 </p>
               </div>
             )}

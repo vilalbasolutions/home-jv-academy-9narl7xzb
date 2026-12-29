@@ -135,7 +135,7 @@ export function TabVendas({
               className="h-full w-full object-contain"
               aria-label="Pré-visualização do vídeo de apresentação"
             >
-              Seu navegador não suporta a reprodução de vídeo.
+              O seu navegador não suporta a reprodução de vídeo.
             </video>
           ) : form.video_vendas_origem === 'link' && previewUrl ? (
             <iframe
@@ -165,7 +165,7 @@ export function TabVendas({
           autoComplete="off"
           value={form.subtitulo_vendas}
           onChange={(e) => onChange({ subtitulo_vendas: e.target.value })}
-          placeholder="ex.: Regularize o estatuto do seu cliente em 30 dias"
+          placeholder="ex.: Regularize o estatuto do cliente em 30 dias"
         />
       </div>
       <div className="space-y-1.5">
@@ -196,7 +196,7 @@ export function TabVendas({
         prefix="beneficio"
       />
       <ListaEditavel
-        titulo="Bónus inclusos"
+        titulo="Bónus incluídos"
         items={form.bonus}
         placeholder="ex.: Modelo de requerimento preenchido"
         onAdd={() => onChange({ bonus: [...form.bonus, ''] })}

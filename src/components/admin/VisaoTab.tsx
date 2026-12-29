@@ -364,7 +364,7 @@ export function VisaoTab({ period, orders, entries, courses, audiences }: VisaoT
         <div className="lg:col-span-2">
           <ChartCard
             title="Previsão de Recebimentos Futuros"
-            description="Lançamentos a receber (pendentes) + pedidos aguardando faturação"
+            description="Lançamentos a receber (pendentes) + pedidos a aguardar faturação"
           >
             {forecast.every((row) => row.total === 0) ? (
               <p className="py-16 text-center text-sm text-[#452C26]/60">

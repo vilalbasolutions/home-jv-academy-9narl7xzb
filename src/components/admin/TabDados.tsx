@@ -267,7 +267,7 @@ export function TabDados({
           <p className="text-xs text-[#452C26]/60">
             {form.publicado
               ? 'Visível no catálogo público e na vitrine.'
-              : 'Guardado no banco, mas invisível no site público.'}
+              : 'Guardado na base de dados, mas invisível no site público.'}
           </p>
         </div>
         <Switch

@@ -254,7 +254,7 @@ export const ContasTab: React.FC<{ onKpisRefresh?: () => void }> = ({ onKpisRefr
     try {
       await setFinancialEntryStatus(entry.id, next)
       toast({
-        title: next === 'paid' ? 'Baixa registada!' : 'Lançamento reaberto',
+        title: next === 'paid' ? 'Liquidado!' : 'Lançamento reaberto',
         description:
           next === 'paid'
             ? `${entry.description} — ${formatEur(entry.amount)} marcado como ${entry.type === 'expense' ? 'pago' : 'recebido'}.`
@@ -277,19 +277,19 @@ export const ContasTab: React.FC<{ onKpisRefresh?: () => void }> = ({ onKpisRefr
     if (deletingId) return
     if (
       !window.confirm(
-        `Excluir o lançamento "${entry.description}" (${formatEur(entry.amount)})? Esta ação não pode ser desfeita.`,
+        `Eliminar o lançamento "${entry.description}" (${formatEur(entry.amount)})? Esta ação não pode ser desfeita.`,
       )
     )
       return
     setDeletingId(entry.id)
     try {
       await deleteFinancialEntry(entry.id)
-      toast({ title: 'Lançamento excluído.', description: entry.description })
+      toast({ title: 'Lançamento eliminado.', description: entry.description })
       await reload()
       onKpisRefresh?.()
     } catch (_) {
       toast({
-        title: 'Não foi possível excluir',
+        title: 'Não foi possível eliminar',
         description: 'Tente novamente em instantes.',
         variant: 'destructive',
       })
@@ -476,7 +476,7 @@ export const ContasTab: React.FC<{ onKpisRefresh?: () => void }> = ({ onKpisRefr
                             ) : (
                               <Check className="mr-1.5 h-3.5 w-3.5" aria-hidden="true" />
                             )}
-                            Dar Baixa
+                            Liquidar
                           </Button>
                         ) : (
                           <Button
@@ -511,7 +511,7 @@ export const ContasTab: React.FC<{ onKpisRefresh?: () => void }> = ({ onKpisRefr
                           size="icon"
                           variant="ghost"
                           disabled={deletingId === entry.id}
-                          aria-label={`Excluir lançamento ${entry.description}`}
+                          aria-label={`Eliminar lançamento ${entry.description}`}
                           onClick={() => void handleDelete(entry)}
                           className="h-8 w-8 rounded-lg text-red-600/80 hover:bg-red-50 hover:text-red-700"
                         >

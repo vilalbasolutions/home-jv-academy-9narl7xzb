@@ -70,7 +70,7 @@ const CARDS: HubCard[] = [
     description: 'Capas, vídeos, módulos e materiais PDF.',
     icon: GraduationCap,
     roles: ['super_admin', 'docente'],
-    linkLabel: 'Gerenciar cursos',
+    linkLabel: 'Gerir cursos',
     chip: (c) =>
       c.courses === undefined
         ? null
@@ -273,7 +273,7 @@ export function AdminModulesPage() {
               Bem-vinda à Central de Controle
             </h1>
             <p className="mt-1.5 text-sm text-[#452C26]/70">
-              Selecione o módulo que deseja gerir na plataforma JV - Academy · Controle Geral
+              Selecione o módulo que deseja gerir na plataforma JV - Academy · Gestão Geral
             </p>
           </div>
           <div className="flex flex-col items-start gap-1 text-xs sm:items-end">

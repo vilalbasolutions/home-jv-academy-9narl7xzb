@@ -62,11 +62,11 @@ const formatDateTime = (value: string): string => {
 
 const fileUrl = (record: JvOrder): string | null => invoicePdfUrl(record)
 
-/** Acesso liberado = pedido registrado (pagamento confirmado no checkout). */
+/** Acesso concedido = pedido registado (pagamento confirmado no checkout). */
 const ownedCourses = (orders: JvOrder[]): Course[] =>
   COURSES_DATA.filter((course) => orders.some((order) => order.course_slug === course.slug))
 
-/* ─── Login / Cadastro elegante ────────────────────────────────────────── */
+/* ─── Início de sessão / registo elegante ─────────────────────────────── */
 
 const AuthGate: React.FC<{ onAuthed: () => void }> = ({ onAuthed }) => {
   const { login, signup } = useAuth()
@@ -107,7 +107,7 @@ const AuthGate: React.FC<{ onAuthed: () => void }> = ({ onAuthed }) => {
             await bindReferral(code)
             clearStoredReferral()
           } catch {
-            /* vínculo não impede o cadastro — antifraude no backend rejeita inválidos */
+            /* vínculo não impede o registo — antifraude no backend rejeita inválidos */
           }
         }
       }
@@ -135,7 +135,7 @@ const AuthGate: React.FC<{ onAuthed: () => void }> = ({ onAuthed }) => {
           </h1>
           <p className="text-sm text-[#2D3748]">
             {mode === 'login'
-              ? 'Entre para ver o seu saldo de Pontos JV, cursos e faturas.'
+              ? 'Inicie sessão para ver o seu saldo de Pontos JV, cursos e faturas.'
               : 'Crie a sua conta e ganhe +20 Pontos JV de boas-vindas.'}
           </p>
         </div>
@@ -171,13 +171,13 @@ const AuthGate: React.FC<{ onAuthed: () => void }> = ({ onAuthed }) => {
               autoComplete="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              placeholder="seu.email@exemplo.com"
+              placeholder="o.seu.email@exemplo.com"
               className="rounded-xl border-[#D4933B]/40 focus-visible:ring-[#D4933B]"
             />
           </div>
           <div className="space-y-1.5">
             <Label htmlFor="auth-password" className="text-xs font-semibold text-[#452C26]">
-              Senha
+              Palavra-passe
             </Label>
             <Input
               id="auth-password"
@@ -206,7 +206,7 @@ const AuthGate: React.FC<{ onAuthed: () => void }> = ({ onAuthed }) => {
                 className="rounded-xl border-[#D4933B]/40 focus-visible:ring-[#D4933B]"
               />
               <p className="text-[11px] text-[#2D3748]/70">
-                Foi convidado por um amigo? Informe o código dele aqui.
+                Foi convidado por um amigo? Indique aqui o código dele.
               </p>
             </div>
           )}
@@ -228,7 +228,7 @@ const AuthGate: React.FC<{ onAuthed: () => void }> = ({ onAuthed }) => {
             {busy ? (
               <>
                 <Loader2 className="mr-2 h-4 w-4 animate-spin" aria-hidden="true" />
-                {mode === 'login' ? 'Entrando…' : 'Criando conta…'}
+                {mode === 'login' ? 'A iniciar sessão…' : 'A criar conta…'}
               </>
             ) : mode === 'login' ? (
               'Entrar'
@@ -355,7 +355,7 @@ const MyCoursesTab: React.FC<{ orders: JvOrder[] }> = ({ orders }) => {
         <ShoppingCart className="w-10 h-10 mx-auto text-[#D4933B]" aria-hidden="true" />
         <h3 className="font-serif font-bold text-lg text-[#452C26]">Nenhum curso comprado ainda</h3>
         <p className="text-sm text-[#2D3748]">
-          Ao finalizar uma matrícula no checkout, o curso aparece aqui automaticamente.
+          Ao concluir uma matrícula no checkout, o curso aparece aqui automaticamente.
         </p>
         <Button
           asChild
@@ -388,7 +388,7 @@ const MyCoursesTab: React.FC<{ orders: JvOrder[] }> = ({ orders }) => {
               {course.hours}h · {course.modules.length} módulos
             </p>
             <span className="inline-flex items-center rounded-full bg-[#1E6F50]/10 border border-[#1E6F50]/30 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[#1E6F50]">
-              Acesso liberado
+              Acesso concedido
             </span>
             {enrolledSlugs.includes(course.slug) && (
               <Button
@@ -398,7 +398,7 @@ const MyCoursesTab: React.FC<{ orders: JvOrder[] }> = ({ orders }) => {
                 className="mt-2 bg-[#1E6F50] hover:bg-[#175A42] text-white font-semibold rounded-xl h-9 px-4 w-full sm:w-auto"
               >
                 <PlayCircle className="mr-2 h-4 w-4" aria-hidden="true" />
-                {entrarSlug === course.slug ? 'Abrindo…' : 'Entrar na sala de aula'}
+                {entrarSlug === course.slug ? 'A abrir…' : 'Entrar na sala de aula'}
               </Button>
             )}
           </div>
@@ -530,7 +530,7 @@ const ReferralsTab: React.FC = () => {
         if (active) setState(res)
       })
       .catch(() => {
-        if (active) setError('Não foi possível carregar suas indicações agora.')
+        if (active) setError('Não foi possível carregar as suas indicações agora.')
       })
       .finally(() => {
         if (active) setLoading(false)
@@ -554,7 +554,7 @@ const ReferralsTab: React.FC = () => {
   if (loading) {
     return (
       <div className="flex items-center justify-center py-16">
-        <Loader2 className="h-7 w-7 animate-spin text-[#D4933B]" aria-label="Carregando" />
+        <Loader2 className="h-7 w-7 animate-spin text-[#D4933B]" aria-label="A carregar" />
       </div>
     )
   }
@@ -587,13 +587,13 @@ const ReferralsTab: React.FC = () => {
           Partilhe o seu link exclusivo. Quando o seu indicado concluir a{' '}
           <strong>primeira compra</strong>, recebe{' '}
           <strong className="text-[#1E6F50]">+100 Pontos JV</strong> (equivalente a €5) — e ele
-          ganha <strong>−5 €</strong> no primeiro pedido.
+          ganha <strong>−5 €</strong> na primeira compra.
         </p>
         <div className="flex flex-col sm:flex-row gap-2">
           <Input
             readOnly
             value={state.link || 'A gerar o seu link…'}
-            aria-label="Seu link exclusivo de indicação"
+            aria-label="O seu link exclusivo de indicação"
             className="flex-1 rounded-xl border-[#D4933B]/40 bg-[#FAF8F5] font-mono text-xs sm:text-sm"
           />
           <Button
@@ -631,7 +631,7 @@ const ReferralsTab: React.FC = () => {
               {state.creditedCount} creditado(s) · +{formatPoints(state.totalPoints)} pts
             </span>
             <span className="inline-flex items-center rounded-full bg-[#D4933B]/15 border border-[#D4933B]/40 px-2.5 py-1 text-[#8a5a18]">
-              {state.awaitingCount} aguardando
+              {state.awaitingCount} em espera
             </span>
           </div>
         </div>
@@ -666,7 +666,7 @@ const ReferralsTab: React.FC = () => {
                   </span>
                 ) : (
                   <span className="inline-flex items-center rounded-full bg-[#D4933B]/15 border border-[#D4933B]/40 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-[#8a5a18] shrink-0">
-                    Aguardando 1ª compra
+                    À espera da 1.ª compra
                   </span>
                 )}
               </li>
@@ -715,7 +715,7 @@ export function StudentAreaPage() {
       setLedger(ledgerEntries)
       setOrders(userOrders)
     } catch (_) {
-      setLoadError('Não foi possível carregar seus dados agora. Tente novamente em instantes.')
+      setLoadError('Não foi possível carregar os seus dados agora. Tente novamente em instantes.')
     } finally {
       setDataLoading(false)
     }
@@ -728,7 +728,7 @@ export function StudentAreaPage() {
   if (authLoading) {
     return (
       <div className="min-h-dvh bg-[#FAF8F5] flex items-center justify-center">
-        <Loader2 className="h-8 w-8 animate-spin text-[#D4933B]" aria-label="Carregando" />
+        <Loader2 className="h-8 w-8 animate-spin text-[#D4933B]" aria-label="A carregar" />
       </div>
     )
   }

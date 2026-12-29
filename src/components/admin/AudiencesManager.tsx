@@ -37,7 +37,7 @@ export function AudiencesManager() {
     } catch {
       toast({
         title: 'Erro ao carregar públicos',
-        description: 'Não foi possível ler a lista do banco. Tente novamente.',
+        description: 'Não foi possível ler a lista da base de dados. Tente novamente.',
         variant: 'destructive',
       })
     } finally {

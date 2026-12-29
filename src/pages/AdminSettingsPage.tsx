@@ -175,7 +175,7 @@ export function AdminSettingsPage() {
             Configurações da Plataforma
           </h1>
           <p className="mt-1 text-sm text-[#452C26]/70">
-            Identidade da marca, contactos e textos da página inicial — guardados no registro único
+            Identidade da marca, contactos e textos da página inicial — guardados no registo único
             de configurações.
           </p>
         </header>

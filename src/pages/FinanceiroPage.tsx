@@ -103,14 +103,14 @@ const FinanceDenied: React.FC<{ signedIn: boolean }> = ({ signedIn }) => (
       <p className="text-sm leading-relaxed text-[#2D3748]/85">
         {signedIn
           ? 'Esta área é exclusiva para perfis com role Super Admin ou Financeiro. Se acredita que deveria ter acesso, fale com a administração da JV - Academy.'
-          : 'Entre com a sua conta institucional (Super Admin ou Financeiro) para consultar a Gestão Financeira & Fluxo de Caixa.'}
+          : 'Inicie sessão com a conta institucional (Super Admin ou Financeiro) para consultar a Gestão Financeira & Fluxo de Caixa.'}
       </p>
       <div className="flex flex-col items-center justify-center gap-3 pt-2 sm:flex-row">
         <Button
           asChild
           className="h-11 rounded-xl bg-[#1E6F50] px-6 font-semibold text-white hover:bg-[#175A42]"
         >
-          <Link to="/area-do-aluno">{signedIn ? 'Voltar à Área do Aluno' : 'Fazer login'}</Link>
+          <Link to="/area-do-aluno">{signedIn ? 'Voltar à Área do Aluno' : 'Iniciar sessão'}</Link>
         </Button>
         <Button
           asChild
