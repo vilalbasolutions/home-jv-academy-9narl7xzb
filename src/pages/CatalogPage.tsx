@@ -12,6 +12,30 @@ import { cn } from '@/lib/utils'
 
 const FORMATS: CourseFormat[] = Object.keys(FORMAT_LABELS) as CourseFormat[]
 
+/** Linhas geométricas douradas finas (decorativas) para as laterais do banner. */
+const GoldLines: React.FC<{ className: string; flip?: boolean }> = ({ className, flip }) => (
+  <svg
+    className={cn('absolute inset-y-0 h-full w-72 pointer-events-none', className)}
+    style={{ opacity: 0.08, transform: flip ? 'scaleX(-1)' : undefined }}
+    viewBox="0 0 288 600"
+    preserveAspectRatio="xMidYMid slice"
+    aria-hidden="true"
+    focusable="false"
+  >
+    {Array.from({ length: 14 }).map((_, i) => (
+      <line
+        key={i}
+        x1={-40 + i * 24}
+        y1={0}
+        x2={260 + i * 24}
+        y2={600}
+        stroke="#D4933B"
+        strokeWidth={1}
+      />
+    ))}
+  </svg>
+)
+
 const CatalogPage: React.FC = () => {
   const navigate = useNavigate()
   const { selectedProfile, setSelectedProfile } = useSelectedProfile()
@@ -50,134 +74,75 @@ const CatalogPage: React.FC = () => {
     return courses
   }, [showcaseCourses, activeProfile, formatFilter, searchQuery])
 
+  const metrics = [
+    { value: '★ 4.9/5', label: 'Avaliação' },
+    { value: 'Minutas', label: '& Checklists' },
+    { value: '+100 pts', label: 'Fidelidade JV' },
+  ]
+
   return (
     <div className="flex flex-col min-h-dvh bg-[#FAF8F5]">
       <Header />
 
-      {/* ── BANNER DO CATÁLOGO (#452C26, 240px) ─────────────────────────── */}
+      {/* ── BANNER EDITORIAL DO CATÁLOGO (#452C26) ──────────────────────── */}
       <section
-        className="relative w-full bg-[#452C26] overflow-hidden"
+        className="relative w-full bg-[#452C26] overflow-hidden pt-10 pb-16"
         aria-labelledby="catalogo-titulo"
       >
-        {/* Linhas geométricas douradas finas nas laterais (opacidade 10%) */}
-        <div
-          className="absolute inset-y-0 left-0 w-56 pointer-events-none opacity-10"
-          aria-hidden="true"
-          style={{
-            backgroundImage:
-              'repeating-linear-gradient(115deg, transparent 0 22px, #D4933B 22px 23px)',
-          }}
-        />
-        <div
-          className="absolute inset-y-0 right-0 w-56 pointer-events-none opacity-10"
-          aria-hidden="true"
-          style={{
-            backgroundImage:
-              'repeating-linear-gradient(65deg, transparent 0 22px, #D4933B 22px 23px)',
-          }}
-        />
-        {/* Brilho radial quente sutil à direita */}
-        <div
-          className="absolute top-0 right-0 w-[560px] h-full pointer-events-none opacity-[0.07]"
-          aria-hidden="true"
-          style={{ background: 'radial-gradient(circle at 75% 40%, #E9B15C 0%, transparent 65%)' }}
-        />
+        <GoldLines className="left-0" />
+        <GoldLines className="right-0" flip />
 
-        <div className="max-w-[1200px] mx-auto px-6 relative h-[240px] flex items-center">
-          <div className="grid grid-cols-1 lg:grid-cols-10 gap-8 items-center w-full">
-            {/* Coluna esquerda (60%) */}
-            <div className="lg:col-span-6">
-              <span
-                className="inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-[#452C26] text-[11px] font-bold uppercase tracking-wider shadow-sm"
-                style={{ backgroundColor: '#D4933B' }}
-              >
-                <span aria-hidden="true">★</span>
-                Catálogo de Formações &amp; Guias
-              </span>
+        <div className="max-w-[1200px] mx-auto px-6 relative grid grid-cols-1 lg:grid-cols-12 items-center gap-8">
+          {/* Coluna esquerda: selo, título e subtítulo */}
+          <div className="lg:col-span-7">
+            <span className="inline-flex items-center gap-1.5 rounded-full px-3 py-1 bg-[#D4933B]/15 border border-[#D4933B]/40 text-[#D4933B] text-[11px] font-semibold uppercase tracking-wider">
+              <span aria-hidden="true">★</span>
+              CATÁLOGO DE FORMAÇÕES &amp; GUIAS
+            </span>
 
-              <h1
-                id="catalogo-titulo"
-                className="font-serif font-bold text-white text-4xl tracking-tight leading-tight mt-2.5"
-                style={{ fontSize: 36 }}
-              >
-                Catálogo de Formações
-              </h1>
+            <h1
+              id="catalogo-titulo"
+              className="font-serif text-3xl sm:text-4xl font-bold text-white mt-3"
+            >
+              Catálogo de Formações
+            </h1>
 
-              <p
-                className="text-[#FAF8F5]/85 text-sm leading-relaxed mt-2"
-                style={{ maxWidth: 520 }}
-              >
-                Soluções práticas em Direito de Família, Imigração e Prática Jurídica coordenadas
-                pela Dra. Jacqueline Jabour Vilalba.
+            <p className="text-sm text-[#E8DFD5]/85 mt-2 max-w-[520px] leading-relaxed">
+              Soluções práticas em Direito de Família, Imigração e Prática Jurídica coordenadas pela
+              Dra. Jacqueline Jabour Vilalba.
+            </p>
+          </div>
+
+          {/* Coluna direita: cartão editorial translúcido de curadoria */}
+          <div className="lg:col-span-5 w-full">
+            <div className="bg-white/[0.04] border border-[#D4933B]/35 rounded-xl p-5">
+              <p className="text-[10px] uppercase tracking-widest text-[#D4933B] font-semibold">
+                CURADORIA DRA. JACQUELINE JABOUR VILALBA
               </p>
-            </div>
 
-            {/* Coluna direita (40%): cartão editorial translúcido de curadoria */}
-            <div className="lg:col-span-4 lg:justify-self-end w-full max-w-[380px]">
-              <div
-                className="rounded-xl p-[18px] pl-[22px] pr-[22px] relative overflow-hidden"
-                style={{
-                  backgroundColor: 'rgba(255, 255, 255, 0.04)',
-                  border: '1px solid rgba(212, 147, 59, 0.35)',
-                  borderRadius: 12,
-                }}
-              >
-                <p
-                  className="text-[#D4933B] font-bold uppercase"
-                  style={{ fontSize: 10, letterSpacing: 1 }}
-                >
-                  Curadoria Dra. Jacqueline Jabour Vilalba
-                </p>
+              <ul className="grid grid-cols-3 divide-x divide-[#D4933B]/20 text-center my-3 list-none p-0">
+                {metrics.map((item) => (
+                  <li key={item.value} className="flex flex-col items-center px-1.5">
+                    <span className="text-white font-bold text-base whitespace-nowrap">
+                      {item.value}
+                    </span>
+                    <span className="text-[11px] text-[#E8DFD5]/75 mt-0.5">{item.label}</span>
+                  </li>
+                ))}
+              </ul>
 
-                <div className="grid grid-cols-3 items-stretch mt-3 -mx-1.5" role="list">
-                  {[
-                    { value: '★ 4.9/5', label: 'Avaliação' },
-                    { value: 'Minutas', label: '& Checklists' },
-                    { value: '+100 pts', label: 'Fidelidade JV' },
-                  ].map((item, idx) => (
-                    <div
-                      key={item.value}
-                      role="listitem"
-                      className={cn(
-                        'flex flex-col items-center justify-start text-center px-1.5 py-1',
-                        idx > 0 && 'border-l border-[#D4933B]/30',
-                      )}
-                    >
-                      <span className="text-[#D4933B] font-bold text-sm whitespace-nowrap">
-                        {item.value}
-                      </span>
-                      <span className="text-[#FAF8F5]/70 text-[10px] leading-tight mt-0.5">
-                        {item.label}
-                      </span>
-                    </div>
-                  ))}
-                </div>
-
-                <p
-                  className="text-right text-[#D4933B]/80 -mb-1 mt-2"
-                  style={{ fontFamily: "'Great Vibes', cursive", fontSize: 20 }}
-                  aria-hidden="true"
-                >
-                  Dra. Jacqueline Jabour Vilalba
-                </p>
-              </div>
+              <p className="text-[11px] text-[#E8DFD5]/70 text-right italic">
+                Assinado por Dra. Jacqueline Jabour Vilalba
+              </p>
             </div>
           </div>
         </div>
       </section>
 
-      {/* ── BARRA DE FILTROS FLUTUANTE (meio banner / meio marfim) ──────── */}
-      <div className="max-w-[1200px] mx-auto px-6 w-full relative z-10" style={{ marginTop: -28 }}>
-        <div
-          className="bg-white flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3"
-          style={{
-            borderRadius: 12,
-            padding: '12px 20px',
-            boxShadow: '0 8px 24px rgba(69, 44, 38, 0.08)',
-            border: '1px solid rgba(212, 147, 59, 0.25)',
-          }}
-        >
-          {/* Abas de perfil */}
+      {/* ── BARRA DE FILTROS FLUTUANTE (sobreposta à transição) ─────────── */}
+      <div className="max-w-[1200px] mx-auto px-6 w-full -mt-7 relative z-10">
+        <div className="bg-white rounded-xl p-3.5 shadow-md border border-[#D4933B]/25 flex flex-wrap items-center justify-between gap-3">
+          {/* Esquerda: pílulas de público-alvo */}
           <div
             className="flex items-center gap-1.5 flex-wrap"
             role="tablist"
@@ -193,12 +158,11 @@ const CatalogPage: React.FC = () => {
                   aria-selected={isActive}
                   onClick={() => setSelectedProfile(option.id === 'all' ? null : option.id)}
                   className={cn(
-                    'rounded-full font-semibold transition-colors px-3.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D4933B] motion-reduce:transition-none',
+                    'inline-flex items-center rounded-full h-8 px-3.5 text-xs transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D4933B] motion-reduce:transition-none',
                     isActive
-                      ? 'bg-[#D4933B] text-[#452C26]'
-                      : 'bg-[#452C26]/5 text-[#452C26]/80 hover:bg-[#452C26]/10 hover:text-[#452C26]',
+                      ? 'bg-[#D4933B] text-[#2A1915] font-semibold'
+                      : 'bg-[#FAF8F5] text-[#452C26] hover:bg-[#F5EFE6]',
                   )}
-                  style={{ height: 32, fontSize: 12 }}
                 >
                   {option.label}
                 </button>
@@ -206,8 +170,8 @@ const CatalogPage: React.FC = () => {
             })}
           </div>
 
-          {/* Dropdown de formatos */}
-          <div className="relative sm:shrink-0">
+          {/* Centro: seletor de formato */}
+          <div className="relative">
             <label htmlFor="formato-select" className="sr-only">
               Filtrar por formato
             </label>
@@ -215,8 +179,7 @@ const CatalogPage: React.FC = () => {
               id="formato-select"
               value={formatFilter}
               onChange={(e) => setFormatFilter(e.target.value as CourseFormat | 'all')}
-              className="appearance-none bg-white text-[#452C26] font-medium rounded-lg pl-3 pr-8 cursor-pointer focus:outline-none focus:ring-2 focus:ring-[#D4933B] w-full sm:w-auto"
-              style={{ height: 34, fontSize: 12, border: '1px solid rgba(212, 147, 59, 0.35)' }}
+              className="appearance-none h-9 bg-white text-[#452C26] text-xs font-medium rounded-lg pl-3 pr-8 cursor-pointer border border-[#D4933B]/35 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#D4933B]"
             >
               <option value="all">Todos os Formatos</option>
               {FORMATS.map((format) => (
@@ -231,8 +194,8 @@ const CatalogPage: React.FC = () => {
             />
           </div>
 
-          {/* Pesquisa */}
-          <div className="relative sm:shrink-0">
+          {/* Direita: pesquisa compacta */}
+          <div className="relative w-full sm:w-64">
             <label htmlFor="curso-busca" className="sr-only">
               Pesquisar curso ou tema
             </label>
@@ -246,20 +209,15 @@ const CatalogPage: React.FC = () => {
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Pesquisar curso ou tema..."
-              className="bg-white text-[#452C26] placeholder:text-[#452C26]/50 rounded-lg pl-9 pr-3 w-full sm:w-[260px] focus:outline-none focus:ring-2 focus:ring-[#D4933B]"
-              style={{ height: 34, fontSize: 12, border: '1px solid rgba(212, 147, 59, 0.35)' }}
+              className="h-9 w-full bg-white text-[#452C26] text-xs placeholder:text-[#452C26]/50 rounded-lg pl-9 pr-3 border border-[#D4933B]/35 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#D4933B]"
             />
           </div>
         </div>
       </div>
 
-      {/* ── GRELHA DOS CARTÕES (#FAF8F5) ────────────────────────────────── */}
-      <main
-        id="main"
-        className="flex-1 max-w-[1200px] mx-auto px-6 w-full"
-        style={{ marginTop: 28 }}
-      >
-        <p className="text-[#452C26]/70" style={{ fontSize: 13 }} aria-live="polite">
+      {/* ── GRELHA DE CURSOS (#FAF8F5) ──────────────────────────────────── */}
+      <main id="main" className="flex-1 max-w-[1200px] mx-auto px-6 w-full pt-8 pb-16">
+        <p className="text-[#452C26]/70 text-[13px]" aria-live="polite">
           {filteredCourses.length}{' '}
           {filteredCourses.length === 1 ? 'curso encontrado' : 'cursos encontrados'}
         </p>
