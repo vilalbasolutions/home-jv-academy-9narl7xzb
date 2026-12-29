@@ -1,14 +1,21 @@
 /// <reference path="../../node_modules/@skip-cloud/types/index.d.ts" />
 
-// ─── Criação segura de pedidos (jv_orders) ─────────────────────────────────
-// Com createRule = null na coleção, o checkout não pode mais gravar o pedido
-// diretamente pelo SDK: esta rota server-side assume a criação. O preço é
-// resolvido NO SERVIDOR a partir de jv_courses (slug + preço efetivo), o
-// utilizador é sempre o da sessão e os campos fiscais vêm apenas como texto.
+// ─── Criação segura de pedidos (jv_orders) — TODO o cálculo no servidor ─────
+// Com createRule = null na coleção, o checkout não pode gravar o pedido pelo
+// SDK: esta rota server-side assume a criação e IGNORA qualquer valor
+// monetário enviado pelo navegador:
+//   (a) preço real do curso resolvido em jv_courses (promocional se houver);
+//   (b) cupão de indicação −5,00 € só se o utilizador autenticado tem
+//       referredBy válido em jv_accounts E jv_orders confirma que não existe
+//       nenhum pedido pago anterior dele (1ª compra);
+//   (c) saldo REAL consultado em jv_points_ledger (soma dos lançamentos),
+//       resgate limitado a 25% do valor do curso e mínimo de 1,00 € cobrável
+//       — os pontos são DEBITADOS (jv_points_ledger + jv_accounts) no momento
+//       da criação do pedido, tudo numa transação;
+//   (d) amount_eur final calculado no servidor e gravado com pontos usados,
+//       desconto e referência de indicação.
 //
-// Os pontos usados/creditados e o cupão de indicação continuam calculados no
-// cliente (que já os valida) e gravados no pedido para auditoria — a rota
-// limita-se a não aceitar valores inconsistentes com o preço do servidor.
+// O frontend envia apenas courseSlug e a INTENÇÃO de usar pontos (usePoints).
 //
 // Toda a lógica vive DENTRO do callback (limitação do JSVM do PocketBase).
 
@@ -26,6 +33,9 @@ routerAdd(
     if (!slug) {
       throw new BadRequestError('Curso em falta.')
     }
+    // INTENÇÃO de usar pontos — nenhum valor monetário do body é aceite.
+    const wantsPoints = body.usePoints === true || body.usePoints === 'true'
+    const round2 = (v) => Math.round(v * 100) / 100
 
     // Curso publicado resolve título e preço efetivo (promo quando existir).
     let course = null
@@ -39,61 +49,232 @@ routerAdd(
 
     const precoBase = course.getFloat('preco_eur') || 0
     const precoPromo = course.getFloat('preco_promocional_eur')
-    const priceEur = precoPromo > 0 && precoPromo < precoBase ? precoPromo : precoBase
+    const priceEur = round2(precoPromo > 0 && precoPromo < precoBase ? precoPromo : precoBase)
 
-    // Valores enviados pelo checkout (pontos/cupão) — apenas para auditoria.
-    const discountEur = Math.max(0, Number(body.discountEur) || 0)
-    if (discountEur > priceEur) {
-      throw new BadRequestError('Desconto maior que o preço do curso.')
+    // ── (b) Cupão de indicação −5 €: referredBy válido + 1ª compra paga ────
+    let referralEmail = ''
+    let referrerAcc = null
+    try {
+      referrerAcc = $app.findFirstRecordByFilter('jv_accounts', 'user = {:uid}', { uid: auth.id })
+      referralEmail = (referrerAcc.getString('referred_by') || '').trim().toLowerCase()
+    } catch (_) {}
+
+    let referralActive = false
+    let referralCode = ''
+    if (referralEmail !== '') {
+      // O indicador tem de existir na base (conta de utilizador com esse e-mail).
+      let referrerUser = null
+      try {
+        referrerUser = $app.findFirstRecordByFilter('users', 'email = {:email}', {
+          email: referralEmail,
+        })
+      } catch (_) {}
+      // 1ª compra = nenhum pedido anterior deste aluno em jv_orders.
+      if (referrerUser && $app.countRecords('jv_orders', 'user = {:uid}', { uid: auth.id }) === 0) {
+        referralActive = true
+        // Código de indicação do indicador (auditoria no pedido).
+        try {
+          const refAcc = $app.findFirstRecordByFilter('jv_accounts', 'user = {:uid}', {
+            uid: referrerUser.id,
+          })
+          referralCode = refAcc.getString('referral_code') || referralEmail
+        } catch (_) {
+          referralCode = referralEmail
+        }
+      }
     }
-    const finalEur = Math.max(0, priceEur - discountEur)
-    const pointsUsed = Math.max(0, Math.round(Number(body.pointsUsed) || 0))
-    const pointsEarned = Math.max(0, Math.round(finalEur)) // 1 € pago = 1 Ponto JV
+    // Cupão nunca zera o valor cobrado (mínimo de 1,00 € para o gateway).
+    const couponEur = referralActive ? Math.min(5, Math.max(0, round2(priceEur - 1))) : 0
+    const afterCouponEur = Math.max(0, round2(priceEur - couponEur))
+
+    // ── (c) Saldo REAL em jv_points_ledger (soma dos lançamentos) ──────────
+    let realPoints = 0
+    const ledgerRows = $app.findRecordsByFilter(
+      'jv_points_ledger',
+      'user = {:uid}',
+      '-created',
+      500,
+      0,
+      { uid: auth.id },
+    )
+    for (let i = 0; i < ledgerRows.length; i++) {
+      realPoints += ledgerRows[i].getFloat('points')
+    }
+    realPoints = Math.max(0, Math.floor(realPoints)) // pontos inteiros
+
+    // Teto do resgate: 25% do valor do curso, saldo real e total a pagar.
+    let pointsDiscountEur = 0
+    if (wantsPoints && realPoints > 0 && afterCouponEur > 0) {
+      pointsDiscountEur =
+        Math.floor(
+          Math.min(round2(afterCouponEur * 0.25), realPoints * 0.05, afterCouponEur) * 100,
+        ) / 100
+    }
+    const pointsUsed = Math.round(pointsDiscountEur / 0.05)
+    const finalEur = round2(Math.max(0, afterCouponEur - pointsDiscountEur))
+    // 1 € pago = 1 Ponto JV ganho na compra.
+    const pointsEarned = Math.max(0, Math.round(finalEur))
 
     // Dados fiscais (texto livre validado no cliente; NIF só dígitos).
     const nif = String(body.customerNif || '')
       .replace(/\D/g, '')
       .slice(0, 20)
 
-    const rec = new Record($app.findCollectionByNameOrId('jv_orders'))
-    rec.set('user', auth.id)
-    rec.set('course_slug', slug)
-    rec.set('course_title', course.getString('titulo'))
-    rec.set('amount_eur', finalEur)
-    rec.set('points_used', pointsUsed)
-    rec.set('points_earned', pointsEarned)
-    rec.set('status', 'pendente_faturacao')
-    rec.set(
-      'customer_name',
-      String(body.customerName || auth.getString('name') || '').slice(0, 200),
-    )
-    rec.set('customer_nif', nif)
-    rec.set('customer_address', String(body.customerAddress || '').slice(0, 300))
-    rec.set(
-      'payment_method',
-      String(body.paymentMethod || 'Cartão de crédito (simulado)').slice(0, 60),
-    )
-    rec.set('discount_eur', discountEur)
-    rec.set(
-      'referral_code',
-      String(body.referralCode || '')
-        .trim()
-        .toUpperCase()
-        .slice(0, 20),
-    )
-    $app.save(rec)
+    // ── Gravação atómica: pedido + débito de pontos na MESMA transação ─────
+    let orderId = ''
+    let remainingBalance = realPoints
+    $app.runInTransaction((txApp) => {
+      const rec = new Record(txApp.findCollectionByNameOrId('jv_orders'))
+      rec.set('user', auth.id)
+      rec.set('course_slug', slug)
+      rec.set('course_title', course.getString('titulo'))
+      rec.set('amount_eur', finalEur)
+      rec.set('points_used', pointsUsed)
+      rec.set('points_earned', pointsEarned)
+      rec.set('status', 'pendente_faturacao')
+      rec.set(
+        'customer_name',
+        String(body.customerName || auth.getString('name') || '').slice(0, 200),
+      )
+      rec.set('customer_nif', nif)
+      rec.set('customer_address', String(body.customerAddress || '').slice(0, 300))
+      rec.set(
+        'payment_method',
+        String(body.paymentMethod || 'Cartão de crédito (simulado)').slice(0, 60),
+      )
+      rec.set('discount_eur', round2(couponEur + pointsDiscountEur))
+      rec.set('referral_code', referralActive ? referralCode : '')
+      txApp.save(rec)
+      orderId = rec.id
+
+      // Débito dos pontos NO MOMENTO da criação do pedido (lançamento real).
+      if (pointsUsed > 0) {
+        const ledgerCol = txApp.findCollectionByNameOrId('jv_points_ledger')
+        const entry = new Record(ledgerCol)
+        entry.set('user', auth.id)
+        entry.set('points', -pointsUsed)
+        entry.set('reason', 'redeem')
+        entry.set(
+          'description',
+          'Resgate no checkout: ' + slug + ' (−' + pointsDiscountEur.toFixed(2) + ' €)',
+        )
+        txApp.save(entry)
+
+        // Saldo em jv_accounts espelha o ledger (fonte de verdade do saldo).
+        let acc = null
+        try {
+          acc = txApp.findFirstRecordByFilter('jv_accounts', 'user = {:uid}', { uid: auth.id })
+        } catch (_) {
+          const accCol = txApp.findCollectionByNameOrId('jv_accounts')
+          acc = new Record(accCol)
+          acc.set('user', auth.id)
+          acc.set('balance', 0)
+          acc.set('total_earned', 0)
+          acc.set('total_redeemed', 0)
+          acc.set('referral_credited', false)
+        }
+        acc.set('balance', acc.getInt('balance') - pointsUsed)
+        acc.set('total_redeemed', acc.getInt('total_redeemed') + pointsUsed)
+        txApp.save(acc)
+        remainingBalance = Math.max(0, acc.getInt('balance'))
+      }
+
+      // Crédito da compra (1 € pago = 1 pt) e bónus de indicação ao indicador,
+      // ambos calculados e registados no SERVIDOR dentro da mesma transação.
+      if (pointsEarned > 0) {
+        const ledgerCol = txApp.findCollectionByNameOrId('jv_points_ledger')
+        const earn = new Record(ledgerCol)
+        earn.set('user', auth.id)
+        earn.set('points', pointsEarned)
+        earn.set('reason', 'purchase')
+        earn.set(
+          'description',
+          'Compra do curso ' +
+            slug +
+            ' (' +
+            finalEur.toFixed(2) +
+            ' € → +' +
+            pointsEarned +
+            ' pts)',
+        )
+        txApp.save(earn)
+
+        let buyerAcc = null
+        try {
+          buyerAcc = txApp.findFirstRecordByFilter('jv_accounts', 'user = {:uid}', { uid: auth.id })
+        } catch (_) {
+          const accCol = txApp.findCollectionByNameOrId('jv_accounts')
+          buyerAcc = new Record(accCol)
+          buyerAcc.set('user', auth.id)
+          buyerAcc.set('balance', 0)
+          buyerAcc.set('total_earned', 0)
+          buyerAcc.set('total_redeemed', 0)
+          buyerAcc.set('referral_credited', false)
+        }
+        buyerAcc.set('balance', buyerAcc.getInt('balance') + pointsEarned)
+        buyerAcc.set('total_earned', buyerAcc.getInt('total_earned') + pointsEarned)
+        txApp.save(buyerAcc)
+        remainingBalance = Math.max(0, buyerAcc.getInt('balance'))
+      }
+
+      // +100 pts ao indicador na 1ª compra do indicado (antifraude de e-mail).
+      if (referralActive && referrerAcc && !referrerAcc.getBool('referral_credited')) {
+        const buyerEmail = (auth.getString('email') || '').trim().toLowerCase()
+        referrerAcc.set('referral_credited', true)
+        referrerAcc.set('referral_credited_at', new Date().toISOString())
+        txApp.save(referrerAcc)
+        if (buyerEmail !== referralEmail) {
+          try {
+            const referrerUser = $app.findFirstRecordByFilter('users', 'email = {:email}', {
+              email: referralEmail,
+            })
+            const ledgerCol = txApp.findCollectionByNameOrId('jv_points_ledger')
+            const bonus = new Record(ledgerCol)
+            bonus.set('user', referrerUser.id)
+            bonus.set('points', 100)
+            bonus.set('reason', 'referral')
+            bonus.set('description', 'Indicação confirmada: 1ª compra do(a) indicado(a)')
+            txApp.save(bonus)
+
+            let refAccBal = null
+            try {
+              refAccBal = txApp.findFirstRecordByFilter('jv_accounts', 'user = {:uid}', {
+                uid: referrerUser.id,
+              })
+            } catch (_) {
+              const accCol = txApp.findCollectionByNameOrId('jv_accounts')
+              refAccBal = new Record(accCol)
+              refAccBal.set('user', referrerUser.id)
+              refAccBal.set('balance', 0)
+              refAccBal.set('total_earned', 0)
+              refAccBal.set('total_redeemed', 0)
+              refAccBal.set('referral_credited', false)
+            }
+            refAccBal.set('balance', refAccBal.getInt('balance') + 100)
+            refAccBal.set('total_earned', refAccBal.getInt('total_earned') + 100)
+            txApp.save(refAccBal)
+          } catch (err) {
+            console.log('Indicador não creditado: ' + referralEmail + ' — ' + err)
+          }
+        } else {
+          console.log('Indicação bloqueada por auto-indicação (e-mail igual).')
+        }
+      }
+    })
 
     return e.json(200, {
-      id: rec.id,
+      id: orderId,
       course_slug: slug,
-      course_title: rec.getString('course_title'),
+      course_title: course.getString('titulo'),
       amount_eur: finalEur,
       points_used: pointsUsed,
       points_earned: pointsEarned,
       status: 'pendente_faturacao',
       customer_nif: nif,
-      discount_eur: discountEur,
-      referral_code: rec.getString('referral_code'),
+      discount_eur: round2(couponEur + pointsDiscountEur),
+      referral_applied: referralActive,
+      referral_code: referralActive ? referralCode : '',
+      balance: remainingBalance,
     })
   },
   $apis.requireAuth(),

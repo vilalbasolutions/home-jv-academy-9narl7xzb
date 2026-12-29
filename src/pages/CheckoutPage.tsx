@@ -10,23 +10,10 @@ import { Course3DBox } from '@/components/Course3DBox'
 import { findCourseBySlug, type Course } from '@/data/courses'
 import { useToast } from '@/hooks/use-toast'
 import { useAuth } from '@/hooks/use-auth'
-import {
-  getJvAccount,
-  redeemPoints,
-  creditPurchase,
-  type JvAccount,
-} from '@/services/jvPointsService'
-import {
-  POINT_VALUE_EUR,
-  formatEur,
-  formatPoints,
-  pointsToEur,
-  redeemableEur,
-  maxRedeemEur,
-  eurToPoints,
-} from '@/lib/jvPoints'
+import { getJvAccount, type JvAccount } from '@/services/jvPointsService'
+import { POINT_VALUE_EUR, formatEur, formatPoints, pointsToEur, maxRedeemEur } from '@/lib/jvPoints'
 import { Coins, ShieldCheck, Loader2, Lock, Gift, TicketPercent } from 'lucide-react'
-import { createOrder, listOrdersByUser } from '@/services/jvOrdersService'
+import { createOrder, listOrdersByUser, type CreateOrderResult } from '@/services/jvOrdersService'
 import { getStoredReferral, clearStoredReferral } from '@/lib/referralCapture'
 import { REFERRAL_COUPON_EUR, REFERRAL_COUPON_LABEL, REFERRAL_MIN_EUR } from '@/lib/jvPoints'
 
@@ -39,28 +26,9 @@ export function CheckoutPage() {
   const [account, setAccount] = useState<JvAccount | null>(null)
   const [hasPreviousPurchase, setHasPreviousPurchase] = useState(false)
   const [referralCode, setReferralCode] = useState<string | null>(null)
+  const [referralServerApplied, setReferralServerApplied] = useState(false)
   const [applyPoints, setApplyPoints] = useState(false)
   const [processing, setProcessing] = useState(false)
-
-  const priceEur = course?.price ?? 0
-  const balance = account?.balance ?? 0
-
-  // Ordem de abatimento: 1º cupão "Boas-Vindas Indicação" (−5 €), depois Pontos JV.
-  // Mínimo de €1,00: o cupão nunca zera o valor cobrado pelo gateway.
-  const referralCouponActive = !!referralCode && !hasPreviousPurchase
-  const couponEur = referralCouponActive
-    ? Math.min(REFERRAL_COUPON_EUR, Math.max(0, priceEur - REFERRAL_MIN_EUR))
-    : 0
-  const afterReferralEur = Math.max(REFERRAL_MIN_EUR, priceEur - couponEur)
-
-  // Desconto de pontos: limitado a 25% do pós-cupão, ao saldo e ao próprio total
-  const pointsDiscountEur = applyPoints ? redeemableEur(balance, afterReferralEur) : 0
-  const discountMaxEur = maxRedeemEur(afterReferralEur)
-  const finalEur = Math.max(0, afterReferralEur - pointsDiscountEur)
-  const pointsUsed = Math.ceil(pointsDiscountEur / POINT_VALUE_EUR)
-  const pointsEarned = eurToPoints(finalEur) // 1 € pago = 1 Ponto JV
-  const remainingPoints = Math.max(0, balance - pointsUsed)
-  const totalDiscountEur = couponEur + pointsDiscountEur
 
   useEffect(() => {
     let active = true
@@ -85,7 +53,8 @@ export function CheckoutPage() {
     }
   }, [user])
 
-  // Código de indicação guardado pela captura global (?ref=).
+  // Código de indicação guardado pela captura global (?ref=). A CONFIRMAÇÃO
+  // do cupão é sempre do servidor (referral_applied na resposta do pedido).
   useEffect(() => {
     const stored = getStoredReferral()
     setReferralCode(stored?.code ?? null)
@@ -109,6 +78,28 @@ export function CheckoutPage() {
     )
   }
 
+  // ── PRÉ-VISUALIZAÇÃO ESTIMADA (apenas para exibição) ─────────────────────
+  // O valor COBRADO é sempre o calculado pelo servidor na criação do pedido:
+  // aqui repetimos as mesmas regras (cupão −5 € na 1ª compra com indicação,
+  // pontos limitados a 25% do pós-cupão, mínimo de 1,00 € cobrável) para o
+  // resumo não surpreender o aluno.
+  const priceEur = course?.price ?? 0
+  const balance = account?.balance ?? 0
+  const referralCouponActive = !!referralCode && !hasPreviousPurchase
+  const couponEur = referralCouponActive
+    ? Math.min(REFERRAL_COUPON_EUR, Math.max(0, priceEur - REFERRAL_MIN_EUR))
+    : 0
+  const afterReferralEur = Math.max(REFERRAL_MIN_EUR, priceEur - couponEur)
+  // Desconto de pontos: limitado a 25% do pós-cupão, ao saldo e ao total.
+  const pointsDiscountEur = applyPoints
+    ? Math.min(maxRedeemEur(afterReferralEur), pointsToEur(balance), afterReferralEur)
+    : 0
+  const discountMaxEur = maxRedeemEur(afterReferralEur)
+  const finalEur = Math.max(0, afterReferralEur - pointsDiscountEur)
+  const pointsUsed = Math.floor(pointsDiscountEur / POINT_VALUE_EUR)
+  const pointsEarned = Math.max(0, Math.round(finalEur)) // 1 € pago = 1 Ponto JV
+  const remainingPoints = Math.max(0, balance - pointsUsed)
+
   const handlePay = async () => {
     if (processing) return
     setProcessing(true)
@@ -124,29 +115,25 @@ export function CheckoutPage() {
         setProcessing(false)
         return
       }
-      if (user && applyPoints && pointsDiscountEur > 0) {
-        await redeemPoints(pointsUsed, `Checkout ${course.slug} (−${formatEur(pointsDiscountEur)})`)
-      }
       if (user) {
-        await creditPurchase(finalEur, course.slug)
-        // Pedido "Pendente de Faturação Manual" visível no /admin
-        const order = await createOrder({
-          user: user.id,
+        // Pedido "Pendente de Faturação Manual" visível no /admin. O SERVIDOR
+        // calcula preço, cupão e pontos e debita/credita — nenhum valor
+        // monetário do navegador é aceite.
+        const order = (await createOrder({
           courseSlug: course.slug,
-          courseTitle: course.title,
-          amountEur: finalEur,
-          pointsUsed,
-          pointsEarned,
+          usePoints: applyPoints,
           customerName: user.name || user.email,
           customerNif: nif || undefined,
           paymentMethod: 'Cartão de crédito (simulado)',
-          discountEur: totalDiscountEur,
-          referralCode: referralCouponActive && referralCode ? referralCode : '',
-        })
-        if (referralCouponActive) {
+        })) as CreateOrderResult
+        if (order.referral_applied) {
+          setReferralServerApplied(true)
           // Cupão de indicação consumido nesta compra.
           clearStoredReferral()
           setReferralCode(null)
+        }
+        if (typeof order.balance === 'number') {
+          setAccount((prev) => (prev ? { ...prev, balance: order.balance as number } : prev))
         }
         // Página de confirmação festiva recebe o pedido recém-pago
         navigate(`/checkout/confirmacao?order=${order.id}`, { replace: true })
@@ -154,10 +141,15 @@ export function CheckoutPage() {
       }
       // Sem sessão: cai no portão de autenticação da área do aluno
       navigate('/area-do-aluno', { replace: true })
-    } catch (_) {
-      // segue para a confirmação mesmo se o crédito falhar — a página
-      // confirma pelo último pedido pago do aluno (fallback ?curso=)
-      navigate(`/checkout/confirmacao?curso=${course.slug}`, { replace: true })
+    } catch (err) {
+      // Falha na criação do pedido (rede, sessão, curso): avisa o aluno em vez
+      // de o levar a uma confirmação de pedido que não existe.
+      console.error('Falha ao criar pedido', err)
+      toast({
+        title: 'Não foi possível concluir o pedido',
+        description: 'Verifique a ligação e tente novamente em instantes.',
+        variant: 'destructive',
+      })
     } finally {
       setProcessing(false)
     }

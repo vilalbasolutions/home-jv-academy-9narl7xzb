@@ -28,39 +28,40 @@ export interface JvOrder {
 
 /**
  * Cria o pedido "Pendente de Faturação Manual" via ROTA SERVER-SIDE
- * (POST /backend/v1/orders/create): a coleção tem createRule null, o preço
- * efetivo é resolvido no servidor a partir de jv_courses e o pedido fica
- * sempre ligado ao utilizador da sessão.
+ * (POST /backend/v1/orders/create). A coleção tem createRule null e TODO o
+ * cálculo acontece no servidor: preço real do curso (jv_courses), cupão de
+ * indicação (referredBy + 1ª compra), saldo REAL de pontos (jv_points_ledger
+ * com teto de 25%) e débito no momento da criação. O cliente envia apenas o
+ * slug do curso, a INTENÇÃO de usar pontos e os dados fiscais — nenhum valor
+ * monetário; o valor cobrado é sempre o devolvido pelo servidor.
  */
+export interface CreateOrderResult extends JvOrder {
+  /** Saldo de Pontos JV após o débito/crédito calculado pelo servidor. */
+  balance?: number
+  /** Indica se o cupão de indicação foi de facto aplicado pelo servidor. */
+  referral_applied?: boolean
+}
+
 export async function createOrder(input: {
-  user?: string
   courseSlug: string
-  courseTitle?: string
-  amountEur?: number
-  pointsUsed: number
-  pointsEarned?: number
+  /** Intenção de usar pontos — o servidor calcula e debita o valor exato. */
+  usePoints?: boolean
   customerName?: string
   customerNif?: string
   customerAddress?: string
   paymentMethod?: string
-  /** Desconto do cupão de indicação aplicado (0 = sem cupão). */
-  discountEur?: number
-  /** Código de indicação usado nesta compra (se houver). */
-  referralCode?: string
-}): Promise<JvOrder> {
+}): Promise<CreateOrderResult> {
   return (await pb.send('/backend/v1/orders/create', {
     method: 'POST',
     body: {
       courseSlug: input.courseSlug,
-      pointsUsed: input.pointsUsed,
+      usePoints: input.usePoints === true,
       customerName: input.customerName,
       customerNif: input.customerNif,
       customerAddress: input.customerAddress,
       paymentMethod: input.paymentMethod,
-      discountEur: input.discountEur ?? 0,
-      referralCode: input.referralCode ?? '',
     },
-  })) as unknown as JvOrder
+  })) as unknown as CreateOrderResult
 }
 
 export async function listOrders(status?: JvOrderStatus): Promise<JvOrder[]> {
