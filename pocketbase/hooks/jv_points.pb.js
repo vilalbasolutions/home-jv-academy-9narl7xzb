@@ -88,25 +88,75 @@ routerAdd(
         )
       }
 
-      // +100 de indicação: creditado ao indicador apenas na 1ª compra do indicado
+      // +100 de indicação: creditado ao indicador apenas na 1ª compra do indicado.
+      // Antifraude: bloqueia auto-indicação por e-mail IGUAL ou NIF IGUAL entre
+      // comprador e indicador (o crédito é avaliado uma única vez — a flag
+      // referral_credited fica true mesmo quando o crédito é bloqueado).
       const acc = accountOf($app, userId)
-      if (acc.getString('referred_by') && !acc.getBool('referral_credited')) {
+      const refEmail = (acc.getString('referred_by') || '').trim().toLowerCase()
+      if (refEmail && !acc.getBool('referral_credited')) {
+        const buyerEmail = String(body.email || auth.getString('email') || '')
+          .trim()
+          .toLowerCase()
+        const buyerNif = String(body.nif || '').trim()
+
+        // Antifraude 1: mesmo e-mail entre indicador e indicado
+        let fraud = buyerEmail !== '' && buyerEmail === refEmail
+
+        // Antifraude 2: mesmo NIF entre comprador e indicador
+        // (NIF aparece nos pedidos anteriores do próprio indicador)
+        if (!fraud && buyerNif !== '') {
+          try {
+            const referrer = $app.findFirstRecordByFilter('users', 'email = {:email}', {
+              email: refEmail,
+            })
+            const refOrders = $app.findRecordsByFilter(
+              'jv_orders',
+              'user = {:uid} && customer_nif != ""',
+              '-created',
+              20,
+              0,
+              { uid: referrer.id },
+            )
+            for (let i = 0; i < refOrders.length; i++) {
+              if (refOrders[i].getString('customer_nif').trim() === buyerNif) {
+                fraud = true
+                break
+              }
+            }
+          } catch (_) {}
+        }
+
+        // Marca a indicação como avaliada (idempotente — nunca creditar 2x)
         acc.set('referral_credited', true)
+        acc.set('referral_credited_at', new Date().toISOString())
+        if (buyerNif !== '') {
+          acc.set('referral_nif', buyerNif)
+        }
         $app.save(acc)
-        const referrerEmail = acc.getString('referred_by')
-        try {
-          const referrer = $app.findFirstRecordByFilter('users', 'email = {:email}', {
-            email: referrerEmail,
-          })
-          addPoints(
-            $app,
-            referrer.id,
-            100,
-            'referral',
-            'Indicação confirmada: 1ª compra do(a) indicado(a)',
+
+        if (fraud) {
+          console.log(
+            'Indicação bloqueada por antifraude (e-mail/NIF igual): ' +
+              refEmail +
+              ' → ' +
+              buyerEmail,
           )
-        } catch (_) {
-          console.log('Indicador não encontrado: ' + referrerEmail)
+        } else {
+          try {
+            const referrer = $app.findFirstRecordByFilter('users', 'email = {:email}', {
+              email: refEmail,
+            })
+            addPoints(
+              $app,
+              referrer.id,
+              100,
+              'referral',
+              'Indicação confirmada: 1ª compra do(a) indicado(a)',
+            )
+          } catch (_) {
+            console.log('Indicador não encontrado: ' + refEmail)
+          }
         }
       }
     } else if (kind === 'course_complete') {

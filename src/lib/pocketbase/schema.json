@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-29T10:15:21.330Z",
+  "generatedAt": "2026-12-29T10:42:29.583Z",
   "collections": [
     {
       "name": "users",
@@ -298,6 +298,18 @@
           "type": "text",
           "required": false,
           "system": false
+        },
+        {
+          "name": "referral_credited_at",
+          "type": "date",
+          "required": false,
+          "system": false
+        },
+        {
+          "name": "referral_nif",
+          "type": "text",
+          "required": false,
+          "system": false
         }
       ],
       "indexes": [
@@ -475,6 +487,18 @@
         {
           "name": "invoice_pdf",
           "type": "file",
+          "required": false,
+          "system": false
+        },
+        {
+          "name": "discount_eur",
+          "type": "number",
+          "required": false,
+          "system": false
+        },
+        {
+          "name": "referral_code",
+          "type": "text",
           "required": false,
           "system": false
         }
