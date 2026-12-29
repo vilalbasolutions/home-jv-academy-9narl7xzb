@@ -21,6 +21,7 @@ import { CheckoutConfirmPage } from './pages/CheckoutConfirmPage'
 import { StudentAreaPage } from './pages/StudentAreaPage'
 import { ClassroomPage } from './pages/ClassroomPage'
 import { SessionKickedBanner } from './components/SessionKickedBanner'
+import { ReferralBindWatcher } from './components/ReferralBindWatcher'
 import { AdminLoginGate } from '@/components/admin/AdminLoginGate'
 import { useAuth } from '@/hooks/use-auth'
 import { getAuthRole } from '@/services/jvFinancialService'
@@ -141,6 +142,7 @@ const App = () => (
       <Toaster />
       <Sonner />
       <SessionKickedBanner />
+      <ReferralBindWatcher />
       <Routes>
         <Route element={<Layout />}>
           <Route path="/" element={pub(<Index />)} />

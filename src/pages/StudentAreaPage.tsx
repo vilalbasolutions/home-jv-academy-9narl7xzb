@@ -29,8 +29,19 @@ import {
   Sparkles,
   TrendingUp,
   FileDown,
+  Users,
+  Copy,
+  Check,
+  Gift,
   X,
 } from 'lucide-react'
+import {
+  getReferralState,
+  bindReferral,
+  formatReferralDate,
+  type ReferralState,
+} from '@/services/jvReferralService'
+import { getStoredReferral, clearStoredReferral } from '@/lib/referralCapture'
 
 /* ─── Utilitários ──────────────────────────────────────────────────────── */
 
@@ -61,12 +72,21 @@ const AuthGate: React.FC<{ onAuthed: () => void }> = ({ onAuthed }) => {
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [name, setName] = useState('')
+  const [refCode, setRefCode] = useState('')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const firstFieldRef = useRef<HTMLInputElement>(null)
 
   useEffect(() => {
     firstFieldRef.current?.focus()
+  }, [mode])
+
+  // Código de indicação capturado via ?ref= preenche o campo automaticamente.
+  useEffect(() => {
+    if (mode === 'signup') {
+      const stored = getStoredReferral()
+      if (stored?.code) setRefCode(stored.code)
+    }
   }, [mode])
 
   const handleSubmit = async (event: React.FormEvent) => {
@@ -76,7 +96,19 @@ const AuthGate: React.FC<{ onAuthed: () => void }> = ({ onAuthed }) => {
     setError(null)
     try {
       if (mode === 'login') await login(email.trim(), password)
-      else await signup(email.trim(), password, name.trim() || email.trim().split('@')[0])
+      else {
+        await signup(email.trim(), password, name.trim() || email.trim().split('@')[0])
+        // Vínculo com o indicador (o campo pode ter sido digitado manualmente).
+        const code = (refCode || getStoredReferral()?.code || '').trim()
+        if (code) {
+          try {
+            await bindReferral(code)
+            clearStoredReferral()
+          } catch {
+            /* vínculo não impede o cadastro — antifraude no backend rejeita inválidos */
+          }
+        }
+      }
       onAuthed()
     } catch (err) {
       setError(
@@ -161,6 +193,25 @@ const AuthGate: React.FC<{ onAuthed: () => void }> = ({ onAuthed }) => {
               className="rounded-xl border-[#D4933B]/40 focus-visible:ring-[#D4933B]"
             />
           </div>
+          {mode === 'signup' && (
+            <div className="space-y-1.5">
+              <Label htmlFor="auth-ref" className="text-xs font-semibold text-[#452C26]">
+                Código de Indicação (opcional)
+              </Label>
+              <Input
+                id="auth-ref"
+                type="text"
+                autoComplete="off"
+                value={refCode}
+                onChange={(e) => setRefCode(e.target.value.toUpperCase())}
+                placeholder="Ex.: AB2CD3EF"
+                className="rounded-xl border-[#D4933B]/40 focus-visible:ring-[#D4933B]"
+              />
+              <p className="text-[11px] text-[#2D3748]/70">
+                Foi convidado por um amigo? Informe o código dele aqui.
+              </p>
+            </div>
+          )}
 
           {error && (
             <p
@@ -465,14 +516,179 @@ const LedgerTab: React.FC<{ entries: JvLedgerEntry[] }> = ({ entries }) => {
   )
 }
 
+/* ─── Aba: Indicações (Member Get Member) ─────────────────────────────── */
+
+const ReferralsTab: React.FC = () => {
+  const [state, setState] = useState<ReferralState | null>(null)
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState<string | null>(null)
+  const [copied, setCopied] = useState(false)
+
+  useEffect(() => {
+    let active = true
+    setLoading(true)
+    getReferralState()
+      .then((res) => {
+        if (active) setState(res)
+      })
+      .catch(() => {
+        if (active) setError('Não foi possível carregar suas indicações agora.')
+      })
+      .finally(() => {
+        if (active) setLoading(false)
+      })
+    return () => {
+      active = false
+    }
+  }, [])
+
+  const copyLink = async () => {
+    if (!state?.link) return
+    try {
+      await navigator.clipboard.writeText(state.link)
+      setCopied(true)
+      setTimeout(() => setCopied(false), 2000)
+    } catch {
+      // clipboard indisponível — o link continua visível para cópia manual
+    }
+  }
+
+  if (loading) {
+    return (
+      <div className="flex items-center justify-center py-16">
+        <Loader2 className="h-7 w-7 animate-spin text-[#D4933B]" aria-label="Carregando" />
+      </div>
+    )
+  }
+
+  if (error || !state) {
+    return (
+      <div className="rounded-2xl border border-dashed border-[#D4933B]/50 bg-white p-10 text-center space-y-3">
+        <Users className="w-10 h-10 mx-auto text-[#D4933B]" aria-hidden="true" />
+        <h3 className="font-serif font-bold text-lg text-[#452C26]">
+          {error ?? 'Indicações indisponíveis'}
+        </h3>
+      </div>
+    )
+  }
+
+  return (
+    <div className="space-y-6">
+      {/* Link exclusivo */}
+      <section
+        aria-labelledby="ref-link-title"
+        className="rounded-2xl border border-[#D4933B]/40 bg-white p-6 shadow-sm space-y-4"
+      >
+        <div className="flex items-center gap-2.5">
+          <Gift className="w-5 h-5 text-[#D4933B]" aria-hidden="true" />
+          <h3 id="ref-link-title" className="font-serif font-bold text-lg text-[#452C26]">
+            Convide amigos e ganhe +100 Pontos JV
+          </h3>
+        </div>
+        <p className="text-sm text-[#2D3748]">
+          Partilhe o seu link exclusivo. Quando o seu indicado concluir a{' '}
+          <strong>primeira compra</strong>, você recebe{' '}
+          <strong className="text-[#1E6F50]">+100 Pontos JV</strong> (equivalente a €5) — e ele
+          ganha <strong>−5 €</strong> no primeiro pedido.
+        </p>
+        <div className="flex flex-col sm:flex-row gap-2">
+          <Input
+            readOnly
+            value={state.link || 'A gerar o seu link…'}
+            aria-label="Seu link exclusivo de indicação"
+            className="flex-1 rounded-xl border-[#D4933B]/40 bg-[#FAF8F5] font-mono text-xs sm:text-sm"
+          />
+          <Button
+            type="button"
+            onClick={copyLink}
+            disabled={!state.link}
+            className="bg-[#1E6F50] hover:bg-[#175A42] text-white font-semibold rounded-xl shrink-0"
+          >
+            {copied ? (
+              <>
+                <Check className="mr-2 h-4 w-4" aria-hidden="true" />
+                Copiado!
+              </>
+            ) : (
+              <>
+                <Copy className="mr-2 h-4 w-4" aria-hidden="true" />
+                Copiar link
+              </>
+            )}
+          </Button>
+        </div>
+      </section>
+
+      {/* Estado dos convites */}
+      <section
+        aria-labelledby="ref-invites-title"
+        className="rounded-2xl border border-[#D4933B]/40 bg-white p-6 shadow-sm space-y-4"
+      >
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <h3 id="ref-invites-title" className="font-serif font-bold text-lg text-[#452C26]">
+            Suas indicações
+          </h3>
+          <div className="flex gap-2 text-[11px] font-bold">
+            <span className="inline-flex items-center rounded-full bg-[#1E6F50]/10 border border-[#1E6F50]/30 px-2.5 py-1 text-[#1E6F50]">
+              {state.creditedCount} creditado(s) · +{formatPoints(state.totalPoints)} pts
+            </span>
+            <span className="inline-flex items-center rounded-full bg-[#D4933B]/15 border border-[#D4933B]/40 px-2.5 py-1 text-[#8a5a18]">
+              {state.awaitingCount} aguardando
+            </span>
+          </div>
+        </div>
+
+        {state.invites.length === 0 ? (
+          <div className="rounded-xl border border-dashed border-[#D4933B]/40 bg-[#FAF8F5] p-8 text-center space-y-2">
+            <Users className="w-8 h-8 mx-auto text-[#D4933B]/70" aria-hidden="true" />
+            <p className="text-sm font-semibold text-[#452C26]">Nenhuma indicação ainda</p>
+            <p className="text-xs text-[#2D3748]/80">
+              Partilhe o link acima — cada amigo que comprar aparece aqui com o estado do bónus.
+            </p>
+          </div>
+        ) : (
+          <ul className="divide-y divide-[#F0E6D8]">
+            {state.invites.map((invite, idx) => (
+              <li key={`${invite.email}-${idx}`} className="flex items-center gap-4 py-3.5">
+                <div className="min-w-0 flex-1">
+                  <p className="text-sm font-semibold text-[#452C26] truncate">
+                    {invite.email || 'Aluno convidado'}
+                  </p>
+                  <p className="text-xs text-[#2D3748]/80">
+                    Convidado em {formatReferralDate(invite.createdAt)}
+                    {invite.status === 'creditado' && invite.creditedAt
+                      ? ` · crédito em ${formatReferralDate(invite.creditedAt)}`
+                      : ''}
+                  </p>
+                </div>
+                {invite.status === 'creditado' ? (
+                  <span className="inline-flex items-center gap-1.5 rounded-full bg-[#1E6F50]/10 border border-[#1E6F50]/30 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-[#1E6F50] shrink-0">
+                    <Check className="h-3 w-3" aria-hidden="true" />
+                    Creditado (+100 pts)
+                  </span>
+                ) : (
+                  <span className="inline-flex items-center rounded-full bg-[#D4933B]/15 border border-[#D4933B]/40 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-[#8a5a18] shrink-0">
+                    Aguardando 1ª compra
+                  </span>
+                )}
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+    </div>
+  )
+}
+
 /* ─── Página ───────────────────────────────────────────────────────────── */
 
-type TabId = 'cursos' | 'faturas' | 'pontos'
+type TabId = 'cursos' | 'faturas' | 'pontos' | 'indicacoes'
 
 const TABS: { id: TabId; label: string; icon: React.ElementType }[] = [
   { id: 'cursos', label: 'Meus Cursos', icon: GraduationCap },
   { id: 'faturas', label: 'Minhas Faturas', icon: Receipt },
   { id: 'pontos', label: 'Histórico de Pontos', icon: TrendingUp },
+  { id: 'indicacoes', label: 'Indicações', icon: Users },
 ]
 
 export function StudentAreaPage() {
@@ -661,6 +877,14 @@ export function StudentAreaPage() {
                 hidden={tab !== 'pontos'}
               >
                 <LedgerTab entries={ledger} />
+              </div>
+              <div
+                role="tabpanel"
+                id={`panel-indicacoes`}
+                aria-labelledby="tab-indicacoes"
+                hidden={tab !== 'indicacoes'}
+              >
+                <ReferralsTab />
               </div>
             </>
           )}

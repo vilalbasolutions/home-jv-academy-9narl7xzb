@@ -23,6 +23,13 @@ export const BONUS_REVIEW = 20
 /** Bónus por indicação (creditado apenas na 1ª compra do indicado). */
 export const BONUS_REFERRAL = 100
 
+/** Cupão "Boas-Vindas Indicação": desconto fixo do indicado na 1ª compra. */
+export const REFERRAL_COUPON_EUR = 5
+/** Valor mínimo cobrável pelo gateway quando o cupão é aplicado. */
+export const REFERRAL_MIN_EUR = 1
+/** Nome exibido do cupão de indicação no checkout. */
+export const REFERRAL_COUPON_LABEL = 'Boas-Vindas Indicação'
+
 export function pointsToEur(points: number): number {
   return Math.round(points * POINT_VALUE_EUR * 100) / 100
 }

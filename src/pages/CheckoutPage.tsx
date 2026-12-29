@@ -8,6 +8,7 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Course3DBox } from '@/components/Course3DBox'
 import { findCourseBySlug, type Course } from '@/data/courses'
+import { useToast } from '@/hooks/use-toast'
 import { useAuth } from '@/hooks/use-auth'
 import {
   getJvAccount,
@@ -24,33 +25,48 @@ import {
   maxRedeemEur,
   eurToPoints,
 } from '@/lib/jvPoints'
-import { Coins, ShieldCheck, Sparkles, Loader2, Lock } from 'lucide-react'
-import { createOrder } from '@/services/jvOrdersService'
+import { Coins, ShieldCheck, Loader2, Lock, Gift, TicketPercent } from 'lucide-react'
+import { createOrder, listOrdersByUser } from '@/services/jvOrdersService'
+import { getStoredReferral, clearStoredReferral } from '@/lib/referralCapture'
+import { REFERRAL_COUPON_EUR, REFERRAL_COUPON_LABEL, REFERRAL_MIN_EUR } from '@/lib/jvPoints'
 
 export function CheckoutPage() {
   const { cursoId } = useParams()
   const navigate = useNavigate()
+  const { toast } = useToast()
   const course: Course | undefined = useMemo(() => findCourseBySlug(cursoId ?? ''), [cursoId])
   const { user, loading: authLoading } = useAuth()
   const [account, setAccount] = useState<JvAccount | null>(null)
+  const [hasPreviousPurchase, setHasPreviousPurchase] = useState(false)
+  const [referralCode, setReferralCode] = useState<string | null>(null)
   const [applyPoints, setApplyPoints] = useState(false)
   const [processing, setProcessing] = useState(false)
 
   const priceEur = course?.price ?? 0
   const balance = account?.balance ?? 0
 
-  // Desconto efetivo: limitado a 25% do total, ao valor do saldo e ao próprio total
-  const discountEur = applyPoints ? redeemableEur(balance, priceEur) : 0
-  const discountMaxEur = maxRedeemEur(priceEur)
-  const finalEur = Math.max(0, priceEur - discountEur)
-  const pointsUsed = Math.ceil(discountEur / POINT_VALUE_EUR)
+  // Ordem de abatimento: 1º cupão "Boas-Vindas Indicação" (−5 €), depois Pontos JV.
+  // Mínimo de €1,00: o cupão nunca zera o valor cobrado pelo gateway.
+  const referralCouponActive = !!referralCode && !hasPreviousPurchase
+  const couponEur = referralCouponActive
+    ? Math.min(REFERRAL_COUPON_EUR, Math.max(0, priceEur - REFERRAL_MIN_EUR))
+    : 0
+  const afterReferralEur = Math.max(REFERRAL_MIN_EUR, priceEur - couponEur)
+
+  // Desconto de pontos: limitado a 25% do pós-cupão, ao saldo e ao próprio total
+  const pointsDiscountEur = applyPoints ? redeemableEur(balance, afterReferralEur) : 0
+  const discountMaxEur = maxRedeemEur(afterReferralEur)
+  const finalEur = Math.max(0, afterReferralEur - pointsDiscountEur)
+  const pointsUsed = Math.ceil(pointsDiscountEur / POINT_VALUE_EUR)
   const pointsEarned = eurToPoints(finalEur) // 1 € pago = 1 Ponto JV
   const remainingPoints = Math.max(0, balance - pointsUsed)
+  const totalDiscountEur = couponEur + pointsDiscountEur
 
   useEffect(() => {
     let active = true
     if (!user) {
       setAccount(null)
+      setHasPreviousPurchase(false)
       return
     }
     getJvAccount(user.id)
@@ -58,10 +74,22 @@ export function CheckoutPage() {
         if (active) setAccount(acc)
       })
       .catch(() => undefined)
+    // Cupão só vale para a PRIMEIRA compra do aluno indicado.
+    listOrdersByUser(user.id)
+      .then((orders) => {
+        if (active) setHasPreviousPurchase(orders.length > 0)
+      })
+      .catch(() => undefined)
     return () => {
       active = false
     }
   }, [user])
+
+  // Código de indicação guardado pela captura global (?ref=).
+  useEffect(() => {
+    const stored = getStoredReferral()
+    setReferralCode(stored?.code ?? null)
+  }, [])
 
   if (!course) {
     return (
@@ -85,8 +113,19 @@ export function CheckoutPage() {
     if (processing) return
     setProcessing(true)
     try {
-      if (user && applyPoints && discountEur > 0) {
-        await redeemPoints(pointsUsed, `Checkout ${course.slug} (−${formatEur(discountEur)})`)
+      const nifEl = document.getElementById('nif') as HTMLInputElement | null
+      const nif = nifEl?.value.replace(/\D/g, '') ?? ''
+      if (nif && !/^\d{9}$/.test(nif)) {
+        toast({
+          title: 'NIF inválido',
+          description: 'O NIF português deve ter exatamente 9 dígitos.',
+          variant: 'destructive',
+        })
+        setProcessing(false)
+        return
+      }
+      if (user && applyPoints && pointsDiscountEur > 0) {
+        await redeemPoints(pointsUsed, `Checkout ${course.slug} (−${formatEur(pointsDiscountEur)})`)
       }
       if (user) {
         await creditPurchase(finalEur, course.slug)
@@ -99,8 +138,16 @@ export function CheckoutPage() {
           pointsUsed,
           pointsEarned,
           customerName: user.name || user.email,
+          customerNif: nif || undefined,
           paymentMethod: 'Cartão de crédito (simulado)',
+          discountEur: totalDiscountEur,
+          referralCode: referralCouponActive && referralCode ? referralCode : '',
         })
+        if (referralCouponActive) {
+          // Cupão de indicação consumido nesta compra.
+          clearStoredReferral()
+          setReferralCode(null)
+        }
         // Página de confirmação festiva recebe o pedido recém-pago
         navigate(`/checkout/confirmacao?order=${order.id}`, { replace: true })
         return
@@ -186,6 +233,17 @@ export function CheckoutPage() {
                   />
                 </div>
                 <div className="grid gap-2">
+                  <Label htmlFor="nif">NIF (para a fatura)</Label>
+                  <Input
+                    id="nif"
+                    name="nif"
+                    inputMode="numeric"
+                    autoComplete="off"
+                    placeholder="123456789"
+                    maxLength={9}
+                  />
+                </div>
+                <div className="grid gap-2">
                   <Label htmlFor="cc-number">Número do cartão</Label>
                   <Input
                     id="cc-number"
@@ -240,10 +298,26 @@ export function CheckoutPage() {
                   <dt className="text-[#2D3748]">Valor do curso</dt>
                   <dd className="font-semibold text-[#452C26]">{formatEur(priceEur)}</dd>
                 </div>
-                {applyPoints && (
+                {referralCouponActive && (
+                  <div className="flex justify-between text-[#1E6F50]">
+                    <dt className="flex items-center gap-1.5">
+                      <TicketPercent className="h-3.5 w-3.5" aria-hidden="true" />
+                      {REFERRAL_COUPON_LABEL} (−5,00&nbsp;€)
+                    </dt>
+                    <dd className="font-semibold">−{formatEur(couponEur)}</dd>
+                  </div>
+                )}
+                {referralCouponActive && (
+                  <p className="flex items-start gap-1.5 text-[11px] text-[#1E6F50]/90">
+                    <Gift className="mt-0.5 h-3 w-3 shrink-0" aria-hidden="true" />
+                    Cupão de indicação aplicado automaticamente — válido apenas na sua primeira
+                    compra.
+                  </p>
+                )}
+                {applyPoints && pointsDiscountEur > 0 && (
                   <div className="flex justify-between text-[#1E6F50]">
                     <dt>Desconto (Pontos JV)</dt>
-                    <dd className="font-semibold">−{formatEur(discountEur)}</dd>
+                    <dd className="font-semibold">−{formatEur(pointsDiscountEur)}</dd>
                   </div>
                 )}
                 <div className="flex justify-between border-t border-[#FAF8F5] pt-2 text-base">
@@ -285,7 +359,7 @@ export function CheckoutPage() {
                 {applyPoints && (
                   <div className="space-y-1 text-xs text-[#452C26]/90">
                     <p>
-                      Desconto aplicado: <strong>−{formatEur(discountEur)}</strong> (
+                      Desconto aplicado: <strong>−{formatEur(pointsDiscountEur)}</strong> (
                       {formatPoints(pointsUsed)} resgatados)
                     </p>
                     <p>
@@ -293,15 +367,16 @@ export function CheckoutPage() {
                     </p>
                     {pointsToEur(balance) > discountMaxEur && (
                       <p className="text-[11px] text-[#8a5a18]">
-                        Limitado a 25% do valor do curso — o excedente permanece no seu saldo.
+                        Limitado a 25% do valor a pagar após o cupão — o excedente permanece no seu
+                        saldo.
                       </p>
                     )}
                   </div>
                 )}
                 <p className="text-[11px] text-[#2D3748]/80 flex items-start gap-1.5">
                   <ShieldCheck className="h-3.5 w-3.5 shrink-0 text-[#1E6F50]" aria-hidden="true" />
-                  Resgate máximo de {formatEur(discountMaxEur)} (25% de {formatEur(priceEur)}) —
-                  nunca há compra a custo zero.
+                  Resgate máximo de {formatEur(discountMaxEur)} (25% de{' '}
+                  {formatEur(afterReferralEur)}) — nunca há compra a custo zero.
                 </p>
               </div>
 

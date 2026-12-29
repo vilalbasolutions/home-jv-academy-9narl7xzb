@@ -18,6 +18,10 @@ export interface JvOrder {
   invoice_number?: string
   invoiced_at?: string
   invoice_pdf?: string
+  /** Desconto do cupão "Boas-Vindas Indicação" (−5 €), em euros. */
+  discount_eur?: number
+  /** Código de indicação usado na compra (auditoria do MGM). */
+  referral_code?: string
   created: string
   updated: string
 }
@@ -34,6 +38,10 @@ export async function createOrder(input: {
   customerNif?: string
   customerAddress?: string
   paymentMethod?: string
+  /** Desconto do cupão de indicação aplicado (0 = sem cupão). */
+  discountEur?: number
+  /** Código de indicação usado nesta compra (se houver). */
+  referralCode?: string
 }): Promise<JvOrder> {
   return (await pb.collection('jv_orders').create({
     user: input.user,
@@ -47,6 +55,8 @@ export async function createOrder(input: {
     customer_nif: input.customerNif ?? '',
     customer_address: input.customerAddress ?? '',
     payment_method: input.paymentMethod ?? 'Cartão de crédito (simulado)',
+    discount_eur: input.discountEur ?? 0,
+    referral_code: input.referralCode ?? '',
   })) as unknown as JvOrder
 }
 
