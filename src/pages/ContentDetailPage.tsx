@@ -184,18 +184,21 @@ export function ContentDetailPage() {
             {formatDate(content.created)} · Dra. Jacqueline Jabour Vilalba
           </p>
 
-          {/* Player YouTube responsivo — moldura 16:9, largura padrão do conteúdo */}
+          {/* Player YouTube responsivo — moldura 16:9, largura padrão do conteúdo.
+              Iframe em fluxo (h-full w-full) dentro do contentor aspect-video:
+              a proporção vem do próprio contentor, sem depender de posicionamento absoluto. */}
           {videoId ? (
-            <div className="relative mt-8 aspect-video w-full overflow-hidden rounded-xl border-2 border-gold/40 bg-coffee-deep shadow-elevation">
+            <div className="mt-8 aspect-video w-full overflow-hidden rounded-xl border-2 border-gold/40 bg-coffee-deep shadow-elevation">
               <iframe
                 src={youtubeEmbedUrl(videoId)}
                 title={`Vídeo: ${content.title}`}
                 loading="lazy"
                 width={1280}
                 height={720}
+                referrerPolicy="strict-origin-when-cross-origin"
                 allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
                 allowFullScreen
-                className="absolute inset-0 h-full w-full border-0"
+                className="h-full w-full border-0"
               />
             </div>
           ) : null}
