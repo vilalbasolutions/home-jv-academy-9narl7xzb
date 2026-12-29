@@ -88,6 +88,42 @@ export async function createFinancialEntry(input: {
   })
 }
 
+export type FinancialEntryInput = {
+  type: FinancialEntryType
+  description: string
+  category: FinancialEntryCategory
+  amount: number
+  dueDate: string
+  recurrence: FinancialEntryRecurrence
+  status: FinancialEntryStatus
+}
+
+/** Atualiza um lançamento financeiro existente. */
+export async function updateFinancialEntry(id: string, input: FinancialEntryInput): Promise<void> {
+  await pb.collection('jv_financial_entries').update(id, {
+    type: input.type,
+    description: input.description,
+    category: input.category,
+    amount: input.amount,
+    dueDate: input.dueDate,
+    recurrence: input.recurrence,
+    status: input.status,
+  })
+}
+
+/** Muda apenas o estado de um lançamento (baixa rápida: 'paid' / 'pending'). */
+export async function setFinancialEntryStatus(
+  id: string,
+  status: FinancialEntryStatus,
+): Promise<void> {
+  await pb.collection('jv_financial_entries').update(id, { status })
+}
+
+/** Exclui um lançamento financeiro. */
+export async function deleteFinancialEntry(id: string): Promise<void> {
+  await pb.collection('jv_financial_entries').delete(id)
+}
+
 /* ─── Roles / permissão financeira ───────────────────────────────────────── */
 
 /** Roles com acesso ao módulo financeiro. */
