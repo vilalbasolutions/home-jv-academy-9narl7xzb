@@ -1,8 +1,6 @@
 import React, { useState } from 'react'
-import { Link, useLocation } from 'react-router-dom'
-import { BookOpen, Menu, X, GraduationCap, ArrowRight } from 'lucide-react'
-import { useNavigate } from 'react-router-dom'
-import { Button } from '@/components/ui/button'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
+import { BookOpen, Menu, X, ArrowRight } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { smoothScrollTo } from '@/components/SmoothScroll'
 import { usePlatformSettings } from '@/hooks/use-platform-settings'
@@ -15,93 +13,118 @@ interface HeaderProps {
   onOpenEnrollModal?: () => void
 }
 
+type NavLink = {
+  label: string
+  to: string
+  targetId?: string
+  kind?: 'route'
+}
+
+const NAV_LINKS: NavLink[] = [
+  { label: 'Cursos', to: '/cursos', kind: 'route' },
+  { label: 'Conteúdos Gratuitos', to: '/conteudos-gratuitos', kind: 'route' },
+  { label: 'Mentoria', to: '/', targetId: 'mentoria' },
+  { label: 'Sobre Nós', to: '/', targetId: 'sobre-dra-jacqueline' },
+]
+
+function isLinkActive(link: NavLink, pathname: string) {
+  if (link.targetId) return false
+  return pathname === link.to || (link.to !== '/' && pathname.startsWith(`${link.to}/`))
+}
+
 export const Header: React.FC<HeaderProps> = ({ onOpenStudentArea, onOpenEnrollModal }) => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
   const location = useLocation()
   const navigate = useNavigate()
   const settings = usePlatformSettings()
+  const { pathname } = location
+
   const logoUrl = jvSettingsFileUrl(settings.id, settings.logoFile)
-  const platformName = settings.platformName
-  const isHome = location.pathname === '/'
+  const platformName = settings.platformName || 'JV - Academy'
+  const isHome = pathname === '/'
 
-  const navLinks: { label: string; to: string; targetId?: string; kind?: 'route' }[] = [
-    { label: 'Cursos', to: '/cursos', kind: 'route' },
-    { label: 'Conteúdos Gratuitos', to: '/conteudos-gratuitos', kind: 'route' },
-    { label: 'Mentoria', to: '/', targetId: 'mentoria' },
-    { label: 'Sobre Nós', to: '/', targetId: 'sobre-dra-jacqueline' },
-  ]
+  const closeMobileMenu = () => setMobileMenuOpen(false)
 
-  const isLinkActive = (link: (typeof navLinks)[number]) => {
-    if (link.targetId) return false
-    return (
-      location.pathname === link.to ||
-      (link.to !== '/' && location.pathname.startsWith(`${link.to}/`))
-    )
+  /** Anchor: na Home faz scroll suave; fora dela, o <a href> leva à Home. */
+  const handleAnchorClick = (e: React.MouseEvent<HTMLAnchorElement>, targetId: string) => {
+    closeMobileMenu()
+    if (isHome) smoothScrollTo(e, targetId)
   }
 
-  const handleLinkClick = (e: React.MouseEvent<HTMLAnchorElement>, targetId: string) => {
-    setMobileMenuOpen(false)
-
-    // Na Home, mantém o scroll suave para a seção correspondente
-    if (isHome) {
-      smoothScrollTo(e, targetId)
+  const studentAreaClick = () => {
+    closeMobileMenu()
+    if (onOpenStudentArea) {
+      onOpenStudentArea()
+    } else {
+      navigate('/area-do-aluno')
     }
-    // Fora da Home o anchor redireciona para a Home (comportamento padrão do <a href>)
   }
 
-  const navLinkClass = (link: (typeof navLinks)[number]) =>
+  const enrollClick = () => {
+    closeMobileMenu()
+    if (onOpenEnrollModal) {
+      onOpenEnrollModal()
+    } else {
+      navigate('/cursos')
+    }
+  }
+
+  const desktopLinkClass = (link: NavLink) =>
     cn(
-      'text-[14px] font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D4933B] rounded-md px-1.5 py-1',
-      isLinkActive(link)
-        ? 'text-[#D4933B] font-semibold border-b-2 border-[#D4933B] rounded-b-none pb-0.5'
-        : 'text-white/90 hover:text-[#D4933B] border-b-2 border-transparent pb-0.5',
+      'text-sm rounded-md px-1.5 py-1 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D4933B]',
+      isLinkActive(link, pathname)
+        ? 'text-[#D4933B] font-semibold'
+        : 'text-[#F5EFE6]/90 hover:text-[#D4933B]',
+    )
+
+  const mobileLinkClass = (link: NavLink) =>
+    cn(
+      'text-base font-medium py-2 px-2 rounded-md transition-colors flex items-center justify-between',
+      isLinkActive(link, pathname)
+        ? 'text-[#D4933B] font-semibold'
+        : 'text-[#F5EFE6]/90 hover:text-[#D4933B] hover:bg-[#452C26]',
     )
 
   return (
-    <header
-      className="sticky top-0 z-50 w-full bg-[#452C26] shadow-md"
-      style={{ borderBottom: '1px solid rgba(212, 147, 59, 0.2)' }}
-    >
-      {/* Container centralizado 1200px (padding 0 24px) */}
-      <div className="max-w-[1200px] mx-auto px-6 h-16 flex items-center justify-between gap-4">
-        {/* Esquerda: Logomarca dourada (clicável → Home) */}
+    <header className="sticky top-0 z-50 h-16 w-full bg-[#452C26] border-b border-[#D4933B]/20">
+      <div className="max-w-[1200px] mx-auto px-6 h-full flex items-center justify-between gap-4">
+        {/* Esquerda: logótipo (ou ícone dourado) + nome da plataforma → Home */}
         <Link
           to="/"
-          className="flex items-center gap-2.5 text-left group shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D4933B] rounded-lg p-1 transition-transform"
+          className="flex items-center gap-2.5 shrink-0 rounded-lg p-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D4933B]"
           aria-label={`${platformName}: Voltar à página inicial`}
         >
-          <span className="w-9 h-9 rounded-lg bg-[#D4933B]/15 border border-[#D4933B]/40 flex items-center justify-center shadow-inner transition-colors group-hover:bg-[#D4933B]/25 overflow-hidden">
-            {logoUrl ? (
+          {logoUrl ? (
+            <>
               <img
                 src={logoUrl}
                 alt={`Logótipo ${platformName}`}
-                width={36}
-                height={36}
-                className="w-full h-full object-contain"
+                className="h-9 w-auto object-contain"
+                decoding="async"
               />
-            ) : (
-              <BookOpen className="w-5 h-5 text-[#D4933B]" strokeWidth={2} aria-hidden="true" />
-            )}
-          </span>
-          <span className="flex items-baseline gap-1.5">
-            <span className="font-serif italic font-bold text-lg text-[#D4933B] tracking-tight">
-              jv
-            </span>
-            <span className="font-serif font-semibold text-lg text-[#D4933B] tracking-wide hidden sm:inline">
-              {platformName}
-            </span>
-          </span>
+              <span className="font-serif font-semibold text-lg text-[#F5EFE6] tracking-wide hidden sm:inline">
+                {platformName}
+              </span>
+            </>
+          ) : (
+            <>
+              <BookOpen className="w-9 h-9 text-[#D4933B]" strokeWidth={1.75} aria-hidden="true" />
+              <span className="font-serif font-semibold text-lg text-[#F5EFE6] tracking-wide">
+                {platformName}
+              </span>
+            </>
+          )}
         </Link>
 
-        {/* Centro: Links de Navegação (desktop) */}
+        {/* Centro: links de navegação (desktop) */}
         <nav className="hidden lg:flex items-center gap-7" aria-label="Navegação principal">
-          {navLinks.map((link) =>
+          {NAV_LINKS.map((link) =>
             link.targetId ? (
               <a
                 key={link.label}
                 href={`#${link.targetId}`}
-                onClick={(e) => handleLinkClick(e, link.targetId!)}
-                className={cn(navLinkClass(link))}
+                onClick={(e) => handleAnchorClick(e, link.targetId!)}
+                className={desktopLinkClass(link)}
               >
                 {link.label}
               </a>
@@ -109,8 +132,8 @@ export const Header: React.FC<HeaderProps> = ({ onOpenStudentArea, onOpenEnrollM
               <Link
                 key={link.label}
                 to={link.to}
-                aria-current={isLinkActive(link) ? 'page' : undefined}
-                className={navLinkClass(link)}
+                aria-current={isLinkActive(link, pathname) ? 'page' : undefined}
+                className={desktopLinkClass(link)}
               >
                 {link.label}
               </Link>
@@ -118,98 +141,58 @@ export const Header: React.FC<HeaderProps> = ({ onOpenStudentArea, onOpenEnrollM
           )}
         </nav>
 
-        {/* Direita: Botões de Ação (desktop) — altura 36px */}
+        {/* Direita: botões de ação (desktop) */}
         <div className="hidden md:flex items-center gap-2.5 shrink-0">
-          <Button
+          <button
             type="button"
-            variant="outline"
-            onClick={onOpenStudentArea ?? undefined}
-            asChild={!onOpenStudentArea}
-            className="border-white/25 text-white bg-transparent hover:bg-white/10 hover:text-white hover:border-[#D4933B]/60 font-medium text-xs sm:text-sm h-9 px-3.5 sm:px-4 rounded-md transition-all focus-visible:ring-[#D4933B]"
+            onClick={studentAreaClick}
+            className="border border-[#D4933B]/40 text-[#F5EFE6] bg-transparent hover:bg-[#D4933B]/10 hover:border-[#D4933B]/70 font-medium h-9 px-4 rounded-md text-xs transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D4933B]"
           >
-            {onOpenStudentArea ? (
-              <span
-                role="button"
-                tabIndex={0}
-                onKeyDown={(e) => {
-                  if (e.key === 'Enter' || e.key === ' ') onOpenStudentArea?.()
-                }}
-              >
-                <GraduationCap className="w-4 h-4 mr-1.5" aria-hidden="true" />
-                Área do Aluno
-              </span>
-            ) : (
-              <Link
-                to="/area-do-aluno"
-                onClick={(e) => {
-                  if (!onOpenStudentArea) {
-                    e.preventDefault()
-                    navigate('/area-do-aluno')
-                  }
-                }}
-              >
-                <GraduationCap className="w-4 h-4 mr-1.5" aria-hidden="true" />
-                Área do Aluno
-              </Link>
-            )}
-          </Button>
-
-          <Button
+            Área do Aluno
+          </button>
+          <button
             type="button"
-            onClick={onOpenEnrollModal ?? undefined}
-            asChild={!onOpenEnrollModal}
-            className="bg-[#D4933B] text-[#1E120F] hover:bg-[#BE7F2F] hover:text-[#100907] font-bold text-xs sm:text-sm h-9 px-4 sm:px-5 rounded-md shadow-sm transition-all hover:scale-[1.02] active:scale-[0.98] focus-visible:ring-[#D4933B]"
+            onClick={enrollClick}
+            className="bg-[#D4933B] hover:bg-[#c2822e] text-[#2A1915] font-semibold h-9 px-4 rounded-md text-xs transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D4933B] focus-visible:ring-offset-2 focus-visible:ring-offset-[#452C26]"
           >
-            {onOpenEnrollModal ? (
-              <span>Inscreva-se</span>
-            ) : (
-              <Link
-                to="/cursos"
-                onClick={(e) => {
-                  if (!onOpenEnrollModal) {
-                    e.preventDefault()
-                    navigate('/cursos')
-                  }
-                }}
-              >
-                Inscreva-se
-              </Link>
-            )}
-          </Button>
+            Inscreva-se
+          </button>
         </div>
 
-        {/* Botão do Menu Mobile (Hamburger) — mantém a altura de 64px do header */}
-        <div className="flex lg:hidden items-center gap-2">
-          <Button
+        {/* Botão do menu mobile (hambúrguer) */}
+        <div className="flex lg:hidden items-center">
+          <button
             type="button"
-            variant="ghost"
-            size="icon"
-            onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-            className="text-[#D4933B] hover:text-white hover:bg-[#D4933B]/20 w-10 h-10 focus-visible:ring-[#D4933B]"
+            onClick={() => setMobileMenuOpen((open) => !open)}
+            className="flex items-center justify-center w-10 h-10 rounded-md text-[#D4933B] hover:text-[#F5EFE6] hover:bg-[#D4933B]/20 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D4933B]"
             aria-expanded={mobileMenuOpen}
+            aria-controls="header-mobile-menu"
             aria-label={mobileMenuOpen ? 'Fechar menu de navegação' : 'Abrir menu de navegação'}
           >
-            {mobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
-          </Button>
+            {mobileMenuOpen ? (
+              <X className="w-6 h-6" aria-hidden="true" />
+            ) : (
+              <Menu className="w-6 h-6" aria-hidden="true" />
+            )}
+          </button>
         </div>
       </div>
 
       {/* Menu Mobile Drawer */}
       {mobileMenuOpen && (
-        <div className="lg:hidden bg-[#36221E] border-b border-[#D4933B]/25 px-5 py-6 space-y-4 animate-fade-in shadow-xl">
+        <div
+          id="header-mobile-menu"
+          className="lg:hidden bg-[#36221E] border-b border-[#D4933B]/25 px-5 py-6 space-y-4 shadow-xl"
+        >
           <nav aria-label="Navegação mobile" className="flex flex-col gap-2">
-            {navLinks.map((link) =>
+            {NAV_LINKS.map((link) =>
               link.kind === 'route' ? (
                 <Link
                   key={link.label}
                   to={link.to}
-                  onClick={() => setMobileMenuOpen(false)}
-                  className={cn(
-                    'text-base font-medium py-2 px-2 rounded-md transition-colors flex items-center justify-between',
-                    isLinkActive(link)
-                      ? 'text-[#D4933B] font-semibold'
-                      : 'text-white/95 hover:text-[#D4933B] hover:bg-[#452C26]',
-                  )}
+                  onClick={closeMobileMenu}
+                  aria-current={isLinkActive(link, pathname) ? 'page' : undefined}
+                  className={mobileLinkClass(link)}
                 >
                   <span>{link.label}</span>
                   <ArrowRight className="w-4 h-4 text-[#D4933B]/60" aria-hidden="true" />
@@ -218,8 +201,8 @@ export const Header: React.FC<HeaderProps> = ({ onOpenStudentArea, onOpenEnrollM
                 <a
                   key={link.label}
                   href={`#${link.targetId}`}
-                  onClick={(e) => handleLinkClick(e, link.targetId!)}
-                  className="text-base font-medium text-white/95 hover:text-[#D4933B] py-2 px-2 rounded-md hover:bg-[#452C26] transition-colors flex items-center justify-between"
+                  onClick={(e) => handleAnchorClick(e, link.targetId!)}
+                  className={mobileLinkClass(link)}
                 >
                   <span>{link.label}</span>
                   <ArrowRight className="w-4 h-4 text-[#D4933B]/60" aria-hidden="true" />
@@ -229,29 +212,20 @@ export const Header: React.FC<HeaderProps> = ({ onOpenStudentArea, onOpenEnrollM
           </nav>
 
           <div className="pt-3 border-t border-[#D4933B]/20 flex flex-col gap-2.5">
-            <Button
+            <button
               type="button"
-              variant="outline"
-              onClick={() => {
-                setMobileMenuOpen(false)
-                onOpenStudentArea?.()
-              }}
-              className="w-full border-[#D4933B] text-[#D4933B] bg-transparent hover:bg-[#D4933B]/10 font-medium h-11 rounded-md justify-center"
+              onClick={studentAreaClick}
+              className="w-full border border-[#D4933B]/40 text-[#F5EFE6] bg-transparent hover:bg-[#D4933B]/10 font-medium h-11 rounded-md justify-center transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D4933B]"
             >
-              <GraduationCap className="w-4 h-4 mr-2" aria-hidden="true" />
               Área do Aluno
-            </Button>
-
-            <Button
+            </button>
+            <button
               type="button"
-              onClick={() => {
-                setMobileMenuOpen(false)
-                onOpenEnrollModal?.()
-              }}
-              className="w-full bg-[#D4933B] text-[#1E120F] hover:bg-[#BE7F2F] font-semibold h-11 rounded-md justify-center"
+              onClick={enrollClick}
+              className="w-full bg-[#D4933B] hover:bg-[#c2822e] text-[#2A1915] font-semibold h-11 rounded-md justify-center transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D4933B]"
             >
               Inscreva-se
-            </Button>
+            </button>
           </div>
         </div>
       )}
