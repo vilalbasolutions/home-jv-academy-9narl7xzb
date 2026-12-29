@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { AdminTopBar } from '@/components/admin/AdminTopBar'
 import { AudiencesManager } from '@/components/admin/AudiencesManager'
+import { PontosRulesForm } from '@/components/admin/PontosRulesForm'
 import {
   SettingsCard,
   SettingsImageUpload,
@@ -422,15 +423,7 @@ export function AdminSettingsPage() {
             <AudiencesManager />
           </div>
           <div id="pontos" className={highlightClass('pontos')}>
-            <SettingsCard
-              title="Pontos & Indicações"
-              description="Regras de pontos JV, bónus de indicação e resgate."
-            >
-              <p className="text-sm text-[#452C26]/70">
-                Módulo em preparação: as regras de pontos ainda são fixas no código. A edição pelo
-                painel chega numa próxima etapa.
-              </p>
-            </SettingsCard>
+            <PontosRulesForm settings={settings} />
           </div>
           <div id="pagamentos" className={highlightClass('pagamentos')}>
             <SettingsCard

@@ -11,11 +11,19 @@ import { findCourseBySlug, type Course } from '@/data/courses'
 import { useToast } from '@/hooks/use-toast'
 import { useAuth } from '@/hooks/use-auth'
 import { getJvAccount, type JvAccount } from '@/services/jvPointsService'
-import { POINT_VALUE_EUR, formatEur, formatPoints, pointsToEur, maxRedeemEur } from '@/lib/jvPoints'
+import {
+  formatEur,
+  formatPoints,
+  pointsToEur,
+  maxRedeemEur,
+  pointValueEurOf,
+  rulesFromSettings,
+} from '@/lib/jvPoints'
+import { usePlatformSettings } from '@/hooks/use-platform-settings'
 import { Coins, ShieldCheck, Loader2, Lock, Gift, TicketPercent } from 'lucide-react'
 import { createOrder, listOrdersByUser, type CreateOrderResult } from '@/services/jvOrdersService'
 import { getStoredReferral, clearStoredReferral } from '@/lib/referralCapture'
-import { REFERRAL_COUPON_EUR, REFERRAL_COUPON_LABEL, REFERRAL_MIN_EUR } from '@/lib/jvPoints'
+import { REFERRAL_COUPON_LABEL, REFERRAL_MIN_EUR } from '@/lib/jvPoints'
 
 export function CheckoutPage() {
   const { cursoId } = useParams()
@@ -23,6 +31,9 @@ export function CheckoutPage() {
   const { toast } = useToast()
   const course: Course | undefined = useMemo(() => findCourseBySlug(cursoId ?? ''), [cursoId])
   const { user, loading: authLoading } = useAuth()
+  const platformSettings = usePlatformSettings()
+  const pointsRules = rulesFromSettings(platformSettings)
+  const pointValueEur = pointValueEurOf(pointsRules)
   const [account, setAccount] = useState<JvAccount | null>(null)
   const [hasPreviousPurchase, setHasPreviousPurchase] = useState(false)
   const [referralCode, setReferralCode] = useState<string | null>(null)
@@ -80,23 +91,27 @@ export function CheckoutPage() {
 
   // ── PRÉ-VISUALIZAÇÃO ESTIMADA (apenas para exibição) ─────────────────────
   // O valor COBRADO é sempre o calculado pelo servidor na criação do pedido:
-  // aqui repetimos as mesmas regras (cupão −5 € na 1ª compra com indicação,
-  // pontos limitados a 25% do pós-cupão, mínimo de 1,00 € cobrável) para o
-  // resumo não surpreender o aluno.
+  // aqui repetimos as mesmas regras (cupão de indicação configurável na 1ª
+  // compra, pontos limitados à % configurada do pós-cupão, mínimo de 1,00 €
+  // cobrável) para o resumo não surpreender o aluno.
   const priceEur = course?.price ?? 0
   const balance = account?.balance ?? 0
   const referralCouponActive = !!referralCode && !hasPreviousPurchase
   const couponEur = referralCouponActive
-    ? Math.min(REFERRAL_COUPON_EUR, Math.max(0, priceEur - REFERRAL_MIN_EUR))
+    ? Math.min(pointsRules.referralWelcomeDiscountEur, Math.max(0, priceEur - REFERRAL_MIN_EUR))
     : 0
   const afterReferralEur = Math.max(REFERRAL_MIN_EUR, priceEur - couponEur)
-  // Desconto de pontos: limitado a 25% do pós-cupão, ao saldo e ao total.
+  // Desconto de pontos: limitado à % configurada do pós-cupão, ao saldo e ao total.
   const pointsDiscountEur = applyPoints
-    ? Math.min(maxRedeemEur(afterReferralEur), pointsToEur(balance), afterReferralEur)
+    ? Math.min(
+        maxRedeemEur(afterReferralEur, pointsRules),
+        pointsToEur(balance, pointsRules),
+        afterReferralEur,
+      )
     : 0
-  const discountMaxEur = maxRedeemEur(afterReferralEur)
+  const discountMaxEur = maxRedeemEur(afterReferralEur, pointsRules)
   const finalEur = Math.max(0, afterReferralEur - pointsDiscountEur)
-  const pointsUsed = Math.floor(pointsDiscountEur / POINT_VALUE_EUR)
+  const pointsUsed = pointValueEur > 0 ? Math.floor(pointsDiscountEur / pointValueEur) : 0
   const pointsEarned = Math.max(0, Math.round(finalEur)) // 1 € pago = 1 Ponto JV
   const remainingPoints = Math.max(0, balance - pointsUsed)
 
@@ -334,8 +349,11 @@ export function CheckoutPage() {
                   </span>
                 </div>
                 <p className="text-xs text-[#452C26]/90">
-                  <strong>100 Pontos JV = 5 €</strong> de desconto (cada ponto vale{' '}
-                  {formatEur(POINT_VALUE_EUR)}).
+                  <strong>
+                    {pointsRules.pointsPer100PtsEur} Pontos JV ={' '}
+                    {formatEur(pointsRules.pointsPer100PtsEur)}
+                  </strong>{' '}
+                  de desconto (cada ponto vale {formatEur(pointValueEur)}).
                 </p>
                 <div className="flex items-center justify-between gap-3">
                   <Label htmlFor="apply-points" className="text-xs font-medium text-[#452C26]">
@@ -357,18 +375,18 @@ export function CheckoutPage() {
                     <p>
                       Restam <strong>{formatPoints(remainingPoints)}</strong> na sua conta.
                     </p>
-                    {pointsToEur(balance) > discountMaxEur && (
+                    {pointsToEur(balance, pointsRules) > discountMaxEur && (
                       <p className="text-[11px] text-[#8a5a18]">
-                        Limitado a 25% do valor a pagar após o cupão — o excedente permanece no seu
-                        saldo.
+                        Limitado a {pointsRules.maxRedeemSharePercent}% do valor a pagar após o
+                        cupão — o excedente permanece no seu saldo.
                       </p>
                     )}
                   </div>
                 )}
                 <p className="text-[11px] text-[#2D3748]/80 flex items-start gap-1.5">
                   <ShieldCheck className="h-3.5 w-3.5 shrink-0 text-[#1E6F50]" aria-hidden="true" />
-                  Resgate máximo de {formatEur(discountMaxEur)} (25% de{' '}
-                  {formatEur(afterReferralEur)}) — nunca há compra a custo zero.
+                  Resgate máximo de {formatEur(discountMaxEur)} ({pointsRules.maxRedeemSharePercent}
+                  % de {formatEur(afterReferralEur)}) — nunca há compra a custo zero.
                 </p>
               </div>
 

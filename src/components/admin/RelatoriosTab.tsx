@@ -5,7 +5,8 @@ import type { JvFinancialEntry, PeriodFilter } from '@/services/jvFinancialServi
 import { estimatedGatewayFee, periodRange, PERIOD_LABELS } from '@/services/jvFinancialService'
 import type { JvCourseRecord } from '@/services/jvCoursesService'
 import { buildCsv, downloadFile } from '@/services/jvFinanceAnalytics'
-import { formatEur, pointsToEur } from '@/lib/jvPoints'
+import { formatEur, pointsToEur, rulesFromSettings, type PointsRules } from '@/lib/jvPoints'
+import { usePlatformSettings } from '@/hooks/use-platform-settings'
 import { Button } from '@/components/ui/button'
 
 /* ─── Linha analítica da Aba 4 ───────────────────────────────────────────── */
@@ -27,6 +28,7 @@ export function buildCourseReport(
   orders: JvOrder[],
   courseAudiences: Map<string, string[]>,
   audiences: { slug: string; nome: string }[],
+  pointsRules: PointsRules,
 ): CourseReportRow[] {
   const map = new Map<string, CourseReportRow>()
   for (const order of orders) {
@@ -44,7 +46,7 @@ export function buildCourseReport(
     }
     row.vendas += 1
     row.bruto += order.amount_eur ?? 0
-    row.descontos += pointsToEur(order.points_used ?? 0)
+    row.descontos += pointsToEur(order.points_used ?? 0, pointsRules)
     row.taxas += estimatedGatewayFee(order.amount_eur ?? 0)
     map.set(slug, row)
   }
@@ -72,6 +74,8 @@ interface RelatoriosTabProps {
 
 export function RelatoriosTab({ period, orders, courses, audiences }: RelatoriosTabProps) {
   const [exporting, setExporting] = useState(false)
+  const platformSettings = usePlatformSettings()
+  const pointsRules = rulesFromSettings(platformSettings)
 
   const range = useMemo(() => periodRange(period), [period])
 
@@ -98,8 +102,8 @@ export function RelatoriosTab({ period, orders, courses, audiences }: Relatorios
   }, [courses, audiences])
 
   const rows = useMemo(
-    () => buildCourseReport(ordersInPeriod, courseAudiences, audiences),
-    [ordersInPeriod, courseAudiences, audiences],
+    () => buildCourseReport(ordersInPeriod, courseAudiences, audiences, pointsRules),
+    [ordersInPeriod, courseAudiences, audiences, pointsRules],
   )
   // (a rosca por público-alvo vive exclusivamente na Aba 1)
 

@@ -38,8 +38,31 @@ export interface JvSettings {
   welcomeVideoUrl: string
   welcomeTitle: string
   welcomeText: string
+  // Regras de Pontos JV (Parte 2A)
+  pointsPer100PtsEur: number
+  pointsPerEurSpent: number
+  bonusSignupPoints: number
+  bonusCourseCompletePoints: number
+  bonusReviewPoints: number
+  bonusReferralPoints: number
+  referralWelcomeDiscountEur: number
+  maxRedeemSharePercent: number
+  pointsValidityDays: number
   updated?: string
 }
+
+/** Campos numéricos das regras de pontos (Parte 2A) e seus padrões. */
+export const JV_POINTS_RULES_DEFAULTS = {
+  pointsPer100PtsEur: 5,
+  pointsPerEurSpent: 1,
+  bonusSignupPoints: 20,
+  bonusCourseCompletePoints: 30,
+  bonusReviewPoints: 20,
+  bonusReferralPoints: 100,
+  referralWelcomeDiscountEur: 5,
+  maxRedeemSharePercent: 25,
+  pointsValidityDays: 180,
+} as const
 
 /** Valores padrão usados quando o registro singleton ainda não existe. */
 export const JV_SETTINGS_DEFAULTS: Omit<JvSettings, 'id'> = {
@@ -65,21 +88,26 @@ export const JV_SETTINGS_DEFAULTS: Omit<JvSettings, 'id'> = {
   welcomeVideoUrl: '',
   welcomeTitle: '',
   welcomeText: '',
+  ...JV_POINTS_RULES_DEFAULTS,
 }
 
 const SETTINGS_FIELDS = Object.keys(JV_SETTINGS_DEFAULTS).join(',')
 
 /** Converte um record do SDK no formato tipado (valores ausentes → padrão). */
 function mapRecord(record: Record<string, unknown> & { id?: string }): JvSettings {
-  const out = { ...JV_SETTINGS_DEFAULTS } as JvSettings
+  const out = { ...JV_SETTINGS_DEFAULTS } as Record<string, unknown>
   for (const key of Object.keys(JV_SETTINGS_DEFAULTS)) {
     const value = record[key]
-    if (typeof value === 'string' && value.length > 0) out[key as keyof JvSettings] = value
+    if (typeof value === 'number' && Number.isFinite(value) && value > 0) {
+      out[key] = value
+      continue
+    }
+    if (typeof value === 'string' && value.length > 0) out[key] = value
   }
   out.id = typeof record.id === 'string' ? record.id : ''
   const updated = record['updated']
   if (typeof updated === 'string') out.updated = updated
-  return out
+  return out as unknown as JvSettings
 }
 
 /**

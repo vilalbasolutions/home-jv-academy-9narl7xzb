@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-29T16:53:01.922Z",
+  "generatedAt": "2026-12-29T17:19:49.421Z",
   "collections": [
     {
       "name": "users",
@@ -1183,6 +1183,60 @@
           "required": false,
           "system": false,
           "autodateTriggers": ["onCreate", "onUpdate"]
+        },
+        {
+          "name": "pointsPer100PtsEur",
+          "type": "number",
+          "required": false,
+          "system": false
+        },
+        {
+          "name": "pointsPerEurSpent",
+          "type": "number",
+          "required": false,
+          "system": false
+        },
+        {
+          "name": "bonusSignupPoints",
+          "type": "number",
+          "required": false,
+          "system": false
+        },
+        {
+          "name": "bonusCourseCompletePoints",
+          "type": "number",
+          "required": false,
+          "system": false
+        },
+        {
+          "name": "bonusReviewPoints",
+          "type": "number",
+          "required": false,
+          "system": false
+        },
+        {
+          "name": "bonusReferralPoints",
+          "type": "number",
+          "required": false,
+          "system": false
+        },
+        {
+          "name": "referralWelcomeDiscountEur",
+          "type": "number",
+          "required": false,
+          "system": false
+        },
+        {
+          "name": "maxRedeemSharePercent",
+          "type": "number",
+          "required": false,
+          "system": false
+        },
+        {
+          "name": "pointsValidityDays",
+          "type": "number",
+          "required": false,
+          "system": false
         }
       ],
       "indexes": []

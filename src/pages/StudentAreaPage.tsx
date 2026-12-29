@@ -18,7 +18,8 @@ import {
 } from '@/services/jvPointsService'
 import { listOrdersByUser, invoicePdfUrl, type JvOrder } from '@/services/jvOrdersService'
 import { COURSES_DATA, type Course } from '@/data/courses'
-import { formatEur, formatPoints, pointsToEur } from '@/lib/jvPoints'
+import { formatEur, formatPoints, pointsToEur, rulesFromSettings } from '@/lib/jvPoints'
+import { usePlatformSettings } from '@/hooks/use-platform-settings'
 import {
   Coins,
   GraduationCap,
@@ -701,6 +702,7 @@ export function StudentAreaPage() {
   const [loadError, setLoadError] = useState<string | null>(null)
   const [refreshKey, setRefreshKey] = useState(0)
   const headingRef = useRef<HTMLHeadingElement>(null)
+  const platformSettings = usePlatformSettings()
 
   const load = useCallback(async () => {
     if (!user) return
@@ -737,6 +739,8 @@ export function StudentAreaPage() {
   if (!user) return <AuthGate onAuthed={() => setRefreshKey((k) => k + 1)} />
 
   const balance = account?.balance ?? 0
+  const rules = rulesFromSettings(platformSettings)
+  const pointsRules = rules
 
   return (
     <div className="min-h-dvh bg-[#FAF8F5] flex flex-col">
@@ -801,7 +805,7 @@ export function StudentAreaPage() {
             icon={Coins}
             label="Saldo de Pontos JV"
             value={formatPoints(balance)}
-            hint={`Equivalente a ${formatEur(pointsToEur(balance))} · 100 pts = €5`}
+            hint={`Equivalente a ${formatEur(pointsToEur(balance, pointsRules))} · ${rules.pointsPer100PtsEur} pts = ${formatEur(rules.pointsPer100PtsEur)}`}
           />
           <StatCard
             icon={Sparkles}

@@ -5,22 +5,26 @@
  * Acúmulo: 1 € gasto = 1 pt · +20 cadastro · +30 conclusão de curso ·
  * +20 avaliação · +100 indicação (creditada só na 1ª compra do indicado).
  * Resgate: no máximo 25% do valor do curso (nunca custo zero).
+ *
+ * Parte 2A: os valores guardados em jv_settings sobrepõem os padrões —
+ * as funções puras aceitam um objeto de regras (o hook `usePointsRules`
+ * fornece o das configurações; `JV_POINTS_RULES_DEFAULTS` é o fallback).
  */
 
-/** Valor de 1 Ponto JV em euros. */
+/** Valor de 1 Ponto JV em euros (padrão, quando jv_settings está vazio). */
 export const POINT_VALUE_EUR = 0.05
-/** Quantos pontos equivalem a 1 €. */
+/** Quantos pontos equivalem a 1 € (padrão). */
 export const POINTS_PER_EUR = 100 / 5 // 20
-/** Trava de segurança do resgate. */
+/** Trava de segurança do resgate (padrão: 25%). */
 export const MAX_REDEEM_SHARE = 0.25
 
-/** Bónus de cadastro inicial. */
+/** Bónus de cadastro inicial (padrão). */
 export const BONUS_SIGNUP = 20
-/** Bónus por concluir 100% de um curso. */
+/** Bónus por concluir 100% de um curso (padrão). */
 export const BONUS_COURSE_COMPLETE = 30
-/** Bónus por avaliar um curso. */
+/** Bónus por avaliar um curso (padrão). */
 export const BONUS_REVIEW = 20
-/** Bónus por indicação (creditado apenas na 1ª compra do indicado). */
+/** Bónus por indicação (padrão — só na 1ª compra do indicado). */
 export const BONUS_REFERRAL = 100
 
 /** Cupão "Boas-Vindas Indicação": desconto fixo do indicado na 1ª compra. */
@@ -30,12 +34,34 @@ export const REFERRAL_MIN_EUR = 1
 /** Nome exibido do cupão de indicação no checkout. */
 export const REFERRAL_COUPON_LABEL = 'Boas-Vindas Indicação'
 
-export function pointsToEur(points: number): number {
-  return Math.round(points * POINT_VALUE_EUR * 100) / 100
+import { JV_POINTS_RULES_DEFAULTS, type JvSettings } from '@/services/jvSettingsService'
+
+/** Regras efetivas de pontos — sempre com os 9 números preenchidos. */
+export type PointsRules = JvSettings
+
+/**
+ * As regras a usar numa tela: as guardadas em jv_settings quando existirem,
+ * com o objeto de padrões como fallback para campos vazios.
+ */
+export function rulesFromSettings(settings: Partial<JvSettings> | null | undefined): PointsRules {
+  return { ...JV_POINTS_RULES_DEFAULTS, ...(settings ?? {}) } as PointsRules
 }
 
-export function eurToPoints(eur: number): number {
-  return Math.round(eur * POINTS_PER_EUR)
+/** Valor de 1 ponto em euros para um conjunto de regras. */
+export function pointValueEurOf(rules: PointsRules): number {
+  const per100 = rules.pointsPer100PtsEur
+  return per100 > 0 ? per100 / 100 : POINT_VALUE_EUR
+}
+
+export function pointsToEur(points: number, rules?: PointsRules): number {
+  const value = rules ? pointValueEurOf(rules) : POINT_VALUE_EUR
+  return Math.round(points * value * 100) / 100
+}
+
+export function eurToPoints(eur: number, rules?: PointsRules): number {
+  const value = rules ? pointValueEurOf(rules) : POINT_VALUE_EUR
+  if (value <= 0) return 0
+  return Math.round(eur / value)
 }
 
 export function formatEur(value: number): string {
@@ -48,16 +74,17 @@ export function formatPoints(points: number): string {
 
 /**
  * Desconto máximo resgatável (em euros) para um total de carrinho:
- * nunca mais de 25% do valor — garante que o custo nunca fica a zero.
+ * nunca mais que a % configurada (padrão 25%) — garante custo nunca zero.
  */
-export function maxRedeemEur(cartTotalEur: number): number {
-  return Math.floor(cartTotalEur * MAX_REDEEM_SHARE * 100) / 100
+export function maxRedeemEur(cartTotalEur: number, rules?: PointsRules): number {
+  const share = rules ? rules.maxRedeemSharePercent / 100 : MAX_REDEEM_SHARE
+  return Math.floor(cartTotalEur * share * 100) / 100
 }
 
 /**
  * Desconto efetivo (em euros) para um saldo de pontos e um total:
- * o menor entre o valor do saldo, o teto de 25% e o próprio total.
+ * o menor entre o valor do saldo, o teto de % e o próprio total.
  */
-export function redeemableEur(points: number, cartTotalEur: number): number {
-  return Math.min(maxRedeemEur(cartTotalEur), pointsToEur(points), cartTotalEur)
+export function redeemableEur(points: number, cartTotalEur: number, rules?: PointsRules): number {
+  return Math.min(maxRedeemEur(cartTotalEur, rules), pointsToEur(points, rules), cartTotalEur)
 }

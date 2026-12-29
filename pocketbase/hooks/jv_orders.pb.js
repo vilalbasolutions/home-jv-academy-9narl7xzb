@@ -37,6 +37,28 @@ routerAdd(
     const wantsPoints = body.usePoints === true || body.usePoints === 'true'
     const round2 = (v) => Math.round(v * 100) / 100
 
+    // ── Regras de pontos configuráveis em jv_settings (fallback = padrão) ──
+    let pointsPer100PtsEur = 5
+    let pointsPerEurSpent = 1
+    let maxRedeemSharePercent = 25
+    let referralWelcomeDiscountEur = 5
+    let bonusReferralPoints = 100
+    try {
+      const settings = $app.findFirstRecordByFilter('jv_settings', "id != ''")
+      if (settings.getFloat('pointsPer100PtsEur') > 0)
+        pointsPer100PtsEur = settings.getFloat('pointsPer100PtsEur')
+      if (settings.getFloat('pointsPerEurSpent') > 0)
+        pointsPerEurSpent = settings.getFloat('pointsPerEurSpent')
+      if (settings.getFloat('maxRedeemSharePercent') > 0)
+        maxRedeemSharePercent = settings.getFloat('maxRedeemSharePercent')
+      if (settings.getFloat('referralWelcomeDiscountEur') > 0)
+        referralWelcomeDiscountEur = settings.getFloat('referralWelcomeDiscountEur')
+      if (settings.getFloat('bonusReferralPoints') > 0)
+        bonusReferralPoints = settings.getFloat('bonusReferralPoints')
+    } catch (_) {}
+    const pointValueEur = pointsPer100PtsEur / 100 // € que 1 ponto vale
+    const maxRedeemShare = maxRedeemSharePercent / 100
+
     // Curso publicado resolve título e preço efetivo (promo quando existir).
     let course = null
     try {
@@ -84,7 +106,9 @@ routerAdd(
       }
     }
     // Cupão nunca zera o valor cobrado (mínimo de 1,00 € para o gateway).
-    const couponEur = referralActive ? Math.min(5, Math.max(0, round2(priceEur - 1))) : 0
+    const couponEur = referralActive
+      ? Math.min(referralWelcomeDiscountEur, Math.max(0, round2(priceEur - 1)))
+      : 0
     const afterCouponEur = Math.max(0, round2(priceEur - couponEur))
 
     // ── (c) Saldo REAL em jv_points_ledger (soma dos lançamentos) ──────────
@@ -102,18 +126,22 @@ routerAdd(
     }
     realPoints = Math.max(0, Math.floor(realPoints)) // pontos inteiros
 
-    // Teto do resgate: 25% do valor do curso, saldo real e total a pagar.
+    // Teto do resgate: % configurável do valor pós-cupão, saldo real e total.
     let pointsDiscountEur = 0
     if (wantsPoints && realPoints > 0 && afterCouponEur > 0) {
       pointsDiscountEur =
         Math.floor(
-          Math.min(round2(afterCouponEur * 0.25), realPoints * 0.05, afterCouponEur) * 100,
+          Math.min(
+            round2(afterCouponEur * maxRedeemShare),
+            realPoints * pointValueEur,
+            afterCouponEur,
+          ) * 100,
         ) / 100
     }
-    const pointsUsed = Math.round(pointsDiscountEur / 0.05)
+    const pointsUsed = pointValueEur > 0 ? Math.round(pointsDiscountEur / pointValueEur) : 0
     const finalEur = round2(Math.max(0, afterCouponEur - pointsDiscountEur))
-    // 1 € pago = 1 Ponto JV ganho na compra.
-    const pointsEarned = Math.max(0, Math.round(finalEur))
+    // 1 € pago = N Pontos JV ganhos na compra (N configurável).
+    const pointsEarned = Math.max(0, Math.round(finalEur * pointsPerEurSpent))
 
     // Dados fiscais (texto livre validado no cliente; NIF só dígitos).
     const nif = String(body.customerNif || '')
@@ -231,7 +259,7 @@ routerAdd(
             const ledgerCol = txApp.findCollectionByNameOrId('jv_points_ledger')
             const bonus = new Record(ledgerCol)
             bonus.set('user', referrerUser.id)
-            bonus.set('points', 100)
+            bonus.set('points', bonusReferralPoints)
             bonus.set('reason', 'referral')
             bonus.set('description', 'Indicação confirmada: 1ª compra do(a) indicado(a)')
             txApp.save(bonus)
@@ -250,8 +278,8 @@ routerAdd(
               refAccBal.set('total_redeemed', 0)
               refAccBal.set('referral_credited', false)
             }
-            refAccBal.set('balance', refAccBal.getInt('balance') + 100)
-            refAccBal.set('total_earned', refAccBal.getInt('total_earned') + 100)
+            refAccBal.set('balance', refAccBal.getInt('balance') + bonusReferralPoints)
+            refAccBal.set('total_earned', refAccBal.getInt('total_earned') + bonusReferralPoints)
             txApp.save(refAccBal)
           } catch (err) {
             console.log('Indicador não creditado: ' + referralEmail + ' — ' + err)

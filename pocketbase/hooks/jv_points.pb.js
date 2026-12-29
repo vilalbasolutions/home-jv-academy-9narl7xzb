@@ -4,24 +4,52 @@
 // Bónus de cadastro (+20) e rotas de crédito/resgate. Toda a lógica vive
 // DENTRO dos callbacks — sem funções globais compartilhadas.
 
+// ── Regras de pontos configuráveis em jv_settings (fallback = padrão) ──────
+// Lidas SEMPRE dentro de cada callback (JSVM não compartilha declarações
+// globais entre callbacks). Campo vazio/zero ⇒ valor padrão vigente:
+// +20 cadastro · +30 conclusão · +20 avaliação · +100 indicação.
+// O leitor é re-declarado em cada callback que precisa dele (limitação do
+// JSVM do PocketBase nesta versão do Skip Cloud).
+
 onRecordAfterCreateSuccess((e) => {
   try {
-    // +20 de bónus de cadastro quando a conta de pontos é criada pela 1ª vez
+    const jvPointsRules = (app) => {
+      const rules = {
+        bonusSignupPoints: 20,
+        bonusCourseCompletePoints: 30,
+        bonusReviewPoints: 20,
+        bonusReferralPoints: 100,
+      }
+      try {
+        const settings = app.findFirstRecordByFilter('jv_settings', "id != ''")
+        if (settings.getFloat('bonusSignupPoints') > 0)
+          rules.bonusSignupPoints = settings.getFloat('bonusSignupPoints')
+        if (settings.getFloat('bonusCourseCompletePoints') > 0)
+          rules.bonusCourseCompletePoints = settings.getFloat('bonusCourseCompletePoints')
+        if (settings.getFloat('bonusReviewPoints') > 0)
+          rules.bonusReviewPoints = settings.getFloat('bonusReviewPoints')
+        if (settings.getFloat('bonusReferralPoints') > 0)
+          rules.bonusReferralPoints = settings.getFloat('bonusReferralPoints')
+      } catch (_) {}
+      return rules
+    }
+    // Bónus de cadastro quando a conta de pontos é criada pela 1ª vez
     const userId = e.record.getString('user')
+    const bonusSignup = jvPointsRules($app).bonusSignupPoints
     let acc = null
     try {
       acc = $app.findFirstRecordByFilter('jv_accounts', 'user = {:uid}', { uid: userId })
     } catch (_) {}
     if (acc) {
-      acc.set('balance', acc.getInt('balance') + 20)
-      acc.set('total_earned', acc.getInt('total_earned') + 20)
+      acc.set('balance', acc.getInt('balance') + bonusSignup)
+      acc.set('total_earned', acc.getInt('total_earned') + bonusSignup)
       $app.save(acc)
       const col = $app.findCollectionByNameOrId('jv_points_ledger')
       const entry = new Record(col)
       entry.set('user', userId)
-      entry.set('points', 20)
+      entry.set('points', bonusSignup)
       entry.set('reason', 'signup')
-      entry.set('description', 'Bónus de boas-vindas (+20 Pontos JV)')
+      entry.set('description', 'Bónus de boas-vindas (+' + bonusSignup + ' Pontos JV)')
       $app.save(entry)
     }
   } finally {
@@ -72,6 +100,27 @@ routerAdd(
       entry.set('description', description)
       app.save(entry)
       return acc
+    }
+
+    const jvPointsRules = (app) => {
+      const rules = {
+        bonusSignupPoints: 20,
+        bonusCourseCompletePoints: 30,
+        bonusReviewPoints: 20,
+        bonusReferralPoints: 100,
+      }
+      try {
+        const settings = app.findFirstRecordByFilter('jv_settings', "id != ''")
+        if (settings.getFloat('bonusSignupPoints') > 0)
+          rules.bonusSignupPoints = settings.getFloat('bonusSignupPoints')
+        if (settings.getFloat('bonusCourseCompletePoints') > 0)
+          rules.bonusCourseCompletePoints = settings.getFloat('bonusCourseCompletePoints')
+        if (settings.getFloat('bonusReviewPoints') > 0)
+          rules.bonusReviewPoints = settings.getFloat('bonusReviewPoints')
+        if (settings.getFloat('bonusReferralPoints') > 0)
+          rules.bonusReferralPoints = settings.getFloat('bonusReferralPoints')
+      } catch (_) {}
+      return rules
     }
 
     if (kind === 'purchase') {
@@ -150,7 +199,7 @@ routerAdd(
             addPoints(
               $app,
               referrer.id,
-              100,
+              jvPointsRules($app).bonusReferralPoints,
               'referral',
               'Indicação confirmada: 1ª compra do(a) indicado(a)',
             )
@@ -161,23 +210,37 @@ routerAdd(
       }
     } else if (kind === 'course_complete') {
       const slug = String(body.courseSlug || '')
+      const bonusComplete = jvPointsRules($app).bonusCourseCompletePoints
       const dup = $app.countRecords(
         'jv_points_ledger',
         'user = {:uid} && reason = "course_complete" && description ~ {:slug}',
         { uid: userId, slug: slug },
       )
       if (dup === 0) {
-        addPoints($app, userId, 30, 'course_complete', `Curso ${slug} concluído 100% (+30 pts)`)
+        addPoints(
+          $app,
+          userId,
+          bonusComplete,
+          'course_complete',
+          `Curso ${slug} concluído 100% (+${bonusComplete} pts)`,
+        )
       }
     } else if (kind === 'review') {
       const slug = String(body.courseSlug || '')
+      const bonusReview = jvPointsRules($app).bonusReviewPoints
       const dup = $app.countRecords(
         'jv_points_ledger',
         'user = {:uid} && reason = "review" && description ~ {:slug}',
         { uid: userId, slug: slug },
       )
       if (dup === 0) {
-        addPoints($app, userId, 20, 'review', `Avaliação do curso ${slug} (+20 pts)`)
+        addPoints(
+          $app,
+          userId,
+          bonusReview,
+          'review',
+          `Avaliação do curso ${slug} (+${bonusReview} pts)`,
+        )
       }
     } else {
       throw new BadRequestError('Tipo de crédito desconhecido.')
