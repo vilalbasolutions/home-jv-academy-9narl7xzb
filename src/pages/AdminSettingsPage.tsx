@@ -276,30 +276,46 @@ export function AdminSettingsPage() {
             description="Logótipo, retrato do banner, capa padrão dos cursos e textos de abertura."
           >
             <div className="grid gap-4 sm:grid-cols-3">
-              <SettingsImageUpload
-                id="logoFile"
-                label="Logótipo"
-                currentFilename={s.logoFile}
-                recordId={s.id}
-                previewAlt="Logótipo atual da plataforma"
-                onPick={(file) => pickFile('logoFile', file)}
-              />
-              <SettingsImageUpload
-                id="heroPortraitFile"
-                label="Retrato do Banner"
-                currentFilename={s.heroPortraitFile}
-                recordId={s.id}
-                previewAlt="Retrato atual do banner principal"
-                onPick={(file) => pickFile('heroPortraitFile', file)}
-              />
-              <SettingsImageUpload
-                id="fallbackCourseCover"
-                label="Capa Padrão de Cursos"
-                currentFilename={s.fallbackCourseCover}
-                recordId={s.id}
-                previewAlt="Capa padrão atual dos cursos"
-                onPick={(file) => pickFile('fallbackCourseCover', file)}
-              />
+              <div>
+                <SettingsImageUpload
+                  id="logoFile"
+                  label="Logótipo"
+                  currentFilename={s.logoFile}
+                  recordId={s.id}
+                  previewAlt="Logótipo atual da plataforma"
+                  onPick={(file) => pickFile('logoFile', file)}
+                />
+                <p className="text-xs text-[#2D3748]/70">
+                  Tamanho recomendado: 320 × 90 px (Formato PNG transparente ou SVG).
+                </p>
+              </div>
+              <div>
+                <SettingsImageUpload
+                  id="heroPortraitFile"
+                  label="Retrato do Banner"
+                  currentFilename={s.heroPortraitFile}
+                  recordId={s.id}
+                  previewAlt="Retrato atual do banner principal"
+                  onPick={(file) => pickFile('heroPortraitFile', file)}
+                />
+                <p className="text-xs text-[#2D3748]/70">
+                  Tamanho recomendado: 600 × 750 px • Proporção 4:5 (Envie em PNG com fundo
+                  transparente para integração perfeita).
+                </p>
+              </div>
+              <div>
+                <SettingsImageUpload
+                  id="fallbackCourseCover"
+                  label="Capa Padrão de Cursos"
+                  currentFilename={s.fallbackCourseCover}
+                  recordId={s.id}
+                  previewAlt="Capa padrão atual dos cursos"
+                  onPick={(file) => pickFile('fallbackCourseCover', file)}
+                />
+                <p className="text-xs text-[#2D3748]/70">
+                  Tamanho recomendado: 1280 × 720 px • Proporção 16:9 (JPG, PNG ou WEBP).
+                </p>
+              </div>
             </div>
             <div className="grid gap-4 sm:grid-cols-2">
               <SettingsText
