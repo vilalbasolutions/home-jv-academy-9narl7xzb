@@ -4,6 +4,7 @@ import { AdminTopBar } from '@/components/admin/AdminTopBar'
 import { useAuth } from '@/hooks/use-auth'
 import pb from '@/lib/pocketbase/client'
 import { getAuthRole } from '@/services/jvFinancialService'
+import { getAdminStats } from '@/services/jvAdminStatsService'
 import {
   ArrowRight,
   Coins,
@@ -52,6 +53,7 @@ const CARDS: HubCard[] = [
     icon: TrendingUp,
     roles: ['super_admin', 'financeiro'],
     linkLabel: 'Ver relatórios',
+    chip: (c) => (c.pending === undefined ? null : `${c.pending} faturas pendentes`),
   },
   {
     to: '/admin/financeiro?tab=faturacao',
@@ -110,11 +112,12 @@ const CARDS: HubCard[] = [
     icon: Coins,
     roles: ['super_admin'],
     linkLabel: 'Ajustar regras',
+    chip: () => 'Ativo · indicações',
   },
   {
     to: '/admin/configuracoes?tab=pagamentos',
     title: 'API de Pagamentos & Revolut',
-    description: 'Gateway de pagamentos da plataforma.',
+    description: 'Gateway de pagamentos da plataforma (Revolut Merchant API e MB Way).',
     icon: CreditCard,
     roles: ['super_admin'],
     linkLabel: 'Ver conexões',
@@ -155,54 +158,56 @@ export function AdminModulesPage() {
 
     const jobs: Array<Promise<void>> = []
 
-    if (canReadOrders) {
-      jobs.push(
-        pb
-          .collection('jv_orders')
-          .getList(1, 1, { filter: 'status = "pendente_faturacao"' })
-          .then((res) => set('pending', res.totalItems))
-          .catch(() => {}),
-      )
-    }
-    if (canReadCourses) {
-      jobs.push(
-        pb
-          .collection('jv_courses')
-          .getList(1, 1)
-          .then((res) => set('courses', res.totalItems))
-          .catch(() => {}),
-      )
-      jobs.push(
-        pb
-          .collection('jv_lessons')
-          .getList(1, 1)
-          .then((res) => set('lessons', res.totalItems))
-          .catch(() => {}),
-      )
-      jobs.push(
-        pb
-          .collection('free_contents')
-          .getList(1, 1, { filter: 'status = "publicado"' })
-          .then((res) => set('contents', res.totalItems))
-          .catch(() => {}),
-      )
-    }
     if (canReadUsers) {
+      // super_admin: rota server-side /backend/v1/admin/stats devolve TODAS as
+      // contagens reais do banco numa só chamada (nunca valores inventados).
       jobs.push(
-        pb
-          .collection('audiences')
-          .getList(1, 1, { filter: 'ativo = true' })
-          .then((res) => set('audiences', res.totalItems))
+        getAdminStats()
+          .then((stats) => {
+            if (!stats) return
+            set('pending', stats.pendingOrders)
+            set('courses', stats.courses)
+            set('lessons', stats.lessons)
+            set('contents', stats.contents)
+            set('audiences', stats.audiences)
+            set('admins', stats.admins)
+          })
           .catch(() => {}),
       )
-      // Administradores reais: contagem de users com cargo super_admin.
-      jobs.push(
-        pb
-          .collection('users')
-          .getList(1, 1, { filter: 'role = "super_admin"' })
-          .then((res) => set('admins', res.totalItems))
-          .catch(() => {}),
-      )
+    } else {
+      // Outros cargos: apenas o que cada cargo pode ler pelo SDK.
+      if (canReadOrders) {
+        jobs.push(
+          pb
+            .collection('jv_orders')
+            .getList(1, 1, { filter: 'status = "pendente_faturacao"' })
+            .then((res) => set('pending', res.totalItems))
+            .catch(() => {}),
+        )
+      }
+      if (canReadCourses) {
+        jobs.push(
+          pb
+            .collection('jv_courses')
+            .getList(1, 1)
+            .then((res) => set('courses', res.totalItems))
+            .catch(() => {}),
+        )
+        jobs.push(
+          pb
+            .collection('jv_lessons')
+            .getList(1, 1)
+            .then((res) => set('lessons', res.totalItems))
+            .catch(() => {}),
+        )
+        jobs.push(
+          pb
+            .collection('free_contents')
+            .getList(1, 1, { filter: 'status = "publicado"' })
+            .then((res) => set('contents', res.totalItems))
+            .catch(() => {}),
+        )
+      }
     }
     Promise.all(jobs).then(done)
 

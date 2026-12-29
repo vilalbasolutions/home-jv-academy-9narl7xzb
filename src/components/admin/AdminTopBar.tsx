@@ -89,13 +89,9 @@ export function AdminTopBar() {
               <a href="#modulos" className={NAV_INACTIVE}>
                 Módulos
               </a>
-              <span
-                aria-disabled="true"
-                title="Em breve"
-                className={`${NAV_INACTIVE} cursor-default opacity-70`}
-              >
+              <Link to="/admin/financeiro?tab=relatorios" className={NAV_INACTIVE}>
                 Relatórios
-              </span>
+              </Link>
               <a href="mailto:suporte@jvacademy.pt" className={NAV_INACTIVE}>
                 Suporte
               </a>
