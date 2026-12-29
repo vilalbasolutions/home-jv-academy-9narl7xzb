@@ -61,7 +61,7 @@ export function TabCertificado({
         <p className="mt-2 text-xs uppercase tracking-[0.25em] text-[#452C26]/60">
           Certificado de Conclusão
         </p>
-        <p className="mt-3 text-lg font-serif text-[#452C26]">
+        <p className="jv-admin-brand mt-3 text-lg text-[#452C26]">
           {form.certificado_texto || TEXTO_PADRAO}
         </p>
         <p className="mt-3 text-sm font-semibold text-[#1E6F50]">JV — Academy</p>

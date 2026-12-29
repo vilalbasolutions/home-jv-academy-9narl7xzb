@@ -304,7 +304,7 @@ export const ContasTab: React.FC<{ onKpisRefresh?: () => void }> = ({ onKpisRefr
     <section aria-labelledby="contas-heading" className="space-y-6">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
         <div>
-          <h2 id="contas-heading" className="font-serif text-2xl font-bold text-coffee">
+          <h2 id="contas-heading" className="text-2xl font-bold text-coffee">
             Contas a Pagar &amp; Receber
           </h2>
           <p className="mt-1 text-sm text-lead-muted">
@@ -369,9 +369,7 @@ export const ContasTab: React.FC<{ onKpisRefresh?: () => void }> = ({ onKpisRefr
       ) : filtered.length === 0 ? (
         <div className="rounded-2xl border border-dashed border-gold/50 bg-white p-10 text-center">
           <CalendarDays className="mx-auto h-10 w-10 text-emerald" aria-hidden="true" />
-          <h3 className="mt-3 font-serif text-lg font-bold text-coffee">
-            Nenhum lançamento neste filtro
-          </h3>
+          <h3 className="mt-3 text-lg font-bold text-coffee">Nenhum lançamento neste filtro</h3>
           <p className="mt-1 text-sm text-lead-muted">
             Registe uma despesa ou receita extra com o botão "+ Novo Lançamento".
           </p>
@@ -542,7 +540,7 @@ export const ContasTab: React.FC<{ onKpisRefresh?: () => void }> = ({ onKpisRefr
       >
         <DialogContent className="max-h-[90dvh] overflow-y-auto rounded-3xl border-gold/40 bg-white sm:max-w-lg">
           <DialogHeader>
-            <DialogTitle className="font-serif text-xl font-bold text-coffee">
+            <DialogTitle className="text-xl font-bold text-coffee">
               {editing ? 'Editar Lançamento' : 'Novo Lançamento'}
             </DialogTitle>
             <DialogDescription className="text-sm text-lead-muted">

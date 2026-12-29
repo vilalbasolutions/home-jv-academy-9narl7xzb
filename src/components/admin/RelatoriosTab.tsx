@@ -182,7 +182,7 @@ export function RelatoriosTab({ period, orders, courses, audiences }: Relatorios
       {/* Exportação */}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h3 className="font-serif text-base font-bold text-[#452C26]">
+          <h3 className="text-base font-bold text-[#452C26]">
             Relatório por Curso &amp; Exportação para Contabilidade
           </h3>
           <p className="mt-0.5 text-xs text-[#452C26]/60">
@@ -211,7 +211,7 @@ export function RelatoriosTab({ period, orders, courses, audiences }: Relatorios
           <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-[#452C26]/10">
             <Download className="h-7 w-7 text-[#D4933B]" aria-hidden="true" />
           </div>
-          <h3 className="mt-4 font-serif text-lg font-bold text-[#452C26]">Relatórios por Curso</h3>
+          <h3 className="mt-4 text-lg font-bold text-[#452C26]">Relatórios por Curso</h3>
           <p className="mx-auto mt-1 max-w-md text-sm text-[#452C26]/70">
             Os gráficos serão preenchidos automaticamente assim que surgirem as primeiras matrículas
             ou lançamentos

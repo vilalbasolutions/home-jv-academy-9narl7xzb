@@ -57,7 +57,7 @@ const ChartCard: React.FC<{
   className?: string
 }> = ({ title, description, children, className }) => (
   <section className={className ?? 'rounded-2xl border border-[#D4933B]/30 bg-white p-5 shadow-sm'}>
-    <h3 className="font-serif text-base font-bold text-[#452C26]">{title}</h3>
+    <h3 className="text-base font-bold text-[#452C26]">{title}</h3>
     {description ? <p className="mt-0.5 text-xs text-[#452C26]/60">{description}</p> : null}
     {children}
   </section>
@@ -164,9 +164,7 @@ export function VisaoTab({ period, orders, entries, courses, audiences }: VisaoT
             <path d="M6 20v-6m6 6V8m6 12v-9" strokeLinecap="round" />
           </svg>
         </div>
-        <h3 className="mt-4 font-serif text-lg font-bold text-[#452C26]">
-          Visão Geral &amp; Gráficos
-        </h3>
+        <h3 className="mt-4 text-lg font-bold text-[#452C26]">Visão Geral &amp; Gráficos</h3>
         <p className="mx-auto mt-1 max-w-md text-sm text-[#452C26]/70">
           Os gráficos serão preenchidos automaticamente assim que surgirem as primeiras matrículas
           ou lançamentos

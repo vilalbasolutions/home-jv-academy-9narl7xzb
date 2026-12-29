@@ -1,0 +1,64 @@
+/**
+ * Tipografia do painel de controle (área administrativa).
+ *
+ * Regra do produto: todo texto de interface e de DADOS do painel (tabelas,
+ * valores em €, rótulos, formulários, botões) usa Inter — sans-serif de
+ * leitura excelente. A serifada da marca (Playfair Display) fica apenas no
+ * logótipo/título do cabeçalho dourado, dentro de `.jv-admin-brand`.
+ * O site público não é afetado: este escopo só existe nas rotas do painel.
+ */
+
+.jv-admin {
+  font-family:
+    'Inter',
+    system-ui,
+    -apple-system,
+    'Segoe UI',
+    Roboto,
+    sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  font-feature-settings: 'tnum' 0; /* números proporcionais no texto corrido */
+  letter-spacing: 0.01em;
+}
+
+/* Título/identidade dourada do painel: mantém a serifada da marca. */
+.jv-admin .jv-admin-brand {
+  font-family: 'Playfair Display', Georgia, serif;
+  letter-spacing: 0.01em;
+}
+
+/* Números tabulares e valores monetários: alinhados e nítidos. */
+.jv-admin table,
+.jv-admin .tabular,
+.jv-admin [data-monetario] {
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: 'tnum' 1;
+}
+
+/* Dados de tabela nunca abaixo de ~13px (0.8125rem), cor escura legível. */
+.jv-admin table {
+  font-size: 0.8125rem;
+  line-height: 1.5;
+  color: #3b2f2a; /* castanho-escuro neutro, contraste AA sobre branco/ivory */
+}
+
+.jv-admin th {
+  color: #452c26;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+/* Textos secundários suficientemente escuros (nunca cinza claro demais). */
+.jv-admin .text-muted,
+.jv-admin [class*='text-[#452C26]/60'],
+.jv-admin [class*='text-[#452C26]/70'] {
+  color: #6b5a52 !important;
+}
+
+/* Valores e totais destacados: peso definido, sem herdar serif. */
+.jv-admin strong,
+.jv-admin .font-bold,
+.jv-admin .font-semibold {
+  font-family: inherit;
+}

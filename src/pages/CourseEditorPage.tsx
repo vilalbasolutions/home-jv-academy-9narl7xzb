@@ -22,9 +22,7 @@ export function CourseEditorPage() {
           <p className="text-xs font-semibold uppercase tracking-[0.25em] text-[#D4933B]">
             Painel de Administração
           </p>
-          <h1 className="mt-2 font-serif text-3xl font-bold text-[#452C26] sm:text-4xl">
-            Gestão de Cursos
-          </h1>
+          <h1 className="mt-2 text-3xl font-bold text-[#452C26] sm:text-4xl">Gestão de Cursos</h1>
           <p className="mt-1 text-sm text-[#452C26]/70">
             Crie, edite e publique as formações — capa, vendas, módulos/aulas e certificado.
           </p>

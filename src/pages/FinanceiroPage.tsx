@@ -75,7 +75,7 @@ const KpiCard: React.FC<{
       </p>
     </div>
     <p
-      className={`mt-2 font-serif text-2xl font-bold sm:text-[1.7rem] ${
+      className={`mt-2 text-2xl font-bold tabular-nums sm:text-[1.7rem] ${
         accent ? 'text-[#D4933B]' : 'text-[#452C26]'
       }`}
     >
@@ -99,9 +99,7 @@ const FinanceDenied: React.FC<{ signedIn: boolean }> = ({ signedIn }) => (
         <Lock className="h-7 w-7 text-[#D4933B]" aria-hidden="true" />
       </div>
       <p className="text-xs font-bold uppercase tracking-widest text-[#D4933B]">Acesso restrito</p>
-      <h1 className="font-serif text-2xl font-bold text-[#452C26] sm:text-3xl">
-        Módulo Financeiro Executivo
-      </h1>
+      <h1 className="text-2xl font-bold text-[#452C26] sm:text-3xl">Módulo Financeiro Executivo</h1>
       <p className="text-sm leading-relaxed text-[#2D3748]/85">
         {signedIn
           ? 'Esta área é exclusiva para perfis com role Super Admin ou Financeiro. Se acredita que deveria ter acesso, fale com a administração da JV - Academy.'
@@ -209,7 +207,7 @@ export function FinanceiroPage() {
               <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
               Painel de Administração
             </Link>
-            <h1 className="mt-2 font-serif text-3xl font-bold text-[#452C26] sm:text-4xl">
+            <h1 className="mt-2 text-3xl font-bold text-[#452C26] sm:text-4xl">
               Gestão Financeira &amp; Fluxo de Caixa
             </h1>
             <p className="mt-1 text-sm text-[#452C26]/70">

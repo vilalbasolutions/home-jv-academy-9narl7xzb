@@ -60,7 +60,7 @@ const CoursesTab: React.FC = () => {
         Abrir Gestão de Cursos (Editor Completo)
       </Button>
       <section aria-labelledby="cursos-heading" className="space-y-4">
-        <h2 id="cursos-heading" className="font-serif text-xl font-bold text-coffee">
+        <h2 id="cursos-heading" className="text-xl font-bold text-coffee">
           Cursos publicados
         </h2>
         <p className="max-w-2xl text-sm text-lead-muted">
@@ -101,7 +101,7 @@ const CoursesTab: React.FC = () => {
 
 const ReviewsTab: React.FC = () => (
   <section aria-labelledby="avaliacoes-heading" className="space-y-4">
-    <h2 id="avaliacoes-heading" className="font-serif text-xl font-bold text-coffee">
+    <h2 id="avaliacoes-heading" className="text-xl font-bold text-coffee">
       Depoimentos publicados
     </h2>
     <p className="max-w-2xl text-sm text-lead-muted">
@@ -204,9 +204,7 @@ export function AdminPage() {
             <p className="text-xs font-semibold uppercase tracking-[0.25em] text-gold">
               Painel de Administração
             </p>
-            <h1 className="mt-2 font-serif text-3xl font-bold text-coffee sm:text-4xl">
-              {TAB_LABELS[tab]}
-            </h1>
+            <h1 className="mt-2 text-3xl font-bold text-coffee sm:text-4xl">{TAB_LABELS[tab]}</h1>
           </header>
 
           <div

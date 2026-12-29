@@ -166,7 +166,7 @@ export function AudiencesManager() {
   return (
     <div className="space-y-6">
       <header className="space-y-1">
-        <h3 className="font-serif text-xl font-bold text-[#452C26]">Públicos &amp; Categorias</h3>
+        <h3 className="text-xl font-bold text-[#452C26]">Públicos &amp; Categorias</h3>
         <p className="text-sm text-[#452C26]/70">
           Públicos-alvo usados nos filtros da Home, do Catálogo e dos Conteúdos Gratuitos.
         </p>

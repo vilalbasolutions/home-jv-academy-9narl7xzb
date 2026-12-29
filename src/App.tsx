@@ -26,6 +26,7 @@ import { PrivacyPage, TermsPage } from './pages/LegalPages'
 import { SessionKickedBanner } from './components/SessionKickedBanner'
 import { ReferralBindWatcher } from './components/ReferralBindWatcher'
 import { AdminLoginGate } from '@/components/admin/AdminLoginGate'
+import { AdminFontScope, withAdminFontScope } from '@/components/admin/AdminFontScope'
 import { useAuth } from '@/hooks/use-auth'
 import { getAuthRole } from '@/services/jvFinancialService'
 import { domainMode, isAdminRole, type DomainMode } from '@/lib/adminDomain'
@@ -86,16 +87,18 @@ function pub(element: ReactElement) {
   return <PublicHostGate>{element}</PublicHostGate>
 }
 
-/** Envolve uma rota do painel com a barreira de erro (nunca tela em branco). */
+/** Envolve uma rota do painel com escopo de tipografia + barreira de erro. */
 function safeGate(element: ReactElement) {
-  return <ErrorBoundary>{adminGate(element)}</ErrorBoundary>
+  return <ErrorBoundary>{withAdminFontScope(adminGate(element))}</ErrorBoundary>
 }
 
-/** Envolve a entrada /controle com a barreira de erro (nunca tela em branco). */
+/** Envolve a entrada /controle com escopo de tipografia + barreira de erro. */
 function safeControle() {
   return (
     <ErrorBoundary>
-      <ControleEntry />
+      <AdminFontScope>
+        <ControleEntry />
+      </AdminFontScope>
     </ErrorBoundary>
   )
 }

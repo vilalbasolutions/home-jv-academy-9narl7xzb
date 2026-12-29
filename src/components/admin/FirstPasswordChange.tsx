@@ -62,7 +62,7 @@ export function FirstPasswordChange({ email, onDone }: { email: string; onDone: 
           <p className="text-xs font-bold uppercase tracking-[0.3em] text-[#D4933B]">
             Primeiro acesso
           </p>
-          <h1 className="font-serif text-2xl font-bold text-[#452C26] sm:text-3xl">
+          <h1 className="jv-admin-brand text-2xl font-bold text-[#452C26] sm:text-3xl">
             Registar Nova Senha
           </h1>
           <p className="text-sm text-[#452C26]/75">

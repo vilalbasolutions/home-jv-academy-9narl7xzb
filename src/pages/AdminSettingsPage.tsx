@@ -50,7 +50,7 @@ const DENIED_VIEW = (
     <AdminTopBar />
     <main className="mx-auto flex w-full max-w-[900px] flex-1 flex-col items-center justify-center gap-3 px-4 py-16 text-center">
       <TriangleAlert className="h-8 w-8 text-[#D4933B]" aria-hidden="true" />
-      <h1 className="font-serif text-2xl font-bold text-[#452C26]">Acesso Restrito</h1>
+      <h1 className="text-2xl font-bold text-[#452C26]">Acesso Restrito</h1>
       <p className="max-w-md text-sm text-[#452C26]/70">
         Apenas o cargo <strong>super_admin</strong> pode ver e gravar as configurações da
         plataforma.
@@ -139,7 +139,7 @@ export function AdminSettingsPage() {
       <AdminTopBar />
       <main className="mx-auto w-full max-w-[900px] flex-1 px-4 py-8 sm:px-6 lg:py-12">
         <header className="mb-6">
-          <h1 className="font-serif text-3xl font-bold text-[#452C26] sm:text-4xl">
+          <h1 className="text-3xl font-bold text-[#452C26] sm:text-4xl">
             Configurações da Plataforma
           </h1>
           <p className="mt-1 text-sm text-[#452C26]/70">

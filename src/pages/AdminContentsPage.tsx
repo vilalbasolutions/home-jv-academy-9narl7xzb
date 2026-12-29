@@ -240,7 +240,7 @@ export function AdminContentsPage({ embedded = false }: { embedded?: boolean } =
               <p className="text-xs font-semibold uppercase tracking-[0.25em] text-gold">
                 Painel de Administração
               </p>
-              <h1 className="mt-2 font-serif text-3xl font-bold text-coffee sm:text-4xl">
+              <h1 className="mt-2 text-3xl font-bold text-coffee sm:text-4xl">
                 Conteúdos Gratuitos
               </h1>
             </div>
@@ -265,7 +265,7 @@ export function AdminContentsPage({ embedded = false }: { embedded?: boolean } =
             onSubmit={handleSave}
             className="mt-8 space-y-5 rounded-2xl border border-gold/30 bg-ivory-card p-6 shadow-subtle"
           >
-            <h2 className="font-serif text-xl font-semibold text-coffee">
+            <h2 className="text-xl font-semibold text-coffee">
               {form.id ? 'Editar conteúdo' : 'Publicar novo conteúdo'}
             </h2>
 
@@ -411,7 +411,7 @@ export function AdminContentsPage({ embedded = false }: { embedded?: boolean } =
 
         {/* Lista de conteúdos publicados */}
         <section aria-label="Conteúdos publicados" className="mt-10">
-          <h2 className="font-serif text-2xl font-bold text-coffee">
+          <h2 className="text-2xl font-bold text-coffee">
             Conteúdos publicados{' '}
             <span className="text-base font-normal text-lead-light">({contents.length})</span>
           </h2>
@@ -493,7 +493,7 @@ export function AdminContentsPage({ embedded = false }: { embedded?: boolean } =
         {/* Gestão de comentários */}
         <section aria-label="Gerir comentários" className="mt-12">
           <div className="flex items-center justify-between">
-            <h2 className="font-serif text-2xl font-bold text-coffee">Gerir Comentários</h2>
+            <h2 className="text-2xl font-bold text-coffee">Gerir Comentários</h2>
             {pendingReplies > 0 ? (
               <span className="rounded-full bg-gold px-3 py-1 text-xs font-bold text-coffee-deep">
                 {pendingReplies} sem resposta

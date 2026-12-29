@@ -13,7 +13,7 @@ export function AdminTopBar() {
       <div className="mx-auto flex h-14 w-full max-w-[1200px] items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
         <div className="flex min-w-0 items-center gap-2.5">
           <LayoutDashboard className="h-5 w-5 shrink-0 text-[#D4933B]" aria-hidden="true" />
-          <span className="truncate font-serif text-base font-bold text-[#FAF8F5]">
+          <span className="jv-admin-brand truncate text-base font-bold text-[#FAF8F5]">
             Controle JV - Academy
           </span>
           <span className="hidden shrink-0 rounded-full border border-[#D4933B]/40 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[#D4933B] sm:inline">

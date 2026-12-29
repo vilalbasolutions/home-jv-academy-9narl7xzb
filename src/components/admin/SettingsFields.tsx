@@ -21,7 +21,7 @@ export const SettingsCard: React.FC<{
     aria-labelledby={sectionId(title)}
     className="rounded-2xl border border-[#D4933B]/30 bg-white p-5 shadow-sm sm:p-6"
   >
-    <h2 id={sectionId(title)} className="font-serif text-lg font-bold text-[#452C26]">
+    <h2 id={sectionId(title)} className="text-lg font-bold text-[#452C26]">
       {title}
     </h2>
     <p className="mt-1 text-xs text-[#452C26]/60">{description}</p>

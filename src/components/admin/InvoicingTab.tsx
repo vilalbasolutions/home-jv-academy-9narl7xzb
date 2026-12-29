@@ -49,7 +49,7 @@ const SummaryCard: React.FC<{
       </p>
     </div>
     <p
-      className={`mt-2 font-serif text-2xl font-bold sm:text-3xl ${
+      className={`mt-2 text-2xl font-bold tabular-nums sm:text-3xl ${
         accent ? 'text-gold' : 'text-coffee'
       }`}
     >
@@ -157,7 +157,7 @@ export const InvoicingTab: React.FC<{ onPendingCountChange?: (count: number) => 
 
   return (
     <section aria-labelledby="faturacao-heading" className="space-y-6">
-      <h2 id="faturacao-heading" className="font-serif text-2xl font-bold text-coffee">
+      <h2 id="faturacao-heading" className="text-2xl font-bold text-coffee">
         Central de Notificações – Faturação Manual
       </h2>
 
@@ -197,7 +197,7 @@ export const InvoicingTab: React.FC<{ onPendingCountChange?: (count: number) => 
       ) : pending.length === 0 ? (
         <div className="rounded-2xl border border-dashed border-gold/50 bg-white p-10 text-center">
           <CheckCircle2 className="mx-auto h-10 w-10 text-emerald" aria-hidden="true" />
-          <h3 className="mt-3 font-serif text-lg font-bold text-coffee">Nenhuma fatura pendente</h3>
+          <h3 className="mt-3 text-lg font-bold text-coffee">Nenhuma fatura pendente</h3>
           <p className="mt-1 text-sm text-lead">
             Todos os pedidos pagos já tiveram a fatura emitida.
           </p>
@@ -341,7 +341,7 @@ export const InvoicingTab: React.FC<{ onPendingCountChange?: (count: number) => 
       )}
 
       <div className="pt-2">
-        <h3 className="font-serif text-lg font-bold text-coffee">Faturas já emitidas</h3>
+        <h3 className="text-lg font-bold text-coffee">Faturas já emitidas</h3>
         {emitted.length === 0 ? (
           <p className="mt-3 rounded-xl border border-dashed border-warmBeige bg-white px-4 py-3 text-sm text-lead-muted">
             Ainda não há faturas emitidas neste painel.

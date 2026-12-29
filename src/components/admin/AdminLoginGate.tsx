@@ -125,7 +125,7 @@ export function AdminLoginGate({ onAuthed }: { onAuthed: (userId?: string) => vo
           <p className="text-xs font-bold uppercase tracking-[0.3em] text-[#D4933B]">
             Acesso Restrito
           </p>
-          <h1 className="font-serif text-2xl font-bold text-[#FAF8F5] sm:text-3xl">
+          <h1 className="jv-admin-brand text-2xl font-bold text-[#FAF8F5] sm:text-3xl">
             Acesso Restrito • Controle JV - Academy
           </h1>
           <p className="text-sm text-[#FAF8F5]/75">
