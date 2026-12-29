@@ -6,6 +6,8 @@ import { Label } from '@/components/ui/label'
 import { useAuth } from '@/hooks/use-auth'
 import pb from '@/lib/pocketbase/client'
 import { getAuthRole } from '@/services/jvFinancialService'
+import { needsPasswordChange } from '@/services/jvFirstAccessService'
+import { FirstPasswordChange } from '@/components/admin/FirstPasswordChange'
 import { ADMIN_ROLES, STUDENT_BLOCKED_MESSAGE, isAdminRole, publicSiteUrl } from '@/lib/adminDomain'
 
 /**
@@ -26,6 +28,8 @@ export function AdminLoginGate({ onAuthed }: { onAuthed: (userId?: string) => vo
   const [password, setPassword] = useState('')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  // E-mail da conta que precisa registar a senha pessoal (primeiro acesso).
+  const [firstAccessEmail, setFirstAccessEmail] = useState<string | null>(null)
   const emailRef = useRef<HTMLInputElement>(null)
 
   // Foco acessível no primeiro campo ao abrir a tela.
@@ -33,14 +37,20 @@ export function AdminLoginGate({ onAuthed }: { onAuthed: (userId?: string) => vo
     emailRef.current?.focus()
   }, [])
 
-  // Já autenticado: valida o cargo imediatamente (sem passar pelo form).
+  // Já autenticado: valida o cargo e a troca obrigatória de senha.
   useEffect(() => {
-    if (!authLoading && user) {
-      const role = getAuthRole()
-      if (isAdminRole(role)) onAuthed()
-      else setError(BLOCKED_MESSAGE)
+    if (authLoading || !user) return
+    const role = getAuthRole()
+    if (!isAdminRole(role)) {
+      setError(BLOCKED_MESSAGE)
+      return
     }
-  }, [authLoading, user, onAuthed])
+    if (needsPasswordChange()) {
+      setFirstAccessEmail(user.email)
+      return
+    }
+    onAuthed()
+  }, [authLoading, user, onAuthed, firstAccessEmail])
 
   const handleSubmit = async (event: React.FormEvent) => {
     event.preventDefault()
@@ -56,6 +66,11 @@ export function AdminLoginGate({ onAuthed }: { onAuthed: (userId?: string) => vo
         pb.authStore.clear()
         return
       }
+      // Senha inicial: mostra "Registar Nova Senha" antes de entrar no painel.
+      if (needsPasswordChange()) {
+        setFirstAccessEmail(authed.email)
+        return
+      }
       onAuthed(authed.id)
     } catch (err) {
       setError(
@@ -69,6 +84,10 @@ export function AdminLoginGate({ onAuthed }: { onAuthed: (userId?: string) => vo
   }
 
   const siteUrl = publicSiteUrl()
+
+  if (firstAccessEmail) {
+    return <FirstPasswordChange email={firstAccessEmail} onDone={() => setFirstAccessEmail(null)} />
+  }
 
   return (
     <main
