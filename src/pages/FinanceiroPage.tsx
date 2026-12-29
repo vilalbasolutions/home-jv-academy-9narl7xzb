@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import { Header } from '@/components/Header'
 import { FooterTrustBar } from '@/components/FooterTrustBar'
 import { InvoicingTab } from '@/components/admin/InvoicingTab'
+import { ContasTab } from '@/components/admin/ContasTab'
 import { Button } from '@/components/ui/button'
 import { useAuth } from '@/hooks/use-auth'
 import {
@@ -328,13 +329,7 @@ export function FinanceiroPage() {
             />
           )}
           {tab === 'faturacao' && <InvoicingTab />}
-          {tab === 'contas' && (
-            <ComingSoon
-              icon={CalendarDays}
-              title="Contas a Pagar & Receber"
-              text="Gestão dos lançamentos recorrentes e pontuais (jv_financial_entries), com marcação de pago/pendente e alertas de vencimento — na próxima etapa."
-            />
-          )}
+          {tab === 'contas' && <ContasTab onKpisRefresh={() => void reloadKpis(period)} />}
           {tab === 'relatorios' && (
             <ComingSoon
               icon={FileText}

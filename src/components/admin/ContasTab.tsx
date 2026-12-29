@@ -30,17 +30,6 @@ import {
 import { useToast } from '@/hooks/use-toast'
 import { formatEur } from '@/lib/jvPoints'
 
-const COFFEE = '#452C26'
-const GOLD = '#D4933B'
-const IVORY = '#FAF8F5'
-const EMERALD = '#1E6F50'
-const EMERALD_HOVER = '#175A42'
-const TERRACOTTA = '#B4552D'
-const LEAD = '#2D3748'
-const GOLD_FAINT = 'rgba(212, 147, 59, 0.14)'
-const GOLD_HOVER = '#B07A28'
-const GOLD_BORDER = 'rgba(212, 147, 59, 0.35)'
-const LEAD_MUTED = 'rgba(45, 55, 72, 0.65)'
 import {
   FINANCIAL_CATEGORIES,
   createFinancialEntry,
