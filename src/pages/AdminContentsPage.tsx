@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { Header } from '@/components/Header'
-import { FooterTrustBar } from '@/components/FooterTrustBar'
+import { AdminTopBar } from '@/components/admin/AdminTopBar'
 import { CommentsManager } from '@/components/admin/CommentsManager'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -230,9 +229,11 @@ export function AdminContentsPage({ embedded = false }: { embedded?: boolean } =
   )
 
   return (
-    <div className={embedded ? '' : 'min-h-dvh bg-ivory'}>
-      {!embedded && <Header />}
-      <main className={embedded ? '' : 'mx-auto max-w-5xl px-4 py-10 sm:px-6 sm:py-14'}>
+    <div className={embedded ? '' : 'flex min-h-dvh flex-col bg-ivory'}>
+      {!embedded && <AdminTopBar />}
+      <main
+        className={embedded ? '' : 'mx-auto w-full max-w-5xl flex-1 px-4 py-10 sm:px-6 sm:py-14'}
+      >
         <div className="flex flex-wrap items-end justify-between gap-4">
           {!embedded && (
             <div>
@@ -526,7 +527,6 @@ export function AdminContentsPage({ embedded = false }: { embedded?: boolean } =
           </p>
         )}
       </main>
-      {!embedded && <FooterTrustBar />}
     </div>
   )
 }

@@ -1,5 +1,4 @@
-import { Header } from '@/components/Header'
-import { FooterTrustBar } from '@/components/FooterTrustBar'
+import { AdminTopBar } from '@/components/admin/AdminTopBar'
 import { Link } from 'react-router-dom'
 import { ArrowLeft } from 'lucide-react'
 import { CourseEditorManager } from '@/components/admin/CourseEditorManager'
@@ -7,8 +6,8 @@ import { CourseEditorManager } from '@/components/admin/CourseEditorManager'
 /** Etapa B — página do editor completo de cursos em /admin/gestao-cursos. */
 export function CourseEditorPage() {
   return (
-    <div className="min-h-dvh bg-background">
-      <Header />
+    <div className="flex min-h-dvh flex-col bg-background">
+      <AdminTopBar />
       <main className="mx-auto w-full max-w-[1200px] flex-1 px-4 py-8 sm:px-6 lg:py-12">
         <div className="mb-6 flex items-center gap-3">
           <Link
@@ -32,7 +31,6 @@ export function CourseEditorPage() {
         </header>
         <CourseEditorManager />
       </main>
-      <FooterTrustBar />
     </div>
   )
 }

@@ -1,7 +1,6 @@
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { Header } from '@/components/Header'
-import { FooterTrustBar } from '@/components/FooterTrustBar'
+import { AdminTopBar } from '@/components/admin/AdminTopBar'
 import { AdminContentsPage } from '@/pages/AdminContentsPage'
 import { InvoicingTab } from '@/components/admin/InvoicingTab'
 import { AudiencesManager } from '@/components/admin/AudiencesManager'
@@ -131,8 +130,8 @@ export function AdminPage() {
   const sidebarLinks = SIDEBAR_LINKS.filter((l) => l.id !== 'financeiro' || financeAllowed)
 
   return (
-    <div className="min-h-dvh bg-background">
-      <Header />
+    <div className="flex min-h-dvh flex-col bg-background">
+      <AdminTopBar />
       <main className="mx-auto flex w-full max-w-[1200px] flex-1 flex-col gap-6 px-4 py-8 sm:px-6 lg:flex-row lg:gap-8 lg:py-12">
         {/* Sidebar */}
         <aside
@@ -217,7 +216,6 @@ export function AdminPage() {
           </div>
         </div>
       </main>
-      <FooterTrustBar />
     </div>
   )
 }
