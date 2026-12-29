@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 import { AdminTopBar } from '@/components/admin/AdminTopBar'
 import { InvoicingTab } from '@/components/admin/InvoicingTab'
 import { ContasTab } from '@/components/admin/ContasTab'
@@ -128,7 +128,9 @@ const FinanceDenied: React.FC<{ signedIn: boolean }> = ({ signedIn }) => (
 
 export function FinanceiroPage() {
   const { user, loading: authLoading } = useAuth()
-  const [tab, setTab] = useState<TabId>('visao')
+  const [searchParams] = useSearchParams()
+  const initialTab: TabId = searchParams.get('tab') === 'faturacao' ? 'faturacao' : 'visao'
+  const [tab, setTab] = useState<TabId>(initialTab)
   const [period, setPeriod] = useState<PeriodFilter>('month')
   const [kpis, setKpis] = useState<FinanceKpis | null>(null)
   const [kpisLoading, setKpisLoading] = useState(true)

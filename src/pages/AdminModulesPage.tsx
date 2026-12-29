@@ -1,67 +1,145 @@
+import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { AdminTopBar } from '@/components/admin/AdminTopBar'
 import { useAuth } from '@/hooks/use-auth'
-import { getAuthRole, isFinanceRole } from '@/services/jvFinancialService'
+import pb from '@/lib/pocketbase/client'
+import { getAuthRole } from '@/services/jvFinancialService'
 import {
   ArrowRight,
+  Coins,
+  CreditCard,
+  Film,
+  FileText,
+  GraduationCap,
   Lock,
   Receipt,
   Settings,
   TrendingUp,
-  CalendarDays,
-  FileText,
+  Users,
 } from 'lucide-react'
 
 /**
- * Página de módulos do Controle JV - Academy: entrada do painel após o login.
- * Lista os módulos disponíveis em cartões brancos com borda dourada sutil
- * (#D4933B/20) sobre fundo marfim — cada cartão leva à rota existente do
- * módulo. A página de financeiro continua a exigir cargo financeiro/super_admin
- * e a de configurações exige super_admin (regra de escrita da jv_settings).
+ * Central de Controle (/admin): grelha de 9 cartões sobre fundo marfim.
+ * Cada cartão leva à rota/aba real do módulo. Os cartões filtram-se pelo
+ * cargo do utilizador; as contagens (jv_orders pendentes, jv_courses) só são
+ * lidas por quem tem cargo para as ler.
  */
 
-type ModuleCard = {
+type CountKey = 'pending' | 'courses'
+
+type HubCard = {
   to: string
   title: string
   description: string
   icon: React.ElementType
-  items: { label: string; icon: React.ElementType }[]
-  /** Cargos autorizados (undefined = todos os cargos do painel). */
-  allowedRoles?: readonly string[]
+  /** Cargos que veem o cartão. */
+  roles: readonly string[]
+  count?: CountKey
 }
 
-const MODULES: ModuleCard[] = [
+const CARDS: HubCard[] = [
   {
     to: '/admin/financeiro',
-    title: 'Módulo Financeiro',
-    description: 'KPIs de faturação, fluxo de caixa, lançamentos e relatórios por curso.',
+    title: 'Financeiro & Fluxo de Caixa',
+    description: 'Indicadores, previsões e fluxo de caixa a partir dos pedidos reais.',
     icon: TrendingUp,
-    items: [
-      { label: 'Visão', icon: TrendingUp },
-      { label: 'Contas a Pagar & Receber', icon: CalendarDays },
-      { label: 'Faturação', icon: Receipt },
-      { label: 'Relatórios', icon: FileText },
-    ],
-    allowedRoles: ['super_admin', 'financeiro'],
+    roles: ['super_admin', 'financeiro'],
   },
   {
-    to: '/admin/configuracoes',
-    title: 'Configurações da Plataforma',
-    description: 'Identidade & Home — logótipo, textos do hero, contactos, WhatsApp e redes.',
+    to: '/admin/financeiro?tab=faturacao',
+    title: 'Faturação Manual (NIF)',
+    description: 'Pedidos pendentes de fatura com NIF, emissão e envio do PDF.',
+    icon: Receipt,
+    roles: ['super_admin', 'financeiro'],
+    count: 'pending',
+  },
+  {
+    to: '/admin/gestao-cursos',
+    title: 'Gestão de Cursos & Aulas',
+    description: 'Criar e editar cursos, módulos, aulas, vendas e certificados.',
+    icon: GraduationCap,
+    roles: ['super_admin', 'docente'],
+    count: 'courses',
+  },
+  {
+    to: '/admin/conteudos',
+    title: 'Conteúdos Gratuitos',
+    description: 'Vídeos do YouTube, artigos e comentários dos conteúdos gratuitos.',
+    icon: FileText,
+    roles: ['super_admin', 'docente'],
+  },
+  {
+    to: '/admin/estudio-producao',
+    title: 'Estúdio de Produção',
+    description: 'Mapa mental e roteiros semanais para produção de conteúdo.',
+    icon: Film,
+    roles: ['super_admin', 'docente'],
+  },
+  {
+    to: '/admin/configuracoes?tab=publicos',
+    title: 'Públicos-Alvo & Categorias',
+    description: 'Gerir os públicos dinâmicos usados nos filtros do site.',
+    icon: Users,
+    roles: ['super_admin'],
+  },
+  {
+    to: '/admin/configuracoes?tab=pontos',
+    title: 'Pontos & Indicações',
+    description: 'Regras de pontos JV, bónus de indicação e resgate.',
+    icon: Coins,
+    roles: ['super_admin'],
+  },
+  {
+    to: '/admin/configuracoes?tab=pagamentos',
+    title: 'API de Pagamentos & Revolut',
+    description: 'Chaves e configurações de pagamento da plataforma.',
+    icon: CreditCard,
+    roles: ['super_admin'],
+  },
+  {
+    to: '/admin/configuracoes?tab=identidade',
+    title: 'Identidade, Equipa & Ajustes',
+    description: 'Identidade da marca, textos da Home, permissões e rodapé legal.',
     icon: Settings,
-    items: [{ label: 'Identidade & Home', icon: Settings }],
-    allowedRoles: ['super_admin'],
+    roles: ['super_admin'],
   },
 ]
 
 export function AdminModulesPage() {
   const { user, loading: authLoading } = useAuth()
   const role = getAuthRole()
+  const canReadOrders = role === 'super_admin' || role === 'financeiro'
+  const canReadCourses = role === 'super_admin' || role === 'docente'
+  const [counts, setCounts] = useState<Partial<Record<CountKey, number>>>({})
+
+  useEffect(() => {
+    if (!user) return
+    let active = true
+    if (canReadOrders) {
+      pb.collection('jv_orders')
+        .getList(1, 1, { filter: 'status = "pendente_faturacao"' })
+        .then((res) => {
+          if (active) setCounts((c) => ({ ...c, pending: res.totalItems }))
+        })
+        .catch(() => {})
+    }
+    if (canReadCourses) {
+      pb.collection('jv_courses')
+        .getList(1, 1)
+        .then((res) => {
+          if (active) setCounts((c) => ({ ...c, courses: res.totalItems }))
+        })
+        .catch(() => {})
+    }
+    return () => {
+      active = false
+    }
+  }, [user, canReadOrders, canReadCourses])
 
   if (authLoading) {
     return (
       <div className="flex min-h-dvh items-center justify-center bg-[#FAF8F5]" role="status">
-        <span className="sr-only">A carregar módulos…</span>
+        <span className="sr-only">A carregar a Central de Controle…</span>
       </div>
     )
   }
@@ -77,7 +155,7 @@ export function AdminModulesPage() {
           <Lock className="h-8 w-8 text-[#D4933B]" aria-hidden="true" />
           <h1 className="text-2xl font-bold text-[#452C26]">Sessão não iniciada</h1>
           <p className="max-w-md text-sm text-[#452C26]/70">
-            Entre pelo Controle para ver os módulos do painel.
+            Entre pelo Controle para ver a Central de Controle.
           </p>
           <Link
             to="/controle"
@@ -90,64 +168,62 @@ export function AdminModulesPage() {
     )
   }
 
-  // Cada cartão respeita a mesma regra de cargo da rota de destino.
-  const visible = MODULES.filter((m) => !m.allowedRoles || m.allowedRoles.includes(role))
+  const visible = CARDS.filter((c) => c.roles.includes(role))
 
   return (
     <div className="flex min-h-dvh flex-col bg-[#FAF8F5]">
       <AdminTopBar />
-      <main className="mx-auto w-full max-w-[1200px] flex-1 px-4 py-8 sm:px-6 lg:py-12">
+      <main id="main" className="mx-auto w-full max-w-[1200px] flex-1 px-4 py-8 sm:px-6 lg:py-12">
         <header className="mb-8">
           <p className="text-xs font-bold uppercase tracking-[0.25em] text-[#D4933B]">
-            Painel de Controle
+            Central de Controle
           </p>
           <h1 className="jv-admin-brand mt-2 text-3xl font-bold text-[#452C26] sm:text-4xl">
-            Controle JV - Academy
+            JV - ACADEMY
           </h1>
           <p className="mt-1 text-sm text-[#452C26]/70">
             Escolha um módulo para gerir a plataforma.
           </p>
         </header>
 
-        <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
-          {visible.map((mod) => (
-            <Link
-              key={mod.to}
-              to={mod.to}
-              className="group flex flex-col rounded-3xl border border-[#D4933B]/20 bg-white p-6 shadow-sm transition-shadow hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D4933B] sm:p-8"
-            >
-              <div className="flex items-start justify-between gap-3">
-                <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border border-[#D4933B]/30 bg-[#D4933B]/10">
-                  <mod.icon className="h-6 w-6 text-[#D4933B]" aria-hidden="true" />
+        <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+          {visible.map((card) => {
+            const value = card.count ? counts[card.count] : undefined
+            const badge =
+              card.count === 'pending'
+                ? `${value ?? '…'} pedidos pendentes de fatura`
+                : card.count === 'courses'
+                  ? `${value ?? '…'} cursos cadastrados`
+                  : null
+            return (
+              <Link
+                key={card.to}
+                to={card.to}
+                className="group flex flex-col rounded-xl border border-[#D4933B]/30 bg-white p-6 shadow-sm transition-all hover:border-[#D4933B] hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D4933B] motion-reduce:transition-none"
+              >
+                <div className="flex items-start justify-between gap-3">
+                  <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-[#D4933B]/30 bg-[#D4933B]/10">
+                    <card.icon className="h-6 w-6 text-[#D4933B]" aria-hidden="true" />
+                  </div>
+                  <ArrowRight
+                    className="h-4 w-4 text-[#D4933B] transition-transform group-hover:translate-x-0.5 motion-reduce:transition-none"
+                    aria-hidden="true"
+                  />
                 </div>
-                {mod.allowedRoles?.includes('super_admin') ? (
-                  <span className="rounded-full border border-[#1E6F50]/30 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[#1E6F50]">
-                    super_admin
+                <h2 className="jv-admin-brand mt-4 text-xl font-bold text-[#452C26]">
+                  {card.title}
+                </h2>
+                <p className="mt-1.5 text-sm leading-relaxed text-[#452C26]/70">
+                  {card.description}
+                </p>
+                {badge ? (
+                  <span className="mt-4 inline-flex w-fit rounded-full border border-[#1E6F50]/30 bg-[#1E6F50]/10 px-2.5 py-0.5 text-xs font-bold text-[#1E6F50]">
+                    {badge}
                   </span>
                 ) : null}
-              </div>
-              <h2 className="mt-4 text-xl font-bold text-[#452C26]">{mod.title}</h2>
-              <p className="mt-1.5 text-sm leading-relaxed text-[#452C26]/70">{mod.description}</p>
-              <ul className="mt-4 grid grid-cols-2 gap-x-4 gap-y-2">
-                {mod.items.map((item) => (
-                  <li
-                    key={item.label}
-                    className="flex items-center gap-2 text-[13px] font-medium text-[#452C26]/85"
-                  >
-                    <item.icon className="h-3.5 w-3.5 shrink-0 text-[#D4933B]" aria-hidden="true" />
-                    {item.label}
-                  </li>
-                ))}
-              </ul>
-              <span className="mt-6 inline-flex items-center gap-1.5 text-sm font-bold text-[#D4933B]">
-                Abrir módulo
-                <ArrowRight
-                  className="h-4 w-4 transition-transform group-hover:translate-x-0.5 motion-reduce:transition-none"
-                  aria-hidden="true"
-                />
-              </span>
-            </Link>
-          ))}
+              </Link>
+            )
+          })}
         </div>
       </main>
     </div>

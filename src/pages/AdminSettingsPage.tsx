@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 import { AdminTopBar } from '@/components/admin/AdminTopBar'
+import { AudiencesManager } from '@/components/admin/AudiencesManager'
 import {
   SettingsCard,
   SettingsImageUpload,
@@ -70,6 +71,24 @@ export function AdminSettingsPage() {
   const pendingFiles = useRef<PendingFiles>({ ...EMPTY_PENDING })
 
   const isSuperAdmin = user ? getAuthRole() === 'super_admin' : false
+
+  // ?tab= (vindo da Central de Controle) destaca e rola até a secção pedida.
+  const [searchParams] = useSearchParams()
+  const activeTab = searchParams.get('tab') ?? ''
+  const isReady = !loading && settings !== null
+
+  useEffect(() => {
+    if (!activeTab || !isReady) return
+    const target = document.getElementById(activeTab)
+    if (!target) return
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    target.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' })
+  }, [activeTab, isReady])
+
+  const highlightClass = (key: string) =>
+    activeTab === key
+      ? 'rounded-2xl ring-2 ring-[#D4933B] ring-offset-4 ring-offset-[#FAF8F5]'
+      : undefined
 
   const load = useCallback(async () => {
     setLoading(true)
@@ -157,52 +176,54 @@ export function AdminSettingsPage() {
         </header>
 
         <form onSubmit={handleSave} className="space-y-5 pb-28">
-          {/* Cartão 1: Identidade da Marca & Rodapé Legal */}
-          <SettingsCard
-            title="Identidade da Marca & Rodapé Legal"
-            description="Nome exibido da plataforma, coordenadora e informações legais do rodapé."
-          >
-            <SettingsText
-              id="platformName"
-              label="Nome da plataforma"
-              value={s.platformName}
-              onChange={(v) => setText('platformName', v)}
-              placeholder="JV - Academy"
-            />
-            <SettingsText
-              id="coordinatorName"
-              label="Nome da coordenadora"
-              value={s.coordinatorName}
-              onChange={(v) => setText('coordinatorName', v)}
-              placeholder="Dra. Jacqueline Jabour Vilalba"
-            />
-            <SettingsText
-              id="footerSlogan"
-              label="Slogan do rodapé"
-              value={s.footerSlogan}
-              onChange={(v) => setText('footerSlogan', v)}
-            />
-            <SettingsText
-              id="fiscalInfo"
-              label="NIF e morada comercial"
-              value={s.fiscalInfo}
-              onChange={(v) => setText('fiscalInfo', v)}
-            />
-            <SettingsTextarea
-              id="privacyPolicyText"
-              label="Política de Privacidade"
-              value={s.privacyPolicyText}
-              onChange={(v) => setText('privacyPolicyText', v)}
-              rows={6}
-            />
-            <SettingsTextarea
-              id="termsOfUseText"
-              label="Termos de Uso"
-              value={s.termsOfUseText}
-              onChange={(v) => setText('termsOfUseText', v)}
-              rows={6}
-            />
-          </SettingsCard>
+          <div id="identidade" className={highlightClass('identidade')}>
+            {/* Cartão 1: Identidade da Marca & Rodapé Legal */}
+            <SettingsCard
+              title="Identidade da Marca & Rodapé Legal"
+              description="Nome exibido da plataforma, coordenadora e informações legais do rodapé."
+            >
+              <SettingsText
+                id="platformName"
+                label="Nome da plataforma"
+                value={s.platformName}
+                onChange={(v) => setText('platformName', v)}
+                placeholder="JV - Academy"
+              />
+              <SettingsText
+                id="coordinatorName"
+                label="Nome da coordenadora"
+                value={s.coordinatorName}
+                onChange={(v) => setText('coordinatorName', v)}
+                placeholder="Dra. Jacqueline Jabour Vilalba"
+              />
+              <SettingsText
+                id="footerSlogan"
+                label="Slogan do rodapé"
+                value={s.footerSlogan}
+                onChange={(v) => setText('footerSlogan', v)}
+              />
+              <SettingsText
+                id="fiscalInfo"
+                label="NIF e morada comercial"
+                value={s.fiscalInfo}
+                onChange={(v) => setText('fiscalInfo', v)}
+              />
+              <SettingsTextarea
+                id="privacyPolicyText"
+                label="Política de Privacidade"
+                value={s.privacyPolicyText}
+                onChange={(v) => setText('privacyPolicyText', v)}
+                rows={6}
+              />
+              <SettingsTextarea
+                id="termsOfUseText"
+                label="Termos de Uso"
+                value={s.termsOfUseText}
+                onChange={(v) => setText('termsOfUseText', v)}
+                rows={6}
+              />
+            </SettingsCard>
+          </div>
 
           {/* Cartão 2: Contactos, WhatsApp & Redes Sociais */}
           <SettingsCard
@@ -395,6 +416,34 @@ export function AdminSettingsPage() {
             </div>
           </div>
         </form>
+
+        <div className="mt-6 space-y-5">
+          <div id="publicos" className={highlightClass('publicos')}>
+            <AudiencesManager />
+          </div>
+          <div id="pontos" className={highlightClass('pontos')}>
+            <SettingsCard
+              title="Pontos & Indicações"
+              description="Regras de pontos JV, bónus de indicação e resgate."
+            >
+              <p className="text-sm text-[#452C26]/70">
+                Módulo em preparação: as regras de pontos ainda são fixas no código. A edição pelo
+                painel chega numa próxima etapa.
+              </p>
+            </SettingsCard>
+          </div>
+          <div id="pagamentos" className={highlightClass('pagamentos')}>
+            <SettingsCard
+              title="API de Pagamentos & Revolut"
+              description="Chaves e configurações de pagamento da plataforma."
+            >
+              <p className="text-sm text-[#452C26]/70">
+                Módulo em preparação: ainda não existe ecrã para gerir as chaves de pagamento. Nada
+                é guardado nem exibido aqui.
+              </p>
+            </SettingsCard>
+          </div>
+        </div>
       </main>
     </div>
   )
