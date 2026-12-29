@@ -205,7 +205,7 @@ export function FinanceiroPage() {
               className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-widest text-[#D4933B] hover:text-[#452C26]"
             >
               <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
-              Painel de Administração
+              Módulos do Controle
             </Link>
             <h1 className="mt-2 text-3xl font-bold text-[#452C26] sm:text-4xl">
               Gestão Financeira &amp; Fluxo de Caixa

@@ -14,10 +14,10 @@ import { CourseDetailPage } from './pages/CourseDetailPage'
 import { FreeContentsPage } from './pages/FreeContentsPage'
 import { ContentDetailPage } from './pages/ContentDetailPage'
 import { AdminContentsPage } from './pages/AdminContentsPage'
-import { AdminPage } from './pages/AdminPage'
 import { CourseEditorPage } from './pages/CourseEditorPage'
 import { FinanceiroPage } from './pages/FinanceiroPage'
 import { AdminSettingsPage } from './pages/AdminSettingsPage'
+import { AdminModulesPage } from './pages/AdminModulesPage'
 import { CheckoutPage } from './pages/CheckoutPage'
 import { CheckoutConfirmPage } from './pages/CheckoutConfirmPage'
 import { StudentAreaPage } from './pages/StudentAreaPage'
@@ -116,7 +116,7 @@ const AdminAuthLoading = () => (
 /**
  * Porta de entrada do subdomínio admin:
  *  - sem sessão → tela exclusiva de login administrativo (nunca páginas de vendas);
- *  - cargo autorizado (super_admin/docente/financeiro) → /admin/financeiro;
+ *  - cargo autorizado (super_admin/docente/financeiro) → /admin (página de módulos);
  *  - cargo "aluno" → aviso exato de bloqueio.
  */
 function ControleEntry() {
@@ -149,11 +149,12 @@ function ControleEntry() {
         </main>
       )
     }
-    return <Navigate to="/admin/financeiro" replace />
+    return <Navigate to="/admin" replace />
   }
 
-  // Login bem-sucedido com cargo autorizado: entra direto no painel.
-  return <AdminLoginGate onAuthed={() => navigate('/admin/financeiro', { replace: true })} />
+  // Login bem-sucedido (ou troca de senha concluída) com cargo autorizado:
+  // entra na página total de módulos do Controle, não direto no Financeiro.
+  return <AdminLoginGate onAuthed={() => navigate('/admin', { replace: true })} />
 }
 
 const App = () => (
@@ -179,7 +180,7 @@ const App = () => (
           <Route path="/privacidade" element={pub(<PrivacyPage />)} />
           <Route path="/termos" element={pub(<TermsPage />)} />
           {/* Painel administrativo: bloqueado no domínio público de produção */}
-          <Route path="/admin" element={safeGate(<AdminPage />)} />
+          <Route path="/admin" element={safeGate(<AdminModulesPage />)} />
           <Route path="/admin/conteudos" element={safeGate(<AdminContentsPage />)} />
           <Route path="/admin/gestao-cursos" element={safeGate(<CourseEditorPage />)} />
           <Route path="/admin/financeiro" element={safeGate(<FinanceiroPage />)} />

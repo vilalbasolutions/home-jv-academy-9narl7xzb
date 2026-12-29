@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { Link } from 'react-router-dom'
 import { AdminTopBar } from '@/components/admin/AdminTopBar'
 import {
   SettingsCard,
@@ -16,7 +17,7 @@ import {
   type JvSettings,
   type JvSettingsFileField,
 } from '@/services/jvSettingsService'
-import { Loader2, Save, TriangleAlert } from 'lucide-react'
+import { ArrowLeft, Loader2, Save, TriangleAlert } from 'lucide-react'
 
 /**
  * Etapa A — /admin/configuracoes: tela administrativa da aba
@@ -139,7 +140,14 @@ export function AdminSettingsPage() {
       <AdminTopBar />
       <main className="mx-auto w-full max-w-[900px] flex-1 px-4 py-8 sm:px-6 lg:py-12">
         <header className="mb-6">
-          <h1 className="text-3xl font-bold text-[#452C26] sm:text-4xl">
+          <Link
+            to="/admin"
+            className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-widest text-[#D4933B] hover:text-[#452C26]"
+          >
+            <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
+            Módulos do Controle
+          </Link>
+          <h1 className="mt-2 text-3xl font-bold text-[#452C26] sm:text-4xl">
             Configurações da Plataforma
           </h1>
           <p className="mt-1 text-sm text-[#452C26]/70">
