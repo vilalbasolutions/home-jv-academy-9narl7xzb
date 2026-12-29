@@ -35,7 +35,6 @@ export function CheckoutPage() {
   const [account, setAccount] = useState<JvAccount | null>(null)
   const [applyPoints, setApplyPoints] = useState(false)
   const [processing, setProcessing] = useState(false)
-  const [done, setDone] = useState(false)
 
   const priceEur = course?.price ?? 0
   const balance = account?.balance ?? 0
@@ -92,7 +91,7 @@ export function CheckoutPage() {
       if (user) {
         await creditPurchase(finalEur, course.slug)
         // Pedido "Pendente de Faturação Manual" visível no /admin
-        await createOrder({
+        const order = await createOrder({
           user: user.id,
           courseSlug: course.slug,
           courseTitle: course.title,
@@ -102,46 +101,19 @@ export function CheckoutPage() {
           customerName: user.name || user.email,
           paymentMethod: 'Cartão de crédito (simulado)',
         })
+        // Página de confirmação festiva recebe o pedido recém-pago
+        navigate(`/checkout/confirmacao?order=${order.id}`, { replace: true })
+        return
       }
-      setDone(true)
-      if (user) {
-        const acc = await getJvAccount(user.id)
-        setAccount(acc)
-      }
+      // Sem sessão: cai no portão de autenticação da área do aluno
+      navigate('/area-do-aluno', { replace: true })
     } catch (_) {
-      // segue para a confirmação mesmo se o crédito falhar
-      setDone(true)
+      // segue para a confirmação mesmo se o crédito falhar — a página
+      // confirma pelo último pedido pago do aluno (fallback ?curso=)
+      navigate(`/checkout/confirmacao?curso=${course.slug}`, { replace: true })
     } finally {
       setProcessing(false)
     }
-  }
-
-  if (done) {
-    return (
-      <div className="min-h-dvh bg-[#FAF8F5]">
-        <Header />
-        <main className="max-w-2xl mx-auto px-4 py-20 text-center space-y-5">
-          <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-[#1E6F50]/15">
-            <Sparkles className="h-8 w-8 text-[#1E6F50]" />
-          </div>
-          <h1 className="font-serif text-3xl font-bold text-[#452C26]">Compra confirmada!</h1>
-          <p className="text-sm text-[#2D3748]">
-            Recebemos o pagamento de <strong>{formatEur(finalEur)}</strong> do curso{' '}
-            <strong>{course.title}</strong>. Você ganhou{' '}
-            <strong className="text-[#1E6F50]">{formatPoints(pointsEarned)}</strong>.
-          </p>
-          <div className="flex flex-wrap justify-center gap-3 pt-2">
-            <Button asChild className="bg-[#1E6F50] hover:bg-[#175A42] text-white">
-              <Link to="/area-do-aluno">Ver meus Pontos JV</Link>
-            </Button>
-            <Button asChild variant="outline" className="border-[#452C26] text-[#452C26]">
-              <Link to="/cursos">Continuar aprendendo</Link>
-            </Button>
-          </div>
-        </main>
-        <FooterTrustBar />
-      </div>
-    )
   }
 
   return (

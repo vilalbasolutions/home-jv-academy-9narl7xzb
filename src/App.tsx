@@ -17,6 +17,7 @@ import { AdminPage } from './pages/AdminPage'
 import { CourseEditorPage } from './pages/CourseEditorPage'
 import { FinanceiroPage } from './pages/FinanceiroPage'
 import { CheckoutPage } from './pages/CheckoutPage'
+import { CheckoutConfirmPage } from './pages/CheckoutConfirmPage'
 import { StudentAreaPage } from './pages/StudentAreaPage'
 import { ClassroomPage } from './pages/ClassroomPage'
 import { SessionKickedBanner } from './components/SessionKickedBanner'
@@ -148,6 +149,7 @@ const App = () => (
           <Route path="/conteudos-gratuitos" element={pub(<FreeContentsPage />)} />
           <Route path="/conteudo/:slug" element={pub(<ContentDetailPage />)} />
           <Route path="/checkout/:cursoId" element={pub(<CheckoutPage />)} />
+          <Route path="/checkout/confirmacao" element={pub(<CheckoutConfirmPage />)} />
           <Route path="/area-do-aluno" element={pub(<StudentAreaPage />)} />
           <Route path="/curso/:slug/aula/:lessonId" element={pub(<ClassroomPage />)} />
           <Route path="/curso/:slug/aula" element={pub(<ClassroomPage />)} />

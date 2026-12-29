@@ -310,6 +310,49 @@
   .animate-spotlight {
     animation: spotlight 2s ease forwards;
   }
+
+  /* Festa da confirmação de compra (/checkout/confirmacao) */
+  .party-confetti {
+    animation-name: party-confetti-fall;
+    animation-timing-function: ease-in;
+    animation-fill-mode: both;
+  }
+
+  .party-balloon {
+    animation-name: party-balloon-rise;
+    animation-timing-function: ease-out;
+    animation-fill-mode: both;
+    border-radius: 50% 50% 50% 50% / 42% 42% 58% 58%;
+    box-shadow: inset -4px -6px 10px rgba(69, 44, 38, 0.18);
+  }
+}
+
+@keyframes party-confetti-fall {
+  0% {
+    transform: translateY(0) rotate(0deg) translateX(0);
+    opacity: 0;
+  }
+  8% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(112vh) rotate(540deg) translateX(var(--drift, 0px));
+    opacity: 0.9;
+  }
+}
+
+@keyframes party-balloon-rise {
+  0% {
+    transform: translateY(0) translateX(0);
+    opacity: 0;
+  }
+  10% {
+    opacity: 0.95;
+  }
+  100% {
+    transform: translateY(-118vh) translateX(var(--drift, 0px));
+    opacity: 0;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

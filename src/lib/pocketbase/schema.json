@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-29T09:48:40.230Z",
+  "generatedAt": "2026-12-29T10:15:21.330Z",
   "collections": [
     {
       "name": "users",
@@ -292,9 +292,18 @@
           "required": false,
           "system": false,
           "autodateTriggers": ["onCreate", "onUpdate"]
+        },
+        {
+          "name": "referral_code",
+          "type": "text",
+          "required": false,
+          "system": false
         }
       ],
-      "indexes": ["CREATE UNIQUE INDEX idx_jv_accounts_user ON jv_accounts (user)"]
+      "indexes": [
+        "CREATE UNIQUE INDEX idx_jv_accounts_user ON jv_accounts (user)",
+        "CREATE UNIQUE INDEX `idx_jv_accounts_ref_code` ON `jv_accounts` (referral_code)"
+      ]
     },
     {
       "name": "jv_points_ledger",
