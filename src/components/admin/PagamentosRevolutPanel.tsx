@@ -23,8 +23,7 @@ import { cn } from '@/lib/utils'
  * apenas a máscara "••••••••".
  */
 
-const BACKEND_URL = import.meta.env.VITE_POCKETBASE_URL as string
-const WEBHOOK_PATH = '/backend/v1/webhooks/revolut'
+import { REVOLUT_WEBHOOK_URL } from '@/lib/backendUrl'
 
 const MODE_OPTIONS: { value: PaymentActiveMode; label: string; description: string }[] = [
   {
@@ -82,7 +81,7 @@ export function PagamentosRevolutPanel() {
     setConfig((prev) => (prev ? { ...prev, ...partial } : prev))
   }
 
-  const webhookUrl = `${BACKEND_URL.replace(/\/$/, '')}${WEBHOOK_PATH}`
+  const webhookUrl = REVOLUT_WEBHOOK_URL
 
   const copyWebhookUrl = async () => {
     try {
