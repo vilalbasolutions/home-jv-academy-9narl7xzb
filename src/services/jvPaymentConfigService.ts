@@ -54,31 +54,31 @@ export interface PaymentMethodsPublic {
   cardPayment: boolean
 }
 
-/** Lê a configuração completa (só super_admin consegue — regra da coleção). */
+/**
+ * Lê a configuração completa (só super_admin consegue) via rota server-side
+ * /backend/v1/payments/config — os segredos vêm MASCARADOS ("••••••••") quando
+ * já existem, ou "" quando nunca foram guardados; o valor real nunca sai do
+ * servidor. Falha de rede/403 → padrões na tela.
+ */
 export async function getPaymentConfig(): Promise<JvPaymentConfig> {
   try {
-    const rows = await pb.collection('jv_payment_config').getList(1, 1, {
-      sort: '-updated',
-    })
-    if (rows.items.length > 0) {
-      const r = rows.items[0] as unknown as Record<string, unknown>
-      return {
-        id: typeof r.id === 'string' ? r.id : '',
-        activeMode: (r.activeMode as PaymentActiveMode) ?? 'sandbox',
-        environmentMode: (r.environmentMode as PaymentEnvironmentMode) ?? 'test',
-        revolutPublicKey: typeof r.revolutPublicKey === 'string' ? r.revolutPublicKey : '',
-        revolutSecretKey: typeof r.revolutSecretKey === 'string' ? r.revolutSecretKey : '',
-        revolutWebhookSecret:
-          typeof r.revolutWebhookSecret === 'string' ? r.revolutWebhookSecret : '',
-        revolutPayEnabled: r.revolutPayEnabled === true,
-        cardPaymentEnabled: r.cardPaymentEnabled === true,
-        updated: typeof r.updated === 'string' ? r.updated : undefined,
-      }
+    const res = await pb.send('/backend/v1/payments/config', { method: 'GET' })
+    const r = res as Record<string, unknown>
+    return {
+      id: typeof r.id === 'string' ? r.id : '',
+      activeMode: (r.activeMode as PaymentActiveMode) ?? 'sandbox',
+      environmentMode: (r.environmentMode as PaymentEnvironmentMode) ?? 'test',
+      revolutPublicKey: typeof r.revolutPublicKey === 'string' ? r.revolutPublicKey : '',
+      revolutSecretKey: typeof r.revolutSecretKey === 'string' ? r.revolutSecretKey : '',
+      revolutWebhookSecret:
+        typeof r.revolutWebhookSecret === 'string' ? r.revolutWebhookSecret : '',
+      revolutPayEnabled: r.revolutPayEnabled === true,
+      cardPaymentEnabled: r.cardPaymentEnabled === true,
+      updated: typeof r.updated === 'string' ? r.updated : undefined,
     }
   } catch {
-    // 403 (cargo sem permissão) ou falha de rede → padrões na tela.
+    return { ...JV_PAYMENT_DEFAULTS, id: '' }
   }
-  return { ...JV_PAYMENT_DEFAULTS, id: '' }
 }
 
 /** Payload de gravação: secrets vazios = "não alterar o guardado". */
@@ -94,38 +94,38 @@ export interface SavePaymentConfigPayload {
 }
 
 /**
- * Grava a configuração (updateRule só aceita super_admin). Campos de segredo
- * vazios NÃO são enviados — assim o valor guardado permanece intacto e o
- * cliente nunca precisa reenviar (nem ver) o segredo real.
+ * Grava a configuração via rota server-side /backend/v1/payments/config
+ * (só super_admin). Segredo vazio = manter o guardado; o servidor devolve a
+ * config com os segredos mascarados, que passa a alimentar o painel.
  */
 export async function savePaymentConfig(
   currentId: string,
   payload: SavePaymentConfigPayload,
 ): Promise<JvPaymentConfig> {
-  const data: Record<string, unknown> = {
-    activeMode: payload.activeMode,
-    environmentMode: payload.environmentMode,
-    revolutPublicKey: payload.revolutPublicKey,
-    revolutPayEnabled: payload.revolutPayEnabled,
-    cardPaymentEnabled: payload.cardPaymentEnabled,
-  }
-  if (payload.revolutSecretKey) data.revolutSecretKey = payload.revolutSecretKey
-  if (payload.revolutWebhookSecret) data.revolutWebhookSecret = payload.revolutWebhookSecret
-
-  let recordId = currentId
-  if (!recordId) {
-    const created = await pb.collection('jv_payment_config').create(data)
-    recordId = created.id
-  }
-  const saved = await pb.collection('jv_payment_config').update(recordId, data)
-  const r = saved as unknown as Record<string, unknown>
+  // currentId mantido por compatibilidade de assinatura; a rota server-side
+  // encontra/grava o singleton por si só.
+  void currentId
+  const res = await pb.send('/backend/v1/payments/config', {
+    method: 'POST',
+    body: JSON.stringify({
+      activeMode: payload.activeMode,
+      environmentMode: payload.environmentMode,
+      revolutPublicKey: payload.revolutPublicKey,
+      revolutSecretKey: payload.revolutSecretKey ?? '',
+      revolutWebhookSecret: payload.revolutWebhookSecret ?? '',
+      revolutPayEnabled: payload.revolutPayEnabled,
+      cardPaymentEnabled: payload.cardPaymentEnabled,
+    }),
+    headers: {
+      'Content-Type': 'application/json',
+    },
+  })
+  const r = res as Record<string, unknown>
   return {
-    id: typeof r.id === 'string' ? r.id : recordId,
+    id: typeof r.id === 'string' ? r.id : '',
     activeMode: (r.activeMode as PaymentActiveMode) ?? payload.activeMode,
     environmentMode: (r.environmentMode as PaymentEnvironmentMode) ?? payload.environmentMode,
     revolutPublicKey: typeof r.revolutPublicKey === 'string' ? r.revolutPublicKey : '',
-    // O servidor devolve "" para campos hidden que o cliente não enviou —
-    // o painel continua a exibir a máscara quando o segredo já existe.
     revolutSecretKey: typeof r.revolutSecretKey === 'string' ? r.revolutSecretKey : '',
     revolutWebhookSecret: typeof r.revolutWebhookSecret === 'string' ? r.revolutWebhookSecret : '',
     revolutPayEnabled: r.revolutPayEnabled === true,

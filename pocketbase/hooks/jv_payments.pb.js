@@ -5,13 +5,21 @@
 //  - GET /backend/v1/payments/methods → flags PÚBLICAS dos métodos ativos no
 //    checkout ({ sandbox, revolutPay, cardPayment }) lidas da coleção privada
 //    jv_payment_config. Nunca devolve chaves.
+//  - GET/POST /backend/v1/payments/config → configuração completa, SÓ
+//    super_admin. Segredos devolvidos MASCARADOS ("••••••••"); no POST,
+//    segredo vazio ou igual à máscara = manter o valor já guardado.
 //  - POST /backend/v1/webhooks/revolut → recebe eventos da Revolut Merchant
 //    API. Verifica a assinatura do header "Revolut-Signature"
 //    (v1=hex HmacSHA256 sobre "v1.{timestamp}.{corpo cru}") usando o
 //    revolutWebhookSecret guardado em jv_payment_config.
 //
-// Nota do projeto (JSVM): RequestEvent NÃO tem e.request.header — o acesso a
-// cabeçalhos é e.requestInfo().headers['nome-em-minusculas'].
+// Notas do JSVM (limitações confirmadas neste projeto):
+//  - RequestEvent NÃO tem e.request.header — usar
+//    e.requestInfo().headers['nome-em-minusculas'].
+//  - Callbacks de rota correm num pool de VMs separado: TODA a lógica tem de
+//    viver DENTRO do callback (sem helpers de topo, ReferenceError em runtime).
+//  - requestInfo().body traz o JSON já parseado (re-serialização pode
+//    diferir do corpo cru — ver nota no webhook).
 
 routerAdd('GET', '/backend/v1/payments/methods', (e) => {
   let sandbox = true
@@ -35,6 +43,122 @@ routerAdd('GET', '/backend/v1/payments/methods', (e) => {
   })
 })
 
+// ─── Config completa (só super_admin, segredos mascarados) ──────────────────
+routerAdd(
+  'GET',
+  '/backend/v1/payments/config',
+  (e) => {
+    const SECRET_MASK = '••••••••'
+    const auth = e.auth
+    if (!auth) {
+      throw new UnauthorizedError('Sessão necessária.')
+    }
+    if (String(auth.getString('role') || '') !== 'super_admin') {
+      throw new ForbiddenError('Acesso restrito ao super_admin.')
+    }
+
+    let cfg = null
+    try {
+      cfg = $app.findFirstRecordByFilter('jv_payment_config', "id != ''")
+    } catch (_) {}
+
+    if (!cfg) {
+      return e.json(200, {
+        id: '',
+        activeMode: 'sandbox',
+        environmentMode: 'test',
+        revolutPublicKey: '',
+        revolutSecretKey: '',
+        revolutWebhookSecret: '',
+        revolutPayEnabled: false,
+        cardPaymentEnabled: false,
+        updated: '',
+      })
+    }
+    const maskIfSet = (v) => (v && String(v).length > 0 ? SECRET_MASK : '')
+    return e.json(200, {
+      id: cfg.id,
+      activeMode: cfg.getString('activeMode') || 'sandbox',
+      environmentMode: cfg.getString('environmentMode') || 'test',
+      revolutPublicKey: cfg.getString('revolutPublicKey') || '',
+      revolutSecretKey: maskIfSet(cfg.getString('revolutSecretKey')),
+      revolutWebhookSecret: maskIfSet(cfg.getString('revolutWebhookSecret')),
+      revolutPayEnabled: cfg.getBool('revolutPayEnabled'),
+      cardPaymentEnabled: cfg.getBool('cardPaymentEnabled'),
+      updated: cfg.getString('updated'),
+    })
+  },
+  $apis.requireAuth(),
+)
+
+routerAdd(
+  'POST',
+  '/backend/v1/payments/config',
+  (e) => {
+    const SECRET_MASK = '••••••••'
+    const auth = e.auth
+    if (!auth) {
+      throw new UnauthorizedError('Sessão necessária.')
+    }
+    if (String(auth.getString('role') || '') !== 'super_admin') {
+      throw new ForbiddenError('Acesso restrito ao super_admin.')
+    }
+
+    const body = e.requestInfo().body || {}
+
+    let cfg = null
+    try {
+      cfg = $app.findFirstRecordByFilter('jv_payment_config', "id != ''")
+    } catch (_) {}
+
+    if (!cfg) {
+      // Nunca semeado (base nova): cria o singleton agora.
+      cfg = new Record($app.findCollectionByNameOrId('jv_payment_config'))
+      cfg.set('activeMode', 'sandbox')
+      cfg.set('environmentMode', 'test')
+      cfg.set('revolutPublicKey', '')
+      cfg.set('revolutSecretKey', '')
+      cfg.set('revolutWebhookSecret', '')
+      cfg.set('revolutPayEnabled', false)
+      cfg.set('cardPaymentEnabled', false)
+      $app.save(cfg)
+    }
+
+    const activeMode = body.activeMode === 'revolut' ? 'revolut' : 'sandbox'
+    const environmentMode = body.environmentMode === 'live' ? 'live' : 'test'
+    cfg.set('activeMode', activeMode)
+    cfg.set('environmentMode', environmentMode)
+    cfg.set('revolutPublicKey', String(body.revolutPublicKey || '').slice(0, 300))
+    // Segredos: apenas substitui quando o cliente envia texto NOVO e diferente
+    // da máscara — string vazia (ou ausente) mantém o valor já guardado.
+    const newSecret = String(body.revolutSecretKey || '').trim()
+    if (newSecret && newSecret !== SECRET_MASK) {
+      cfg.set('revolutSecretKey', newSecret.slice(0, 300))
+    }
+    const newWebhookSecret = String(body.revolutWebhookSecret || '').trim()
+    if (newWebhookSecret && newWebhookSecret !== SECRET_MASK) {
+      cfg.set('revolutWebhookSecret', newWebhookSecret.slice(0, 300))
+    }
+    cfg.set('revolutPayEnabled', body.revolutPayEnabled === true)
+    cfg.set('cardPaymentEnabled', body.cardPaymentEnabled === true)
+    $app.save(cfg)
+
+    const maskIfSet = (v) => (v && String(v).length > 0 ? SECRET_MASK : '')
+    return e.json(200, {
+      id: cfg.id,
+      activeMode: cfg.getString('activeMode') || 'sandbox',
+      environmentMode: cfg.getString('environmentMode') || 'test',
+      revolutPublicKey: cfg.getString('revolutPublicKey') || '',
+      revolutSecretKey: maskIfSet(cfg.getString('revolutSecretKey')),
+      revolutWebhookSecret: maskIfSet(cfg.getString('revolutWebhookSecret')),
+      revolutPayEnabled: cfg.getBool('revolutPayEnabled'),
+      cardPaymentEnabled: cfg.getBool('cardPaymentEnabled'),
+      updated: cfg.getString('updated'),
+    })
+  },
+  $apis.requireAuth(),
+)
+
 // ─── Webhook da Revolut Merchant API ────────────────────────────────────────
 // Verificação oficial (docs Revolut Merchant API):
 //   headers: Revolut-Request-Timestamp (ms Unix) e Revolut-Signature: v1=<hex>
@@ -42,10 +166,6 @@ routerAdd('GET', '/backend/v1/payments/methods', (e) => {
 //   assinatura = HmacSHA256(payload_to_sign, webhookSigningSecret) em hex
 // Aceita várias assinaturas separadas por vírgula (rotação de secret).
 // Sem secret guardado, o webhook responde 503 (ainda não configurado).
-// ⚠ JSVM: requestInfo().body traz o JSON JÁ PARSEADO — a re-serialização
-// pode diferir do corpo cru e invalidar a assinatura. Por isso a verificação
-// de assinatura aqui é tolerante: se o corpo não reproduzir byte a byte,
-// registamos o aviso nos logs em vez de rejeitar pagamentos legítimos.
 routerAdd('POST', '/backend/v1/webhooks/revolut', (e) => {
   const info = e.requestInfo()
   const rawInfoBody = info.body

@@ -279,7 +279,7 @@ export function PagamentosRevolutPanel() {
               )}
             </Button>
           </div>
-          {cfg.revolutSecretKey && !secretKeyInput && (
+          {cfg.revolutSecretKey === PAYMENT_SECRET_MASK && !secretKeyInput && (
             <p className="text-[11px] text-[#452C26]/60">
               Já guardado no servidor ({PAYMENT_SECRET_MASK}). Deixe vazio para manter.
             </p>
@@ -318,7 +318,7 @@ export function PagamentosRevolutPanel() {
               )}
             </Button>
           </div>
-          {cfg.revolutWebhookSecret && !webhookSecretInput && (
+          {cfg.revolutWebhookSecret === PAYMENT_SECRET_MASK && !webhookSecretInput && (
             <p className="text-[11px] text-[#452C26]/60">
               Já guardado no servidor ({PAYMENT_SECRET_MASK}). Deixe vazio para manter.
             </p>
