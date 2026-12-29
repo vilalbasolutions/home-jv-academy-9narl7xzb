@@ -1,4 +1,5 @@
 import pb from '@/lib/pocketbase/client'
+import type { JvLesson } from '@/services/jvCoursesService'
 
 /**
  * Sala de aula blindada — serviço de leitura de aulas + URL assinada do
@@ -28,7 +29,38 @@ export async function getSignedMediaUrl(mediaId: string): Promise<string> {
   return `${base}${res.url}`
 }
 
-/** Conveniência: resolve a fonte de vídeo de uma aula para o player blindado. */
+/**
+ * Resolve TODA a mídia assinada de uma aula (vídeo + PDFs) em paralelo.
+ * PDFs que falharem são simplesmente omitidos.
+ */
+export async function resolveLessonMedia(
+  lesson: Pick<JvLesson, 'video_origem' | 'video_media' | 'video_url' | 'pdfs_media'>,
+): Promise<{ videoUrl: string | null; pdfs: { id: string; url: string }[] }> {
+  if (lesson.video_origem === 'link') {
+    const pdfs = await resolvePdfs(lesson.pdfs_media)
+    return { videoUrl: lesson.video_url || null, pdfs }
+  }
+  if (lesson.video_origem !== 'arquivo' || !lesson.video_media) {
+    const pdfs = await resolvePdfs(lesson.pdfs_media)
+    return { videoUrl: null, pdfs }
+  }
+  const [videoUrl, pdfs] = await Promise.all([
+    getSignedMediaUrl(lesson.video_media),
+    resolvePdfs(lesson.pdfs_media),
+  ])
+  return { videoUrl, pdfs }
+}
+
+/** Assina cada PDF da aula; falhas individuais são ignoradas. */
+export async function resolvePdfs(pdfIds: string[]): Promise<{ id: string; url: string }[]> {
+  if (!pdfIds.length) return []
+  const results = await Promise.allSettled(pdfIds.map((id) => getSignedMediaUrl(id)))
+  return results
+    .map((r, i) => (r.status === 'fulfilled' ? { id: pdfIds[i], url: r.value } : null))
+    .filter((x): x is { id: string; url: string } => x !== null)
+}
+
+/** Conveniência: resolve apenas a fonte de vídeo de uma aula. */
 export async function resolveLessonVideoUrl(lesson: {
   video_origem: 'arquivo' | 'link' | ''
   video_media: string

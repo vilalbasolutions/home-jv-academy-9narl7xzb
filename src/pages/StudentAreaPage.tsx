@@ -2,6 +2,9 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Header } from '@/components/Header'
 import { FooterTrustBar } from '@/components/FooterTrustBar'
+import { useNavigate } from 'react-router-dom'
+import pb from '@/lib/pocketbase/client'
+import { PlayCircle } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
@@ -267,6 +270,35 @@ const StatCard: React.FC<{
 
 const MyCoursesTab: React.FC<{ orders: JvOrder[] }> = ({ orders }) => {
   const courses = useMemo(() => ownedCourses(orders), [orders])
+  const navigate = useNavigate()
+  const [enrolledSlugs, setEnrolledSlugs] = useState<string[]>([])
+  const [entrarSlug, setEntrarSlug] = useState<string | null>(null)
+
+  useEffect(() => {
+    let active = true
+    pb.collection('jv_enrollments')
+      .getFullList({ filter: 'status = "ativa"' })
+      .then((res) => {
+        if (active) setEnrolledSlugs(res.map((r) => String(r.get('curso_slug') ?? '')))
+      })
+      .catch(() => {
+        if (active) setEnrolledSlugs([])
+      })
+    return () => {
+      active = false
+    }
+  }, [])
+
+  const abrirSala = async (slug: string) => {
+    setEntrarSlug(slug)
+    try {
+      // Garante a matrícula ativa (idempotente) antes de abrir a sala
+      await pb.send('/backend/v1/enrollments/ensure', { method: 'POST', body: { slug } })
+    } catch {
+      /* sem pedido pago — a sala mostrará acesso negado */
+    }
+    navigate(`/curso/${slug}/aula`)
+  }
 
   if (courses.length === 0) {
     return (
@@ -309,6 +341,17 @@ const MyCoursesTab: React.FC<{ orders: JvOrder[] }> = ({ orders }) => {
             <span className="inline-flex items-center rounded-full bg-[#1E6F50]/10 border border-[#1E6F50]/30 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[#1E6F50]">
               Acesso liberado
             </span>
+            {enrolledSlugs.includes(course.slug) && (
+              <Button
+                type="button"
+                onClick={() => abrirSala(course.slug)}
+                disabled={entrarSlug === course.slug}
+                className="mt-2 bg-[#1E6F50] hover:bg-[#175A42] text-white font-semibold rounded-xl h-9 px-4 w-full sm:w-auto"
+              >
+                <PlayCircle className="mr-2 h-4 w-4" aria-hidden="true" />
+                {entrarSlug === course.slug ? 'Abrindo…' : 'Entrar na sala de aula'}
+              </Button>
+            )}
           </div>
         </li>
       ))}

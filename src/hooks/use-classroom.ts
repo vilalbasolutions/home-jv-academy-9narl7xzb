@@ -6,6 +6,7 @@ import { getPublishedCourse } from '@/services/jvCoursesService'
 /**
  * Sala de aula — carrega o curso publicado pelo slug e verifica a matrícula
  * ativa do aluno logado (coleção jv_enrollments, regra: user = @request.auth.id).
+ * Usado pela página /curso/:slug/aula/:lessonId.
  */
 export function useClassroomCourse(slug: string | undefined) {
   const [course, setCourse] = useState<JvCourseRecord | null>(null)
@@ -56,4 +57,12 @@ export function useClassroomCourse(slug: string | undefined) {
   }, [slug])
 
   return { course, enrolled, loading, error }
+}
+
+/** Lista as matrículas ativas do usuário (por slug de curso). */
+export async function listActiveEnrollmentSlugs(): Promise<string[]> {
+  const res = await pb.collection('jv_enrollments').getFullList({
+    filter: 'status = "ativa"',
+  })
+  return res.map((r) => r.get('curso_slug') as string)
 }

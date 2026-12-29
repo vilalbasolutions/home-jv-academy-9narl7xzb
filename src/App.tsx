@@ -15,6 +15,8 @@ import { AdminPage } from './pages/AdminPage'
 import { CourseEditorPage } from './pages/CourseEditorPage'
 import { CheckoutPage } from './pages/CheckoutPage'
 import { StudentAreaPage } from './pages/StudentAreaPage'
+import { ClassroomPage } from './pages/ClassroomPage'
+import { SessionKickedBanner } from './components/SessionKickedBanner'
 
 // ONLY IMPORT AND RENDER WORKING PAGES, NEVER ADD PLACEHOLDER COMPONENTS OR PAGES IN THIS FILE
 // AVOID REMOVING ANY CONTEXT PROVIDERS FROM THIS FILE (e.g. TooltipProvider, Toaster, Sonner)
@@ -24,6 +26,7 @@ const App = () => (
     <TooltipProvider>
       <Toaster />
       <Sonner />
+      <SessionKickedBanner />
       <Routes>
         <Route element={<Layout />}>
           <Route path="/" element={<Index />} />
@@ -34,6 +37,8 @@ const App = () => (
           <Route path="/admin/conteudos" element={<AdminContentsPage />} />
           <Route path="/checkout/:cursoId" element={<CheckoutPage />} />
           <Route path="/area-do-aluno" element={<StudentAreaPage />} />
+          <Route path="/curso/:slug/aula/:lessonId" element={<ClassroomPage />} />
+          <Route path="/curso/:slug/aula" element={<ClassroomPage />} />
           <Route path="/admin" element={<AdminPage />} />
           <Route path="/admin/gestao-cursos" element={<CourseEditorPage />} />
           {/* ADD ALL CUSTOM ROUTES MUST BE ADDED HERE */}

@@ -58,7 +58,7 @@ export function ClassroomDenied({
               asChild
               className="bg-[#1E6F50] hover:bg-[#175A42] text-white font-semibold rounded-xl h-11 px-6"
             >
-              <Link to="/entrar">
+              <Link to="/area-do-aluno">
                 Fazer login
                 <ArrowRight className="w-4 h-4" aria-hidden="true" />
               </Link>
@@ -79,7 +79,7 @@ export function ClassroomDenied({
                 variant="outline"
                 className="border-[#452C26] text-[#452C26] hover:bg-[#452C26]/5 font-semibold rounded-xl h-11 px-6"
               >
-                <Link to="/entrar">Já sou aluno</Link>
+                <Link to="/area-do-aluno">Já sou aluno</Link>
               </Button>
             </>
           )}
