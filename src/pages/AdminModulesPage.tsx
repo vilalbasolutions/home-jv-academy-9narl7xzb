@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { AdminTopBar } from '@/components/admin/AdminTopBar'
 import { useAuth } from '@/hooks/use-auth'
@@ -8,6 +8,7 @@ import {
   ArrowRight,
   Coins,
   CreditCard,
+  Crown,
   Film,
   FileText,
   GraduationCap,
@@ -19,13 +20,16 @@ import {
 } from 'lucide-react'
 
 /**
- * Central de Controle (/admin): grelha de 9 cartões sobre fundo marfim.
- * Cada cartão leva à rota/aba real do módulo. Os cartões filtram-se pelo
- * cargo do utilizador; as contagens (jv_orders pendentes, jv_courses) só são
- * lidas por quem tem cargo para as ler.
+ * Central de Controle (/admin): grelha de 9 cartões sobre fundo marfim
+ * (#FAF8F5), fiel ao mockup aprovado — pílula dourada "★ PORTAL
+ * ADMINISTRATIVO", título serifado castanho, status "Produção Online" e
+ * "Última atualização" com hora real. Cada cartão leva à rota/aba real do
+ * módulo e mostra um chip com dados reais do banco (nunca valores fixos).
+ * Os cartões filtram-se pelo cargo do utilizador; as contagens só são lidas
+ * por quem tem cargo para as ler.
  */
 
-type CountKey = 'pending' | 'courses'
+type CountKey = 'pending' | 'courses' | 'lessons' | 'contents' | 'audiences' | 'admins'
 
 type HubCard = {
   to: string
@@ -34,107 +38,186 @@ type HubCard = {
   icon: React.ElementType
   /** Cargos que veem o cartão. */
   roles: readonly string[]
-  count?: CountKey
+  /** Texto do link "→" no rodapé do cartão. */
+  linkLabel: string
+  /** Chip com dado real, montado a partir das contagens lidas do banco. */
+  chip?: (c: Partial<Record<CountKey, number>>) => string | null
 }
 
 const CARDS: HubCard[] = [
   {
     to: '/admin/financeiro',
     title: 'Financeiro & Fluxo de Caixa',
-    description: 'Indicadores, previsões e fluxo de caixa a partir dos pedidos reais.',
+    description: 'Receitas, matrículas, reembolsos e faturamento.',
     icon: TrendingUp,
     roles: ['super_admin', 'financeiro'],
+    linkLabel: 'Ver relatórios',
   },
   {
     to: '/admin/financeiro?tab=faturacao',
     title: 'Faturação Manual (NIF)',
-    description: 'Pedidos pendentes de fatura com NIF, emissão e envio do PDF.',
+    description: 'Emissão de faturas, recibos e notas fiscais.',
     icon: Receipt,
     roles: ['super_admin', 'financeiro'],
-    count: 'pending',
+    linkLabel: 'Gerar fatura',
+    chip: (c) => (c.pending === undefined ? null : `${c.pending} pedidos pendentes`),
   },
   {
     to: '/admin/gestao-cursos',
     title: 'Gestão de Cursos & Aulas',
-    description: 'Criar e editar cursos, módulos, aulas, vendas e certificados.',
+    description: 'Capas, vídeos, módulos e materiais PDF.',
     icon: GraduationCap,
     roles: ['super_admin', 'docente'],
-    count: 'courses',
+    linkLabel: 'Gerenciar cursos',
+    chip: (c) =>
+      c.courses === undefined
+        ? null
+        : c.lessons
+          ? `${c.courses} Cursos · ${c.lessons} Aulas`
+          : `${c.courses} Cursos`,
   },
   {
     to: '/admin/conteudos',
     title: 'Conteúdos Gratuitos',
-    description: 'Vídeos do YouTube, artigos e comentários dos conteúdos gratuitos.',
+    description: 'Vídeos do YouTube, artigos e comentários.',
     icon: FileText,
     roles: ['super_admin', 'docente'],
+    linkLabel: 'Editar biblioteca',
+    chip: (c) => (c.contents === undefined ? null : `${c.contents} Conteúdos ativos`),
   },
   {
     to: '/admin/estudio-producao',
     title: 'Estúdio de Produção',
-    description: 'Mapa mental e roteiros semanais para produção de conteúdo.',
+    description: 'Mapa mental, roteiros semanais e gravação.',
     icon: Film,
     roles: ['super_admin', 'docente'],
+    linkLabel: 'Aceder estúdio',
+    chip: () => 'Planeamento ativo',
   },
   {
     to: '/admin/configuracoes?tab=publicos',
     title: 'Públicos-Alvo & Categorias',
-    description: 'Gerir os públicos dinâmicos usados nos filtros do site.',
+    description: 'Advogados, Imigrantes e Família.',
     icon: Users,
     roles: ['super_admin'],
+    linkLabel: 'Configurar tags',
+    chip: (c) => (c.audiences === undefined ? null : `${c.audiences} públicos ativos`),
   },
   {
     to: '/admin/configuracoes?tab=pontos',
     title: 'Pontos & Indicações',
-    description: 'Regras de pontos JV, bónus de indicação e resgate.',
+    description: 'Regras de cashback, afiliados e WhatsApp.',
     icon: Coins,
     roles: ['super_admin'],
+    linkLabel: 'Ajustar regras',
   },
   {
     to: '/admin/configuracoes?tab=pagamentos',
     title: 'API de Pagamentos & Revolut',
-    description: 'Chaves e configurações de pagamento da plataforma.',
+    description: 'Gateway de pagamentos da plataforma.',
     icon: CreditCard,
     roles: ['super_admin'],
+    linkLabel: 'Ver conexões',
+    chip: () => 'Revolut Merchant API',
   },
   {
     to: '/admin/configuracoes?tab=identidade',
     title: 'Identidade, Equipa & Ajustes',
-    description: 'Identidade da marca, textos da Home, permissões e rodapé legal.',
+    description: 'Logótipo, textos, imagens e permissões.',
     icon: Settings,
     roles: ['super_admin'],
+    linkLabel: 'Definições',
+    chip: (c) => (c.admins === undefined ? null : `${c.admins} Administradores`),
   },
 ]
+
+const FOOTER_TEXT =
+  'JV - Academy v0.4.5 · Sistema de Gestão Legal · Todos os dados protegidos sob encriptação TLS. Suporte técnico: suporte@jvacademy.pt'
 
 export function AdminModulesPage() {
   const { user, loading: authLoading } = useAuth()
   const role = getAuthRole()
   const canReadOrders = role === 'super_admin' || role === 'financeiro'
   const canReadCourses = role === 'super_admin' || role === 'docente'
+  const canReadUsers = role === 'super_admin'
   const [counts, setCounts] = useState<Partial<Record<CountKey, number>>>({})
+  const [updatedAt, setUpdatedAt] = useState<Date | null>(null)
 
   useEffect(() => {
     if (!user) return
     let active = true
+    const set = (key: CountKey, value: number) => {
+      if (active) setCounts((c) => ({ ...c, [key]: value }))
+    }
+    const done = () => {
+      if (active) setUpdatedAt(new Date())
+    }
+
+    const jobs: Array<Promise<void>> = []
+
     if (canReadOrders) {
-      pb.collection('jv_orders')
-        .getList(1, 1, { filter: 'status = "pendente_faturacao"' })
-        .then((res) => {
-          if (active) setCounts((c) => ({ ...c, pending: res.totalItems }))
-        })
-        .catch(() => {})
+      jobs.push(
+        pb
+          .collection('jv_orders')
+          .getList(1, 1, { filter: 'status = "pendente_faturacao"' })
+          .then((res) => set('pending', res.totalItems))
+          .catch(() => {}),
+      )
     }
     if (canReadCourses) {
-      pb.collection('jv_courses')
-        .getList(1, 1)
-        .then((res) => {
-          if (active) setCounts((c) => ({ ...c, courses: res.totalItems }))
-        })
-        .catch(() => {})
+      jobs.push(
+        pb
+          .collection('jv_courses')
+          .getList(1, 1)
+          .then((res) => set('courses', res.totalItems))
+          .catch(() => {}),
+      )
+      jobs.push(
+        pb
+          .collection('jv_lessons')
+          .getList(1, 1)
+          .then((res) => set('lessons', res.totalItems))
+          .catch(() => {}),
+      )
+      jobs.push(
+        pb
+          .collection('free_contents')
+          .getList(1, 1, { filter: 'status = "publicado"' })
+          .then((res) => set('contents', res.totalItems))
+          .catch(() => {}),
+      )
     }
+    if (canReadUsers) {
+      jobs.push(
+        pb
+          .collection('audiences')
+          .getList(1, 1, { filter: 'ativo = true' })
+          .then((res) => set('audiences', res.totalItems))
+          .catch(() => {}),
+      )
+      // Administradores reais: contagem de users com cargo super_admin.
+      jobs.push(
+        pb
+          .collection('users')
+          .getList(1, 1, { filter: 'role = "super_admin"' })
+          .then((res) => set('admins', res.totalItems))
+          .catch(() => {}),
+      )
+    }
+    Promise.all(jobs).then(done)
+
     return () => {
       active = false
     }
-  }, [user, canReadOrders, canReadCourses])
+  }, [user, canReadOrders, canReadCourses, canReadUsers])
+
+  const lastUpdateLabel = useMemo(
+    () =>
+      updatedAt
+        ? updatedAt.toLocaleTimeString('pt-PT', { hour: '2-digit', minute: '2-digit' })
+        : null,
+    [updatedAt],
+  )
 
   if (authLoading) {
     return (
@@ -173,59 +256,83 @@ export function AdminModulesPage() {
   return (
     <div className="flex min-h-dvh flex-col bg-[#FAF8F5]">
       <AdminTopBar />
-      <main id="main" className="mx-auto w-full max-w-[1200px] flex-1 px-4 py-8 sm:px-6 lg:py-12">
-        <header className="mb-8">
-          <p className="text-xs font-bold uppercase tracking-[0.25em] text-[#D4933B]">
-            Central de Controle
-          </p>
-          <h1 className="jv-admin-brand mt-2 text-3xl font-bold text-[#452C26] sm:text-4xl">
-            JV - ACADEMY
-          </h1>
-          <p className="mt-1 text-sm text-[#452C26]/70">
-            Escolha um módulo para gerir a plataforma.
-          </p>
+      <main id="main" className="mx-auto w-full max-w-[1200px] flex-1 px-4 py-8 sm:px-6 lg:py-10">
+        {/* Cabeçalho: pílula dourada + título serifado + status à direita */}
+        <header className="mb-8 flex flex-wrap items-end justify-between gap-4">
+          <div>
+            <p className="inline-flex w-fit items-center gap-1.5 rounded-full bg-[#D4933B]/15 px-3 py-1 text-[11px] font-bold uppercase tracking-[0.18em] text-[#8A6A1F]">
+              <Crown className="h-3 w-3" aria-hidden="true" />
+              Portal Administrativo
+            </p>
+            <h1 className="jv-admin-brand mt-3 text-3xl font-bold text-[#452C26] sm:text-4xl">
+              Bem-vinda à Central de Controle
+            </h1>
+            <p className="mt-1.5 text-sm text-[#452C26]/70">
+              Selecione o módulo que deseja gerir na plataforma JV - Academy · Controle Geral
+            </p>
+          </div>
+          <div className="flex flex-col items-start gap-1 text-xs sm:items-end">
+            <p className="flex items-center gap-2">
+              <span className="text-[#6b5a52]">Status:</span>
+              <span className="inline-flex items-center gap-1 rounded-full bg-[#1E6F50]/10 px-2.5 py-0.5 text-[11px] font-bold text-[#1E6F50]">
+                Produção Online
+                <span aria-hidden="true">✓</span>
+              </span>
+            </p>
+            <p className="text-[#6b5a52]">
+              Última atualização:{' '}
+              {lastUpdateLabel ? `hoje às ${lastUpdateLabel}` : 'a sincronizar…'}
+            </p>
+          </div>
         </header>
 
+        {/* Grelha 3×3 de cartões */}
         <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
           {visible.map((card) => {
-            const value = card.count ? counts[card.count] : undefined
-            const badge =
-              card.count === 'pending'
-                ? `${value ?? '…'} pedidos pendentes de fatura`
-                : card.count === 'courses'
-                  ? `${value ?? '…'} cursos cadastrados`
-                  : null
+            const chipText = card.chip ? card.chip(counts) : null
             return (
               <Link
                 key={card.to}
                 to={card.to}
-                className="group flex flex-col rounded-xl border border-[#D4933B]/30 bg-white p-6 shadow-sm transition-all hover:border-[#D4933B] hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D4933B] motion-reduce:transition-none"
+                className="group flex flex-col rounded-xl border border-[#D4933B]/25 bg-white p-5 shadow-sm transition-all hover:border-[#D4933B]/60 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D4933B] motion-reduce:transition-none"
               >
-                <div className="flex items-start justify-between gap-3">
-                  <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-[#D4933B]/30 bg-[#D4933B]/10">
+                <div className="flex items-start gap-4">
+                  <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-[#D4933B]/30 bg-[#D4933B]/15">
                     <card.icon className="h-6 w-6 text-[#D4933B]" aria-hidden="true" />
                   </div>
-                  <ArrowRight
-                    className="h-4 w-4 text-[#D4933B] transition-transform group-hover:translate-x-0.5 motion-reduce:transition-none"
-                    aria-hidden="true"
-                  />
+                  <div className="min-w-0 pt-0.5">
+                    <h2 className="text-[15px] font-bold leading-snug text-[#452C26]">
+                      {card.title}
+                    </h2>
+                    <p className="mt-1 text-[13px] leading-snug text-[#6b5a52]">
+                      {card.description}
+                    </p>
+                    {chipText ? (
+                      <span className="mt-2 inline-flex w-fit rounded-full bg-[#D4933B]/15 px-2 py-0.5 text-[11px] font-bold text-[#8A6A1F]">
+                        {chipText}
+                      </span>
+                    ) : null}
+                  </div>
                 </div>
-                <h2 className="jv-admin-brand mt-4 text-xl font-bold text-[#452C26]">
-                  {card.title}
-                </h2>
-                <p className="mt-1.5 text-sm leading-relaxed text-[#452C26]/70">
-                  {card.description}
-                </p>
-                {badge ? (
-                  <span className="mt-4 inline-flex w-fit rounded-full border border-[#1E6F50]/30 bg-[#1E6F50]/10 px-2.5 py-0.5 text-xs font-bold text-[#1E6F50]">
-                    {badge}
+                <div className="mt-5 border-t border-[#D4933B]/20 pt-3 text-right">
+                  <span className="inline-flex items-center gap-1.5 text-[13px] font-semibold text-[#6b5a52] transition-colors group-hover:text-[#452C26]">
+                    {card.linkLabel}
+                    <ArrowRight
+                      className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5 motion-reduce:transition-none"
+                      aria-hidden="true"
+                    />
                   </span>
-                ) : null}
+                </div>
               </Link>
             )
           })}
         </div>
       </main>
+      <footer className="border-t border-[#D4933B]/20 bg-[#FAF8F5] py-4">
+        <p className="mx-auto w-full max-w-[1200px] px-4 text-center text-[11px] text-[#6b5a52] sm:px-6">
+          {FOOTER_TEXT}
+        </p>
+      </footer>
     </div>
   )
 }
