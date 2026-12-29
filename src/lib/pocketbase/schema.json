@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-29T21:04:38.520Z",
+  "generatedAt": "2026-12-29T21:53:38.659Z",
   "collections": [
     {
       "name": "users",
@@ -445,7 +445,7 @@
           "type": "select",
           "required": true,
           "system": false,
-          "selectValues": ["pendente_faturacao", "fatura_emitida"]
+          "selectValues": ["pendente_faturacao", "fatura_emitida", "pending_payment", "paid"]
         },
         {
           "name": "customer_name",
@@ -512,6 +512,24 @@
         {
           "name": "referral_code",
           "type": "text",
+          "required": false,
+          "system": false
+        },
+        {
+          "name": "revolut_order_id",
+          "type": "text",
+          "required": false,
+          "system": false
+        },
+        {
+          "name": "checkout_token",
+          "type": "text",
+          "required": false,
+          "system": false
+        },
+        {
+          "name": "checkout_url",
+          "type": "url",
           "required": false,
           "system": false
         }
