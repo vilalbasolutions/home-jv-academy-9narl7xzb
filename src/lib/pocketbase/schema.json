@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-29T17:52:27.014Z",
+  "generatedAt": "2026-12-29T18:10:02.799Z",
   "collections": [
     {
       "name": "users",
@@ -29,14 +29,19 @@
           "type": "autodate",
           "required": false,
           "system": false,
-          "autodateTriggers": ["onCreate"]
+          "autodateTriggers": [
+            "onCreate"
+          ]
         },
         {
           "name": "updated",
           "type": "autodate",
           "required": false,
           "system": false,
-          "autodateTriggers": ["onCreate", "onUpdate"]
+          "autodateTriggers": [
+            "onCreate",
+            "onUpdate"
+          ]
         },
         {
           "name": "session_token",
@@ -49,7 +54,12 @@
           "type": "select",
           "required": false,
           "system": false,
-          "selectValues": ["super_admin", "financeiro", "docente", "aluno"]
+          "selectValues": [
+            "super_admin",
+            "financeiro",
+            "docente",
+            "aluno"
+          ]
         },
         {
           "name": "requires_password_change",
@@ -91,17 +101,24 @@
           "type": "autodate",
           "required": false,
           "system": false,
-          "autodateTriggers": ["onCreate"]
+          "autodateTriggers": [
+            "onCreate"
+          ]
         },
         {
           "name": "updated",
           "type": "autodate",
           "required": false,
           "system": false,
-          "autodateTriggers": ["onCreate", "onUpdate"]
+          "autodateTriggers": [
+            "onCreate",
+            "onUpdate"
+          ]
         }
       ],
-      "indexes": ["CREATE UNIQUE INDEX idx_course_videos_slug ON course_videos (slug)"]
+      "indexes": [
+        "CREATE UNIQUE INDEX idx_course_videos_slug ON course_videos (slug)"
+      ]
     },
     {
       "name": "free_contents",
@@ -131,7 +148,11 @@
           "type": "select",
           "required": true,
           "system": false,
-          "selectValues": ["advogados", "imigrantes", "familia-maes"]
+          "selectValues": [
+            "advogados",
+            "imigrantes",
+            "familia-maes"
+          ]
         },
         {
           "name": "youtube_url",
@@ -162,21 +183,29 @@
           "type": "select",
           "required": false,
           "system": false,
-          "selectValues": ["rascunho", "publicado"]
+          "selectValues": [
+            "rascunho",
+            "publicado"
+          ]
         },
         {
           "name": "created",
           "type": "autodate",
           "required": false,
           "system": false,
-          "autodateTriggers": ["onCreate"]
+          "autodateTriggers": [
+            "onCreate"
+          ]
         },
         {
           "name": "updated",
           "type": "autodate",
           "required": false,
           "system": false,
-          "autodateTriggers": ["onCreate", "onUpdate"]
+          "autodateTriggers": [
+            "onCreate",
+            "onUpdate"
+          ]
         }
       ],
       "indexes": [
@@ -232,17 +261,24 @@
           "type": "autodate",
           "required": false,
           "system": false,
-          "autodateTriggers": ["onCreate"]
+          "autodateTriggers": [
+            "onCreate"
+          ]
         },
         {
           "name": "updated",
           "type": "autodate",
           "required": false,
           "system": false,
-          "autodateTriggers": ["onCreate", "onUpdate"]
+          "autodateTriggers": [
+            "onCreate",
+            "onUpdate"
+          ]
         }
       ],
-      "indexes": ["CREATE INDEX idx_content_comments_content ON content_comments (content)"]
+      "indexes": [
+        "CREATE INDEX idx_content_comments_content ON content_comments (content)"
+      ]
     },
     {
       "name": "jv_accounts",
@@ -297,14 +333,19 @@
           "type": "autodate",
           "required": false,
           "system": false,
-          "autodateTriggers": ["onCreate"]
+          "autodateTriggers": [
+            "onCreate"
+          ]
         },
         {
           "name": "updated",
           "type": "autodate",
           "required": false,
           "system": false,
-          "autodateTriggers": ["onCreate", "onUpdate"]
+          "autodateTriggers": [
+            "onCreate",
+            "onUpdate"
+          ]
         },
         {
           "name": "referral_code",
@@ -380,17 +421,24 @@
           "type": "autodate",
           "required": false,
           "system": false,
-          "autodateTriggers": ["onCreate"]
+          "autodateTriggers": [
+            "onCreate"
+          ]
         },
         {
           "name": "updated",
           "type": "autodate",
           "required": false,
           "system": false,
-          "autodateTriggers": ["onCreate", "onUpdate"]
+          "autodateTriggers": [
+            "onCreate",
+            "onUpdate"
+          ]
         }
       ],
-      "indexes": ["CREATE INDEX idx_jv_ledger_user ON jv_points_ledger (user, created DESC)"]
+      "indexes": [
+        "CREATE INDEX idx_jv_ledger_user ON jv_points_ledger (user, created DESC)"
+      ]
     },
     {
       "name": "jv_orders",
@@ -445,7 +493,10 @@
           "type": "select",
           "required": true,
           "system": false,
-          "selectValues": ["pendente_faturacao", "fatura_emitida"]
+          "selectValues": [
+            "pendente_faturacao",
+            "fatura_emitida"
+          ]
         },
         {
           "name": "customer_name",
@@ -488,14 +539,19 @@
           "type": "autodate",
           "required": false,
           "system": false,
-          "autodateTriggers": ["onCreate"]
+          "autodateTriggers": [
+            "onCreate"
+          ]
         },
         {
           "name": "updated",
           "type": "autodate",
           "required": false,
           "system": false,
-          "autodateTriggers": ["onCreate", "onUpdate"]
+          "autodateTriggers": [
+            "onCreate",
+            "onUpdate"
+          ]
         },
         {
           "name": "invoice_pdf",
@@ -561,17 +617,24 @@
           "type": "autodate",
           "required": false,
           "system": false,
-          "autodateTriggers": ["onCreate"]
+          "autodateTriggers": [
+            "onCreate"
+          ]
         },
         {
           "name": "updated",
           "type": "autodate",
           "required": false,
           "system": false,
-          "autodateTriggers": ["onCreate", "onUpdate"]
+          "autodateTriggers": [
+            "onCreate",
+            "onUpdate"
+          ]
         }
       ],
-      "indexes": ["CREATE UNIQUE INDEX idx_audiences_slug ON audiences (slug)"]
+      "indexes": [
+        "CREATE UNIQUE INDEX idx_audiences_slug ON audiences (slug)"
+      ]
     },
     {
       "name": "jv_courses",
@@ -614,7 +677,10 @@
           "type": "select",
           "required": false,
           "system": false,
-          "selectValues": ["Formação Completa", "Guia Rápido"]
+          "selectValues": [
+            "Formação Completa",
+            "Guia Rápido"
+          ]
         },
         {
           "name": "preco_eur",
@@ -699,17 +765,24 @@
           "type": "autodate",
           "required": false,
           "system": false,
-          "autodateTriggers": ["onCreate"]
+          "autodateTriggers": [
+            "onCreate"
+          ]
         },
         {
           "name": "updated",
           "type": "autodate",
           "required": false,
           "system": false,
-          "autodateTriggers": ["onCreate", "onUpdate"]
+          "autodateTriggers": [
+            "onCreate",
+            "onUpdate"
+          ]
         }
       ],
-      "indexes": ["CREATE UNIQUE INDEX idx_jv_courses_slug ON jv_courses (slug)"]
+      "indexes": [
+        "CREATE UNIQUE INDEX idx_jv_courses_slug ON jv_courses (slug)"
+      ]
     },
     {
       "name": "jv_modules",
@@ -746,10 +819,14 @@
           "type": "autodate",
           "required": false,
           "system": false,
-          "autodateTriggers": ["onCreate"]
+          "autodateTriggers": [
+            "onCreate"
+          ]
         }
       ],
-      "indexes": ["CREATE INDEX idx_jv_modules_curso ON jv_modules (curso, ordem)"]
+      "indexes": [
+        "CREATE INDEX idx_jv_modules_curso ON jv_modules (curso, ordem)"
+      ]
     },
     {
       "name": "jv_media",
@@ -780,7 +857,10 @@
           "type": "select",
           "required": false,
           "system": false,
-          "selectValues": ["video", "pdf"]
+          "selectValues": [
+            "video",
+            "pdf"
+          ]
         },
         {
           "name": "arquivo",
@@ -799,7 +879,9 @@
           "type": "autodate",
           "required": false,
           "system": false,
-          "autodateTriggers": ["onCreate"]
+          "autodateTriggers": [
+            "onCreate"
+          ]
         }
       ],
       "indexes": []
@@ -839,7 +921,10 @@
           "type": "select",
           "required": false,
           "system": false,
-          "selectValues": ["arquivo", "link"]
+          "selectValues": [
+            "arquivo",
+            "link"
+          ]
         },
         {
           "name": "video_media",
@@ -872,10 +957,14 @@
           "type": "autodate",
           "required": false,
           "system": false,
-          "autodateTriggers": ["onCreate"]
+          "autodateTriggers": [
+            "onCreate"
+          ]
         }
       ],
-      "indexes": ["CREATE INDEX idx_jv_lessons_modulo ON jv_lessons (modulo, ordem)"]
+      "indexes": [
+        "CREATE INDEX idx_jv_lessons_modulo ON jv_lessons (modulo, ordem)"
+      ]
     },
     {
       "name": "jv_enrollments",
@@ -913,7 +1002,10 @@
           "type": "select",
           "required": false,
           "system": false,
-          "selectValues": ["ativa", "cancelada"]
+          "selectValues": [
+            "ativa",
+            "cancelada"
+          ]
         },
         {
           "name": "progresso",
@@ -932,17 +1024,24 @@
           "type": "autodate",
           "required": false,
           "system": false,
-          "autodateTriggers": ["onCreate"]
+          "autodateTriggers": [
+            "onCreate"
+          ]
         },
         {
           "name": "updated",
           "type": "autodate",
           "required": false,
           "system": false,
-          "autodateTriggers": ["onCreate", "onUpdate"]
+          "autodateTriggers": [
+            "onCreate",
+            "onUpdate"
+          ]
         }
       ],
-      "indexes": ["CREATE UNIQUE INDEX idx_jv_enroll_user_curso ON jv_enrollments (user, curso)"]
+      "indexes": [
+        "CREATE UNIQUE INDEX idx_jv_enroll_user_curso ON jv_enrollments (user, curso)"
+      ]
     },
     {
       "name": "jv_financial_entries",
@@ -960,7 +1059,10 @@
           "type": "select",
           "required": true,
           "system": false,
-          "selectValues": ["income", "expense"]
+          "selectValues": [
+            "income",
+            "expense"
+          ]
         },
         {
           "name": "description",
@@ -999,28 +1101,39 @@
           "type": "select",
           "required": true,
           "system": false,
-          "selectValues": ["once", "monthly"]
+          "selectValues": [
+            "once",
+            "monthly"
+          ]
         },
         {
           "name": "status",
           "type": "select",
           "required": true,
           "system": false,
-          "selectValues": ["paid", "pending"]
+          "selectValues": [
+            "paid",
+            "pending"
+          ]
         },
         {
           "name": "created",
           "type": "autodate",
           "required": false,
           "system": false,
-          "autodateTriggers": ["onCreate"]
+          "autodateTriggers": [
+            "onCreate"
+          ]
         },
         {
           "name": "updated",
           "type": "autodate",
           "required": false,
           "system": false,
-          "autodateTriggers": ["onCreate", "onUpdate"]
+          "autodateTriggers": [
+            "onCreate",
+            "onUpdate"
+          ]
         }
       ],
       "indexes": [
@@ -1175,14 +1288,19 @@
           "type": "autodate",
           "required": false,
           "system": false,
-          "autodateTriggers": ["onCreate"]
+          "autodateTriggers": [
+            "onCreate"
+          ]
         },
         {
           "name": "updated",
           "type": "autodate",
           "required": false,
           "system": false,
-          "autodateTriggers": ["onCreate", "onUpdate"]
+          "autodateTriggers": [
+            "onCreate",
+            "onUpdate"
+          ]
         },
         {
           "name": "pointsPer100PtsEur",
@@ -1257,14 +1375,20 @@
           "type": "select",
           "required": true,
           "system": false,
-          "selectValues": ["sandbox", "revolut"]
+          "selectValues": [
+            "sandbox",
+            "revolut"
+          ]
         },
         {
           "name": "environmentMode",
           "type": "select",
           "required": true,
           "system": false,
-          "selectValues": ["test", "live"]
+          "selectValues": [
+            "test",
+            "live"
+          ]
         },
         {
           "name": "revolutPublicKey",
@@ -1289,14 +1413,19 @@
           "type": "autodate",
           "required": false,
           "system": false,
-          "autodateTriggers": ["onCreate"]
+          "autodateTriggers": [
+            "onCreate"
+          ]
         },
         {
           "name": "updated",
           "type": "autodate",
           "required": false,
           "system": false,
-          "autodateTriggers": ["onCreate", "onUpdate"]
+          "autodateTriggers": [
+            "onCreate",
+            "onUpdate"
+          ]
         }
       ],
       "indexes": []
