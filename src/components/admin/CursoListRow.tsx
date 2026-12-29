@@ -2,7 +2,7 @@ import { Loader2, Trash2 } from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import type { JvCourseRecord } from '@/services/jvCoursesService'
-import { pb } from '@/lib/pocketbase/client'
+import { pb } from '@/lib/pocketbase/files'
 
 /** Linha da lista de cursos (coluna esquerda): miniatura 16:9 + preço + estado. */
 export function CursoListRow({
@@ -27,6 +27,7 @@ export function CursoListRow({
   return (
     <li>
       <div
+        data-course-row={course.id}
         className={`rounded-xl border p-3 transition-colors ${
           selected
             ? 'border-[#D4933B] bg-[#D4933B]/10 ring-1 ring-[#D4933B]/40'

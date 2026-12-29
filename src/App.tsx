@@ -12,6 +12,7 @@ import { FreeContentsPage } from './pages/FreeContentsPage'
 import { ContentDetailPage } from './pages/ContentDetailPage'
 import { AdminContentsPage } from './pages/AdminContentsPage'
 import { AdminPage } from './pages/AdminPage'
+import { CourseEditorPage } from './pages/CourseEditorPage'
 import { CheckoutPage } from './pages/CheckoutPage'
 import { StudentAreaPage } from './pages/StudentAreaPage'
 
@@ -34,6 +35,7 @@ const App = () => (
           <Route path="/checkout/:cursoId" element={<CheckoutPage />} />
           <Route path="/area-do-aluno" element={<StudentAreaPage />} />
           <Route path="/admin" element={<AdminPage />} />
+          <Route path="/admin/gestao-cursos" element={<CourseEditorPage />} />
           {/* ADD ALL CUSTOM ROUTES MUST BE ADDED HERE */}
         </Route>
         <Route path="*" element={<NotFound />} />

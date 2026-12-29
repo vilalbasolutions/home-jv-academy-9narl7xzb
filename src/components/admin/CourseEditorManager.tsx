@@ -22,6 +22,8 @@ export function CourseEditorManager() {
   const [selectedId, setSelectedId] = useState<string | null>(null)
   const [deleting, setDeleting] = useState(false)
   const topRef = useRef<HTMLDivElement>(null)
+  const listRef = useRef<HTMLUListElement>(null)
+  const [rowDeletingId, setRowDeletingId] = useState<string | null>(null)
 
   const reload = async () => {
     const [cursos, publicos] = await Promise.all([listAllCourses(), listAudiences()])
@@ -73,7 +75,34 @@ export function CourseEditorManager() {
 
   const handleSaved = async () => {
     await reload()
-    if (form.id) setSelectedId(form.id)
+    if (form.id) {
+      setSelectedId(form.id)
+      // Traz a linha do curso salvo à vista na lista da esquerda
+      requestAnimationFrame(() => {
+        listRef.current
+          ?.querySelector(`[data-course-row="${form.id}"]`)
+          ?.scrollIntoView({ block: 'nearest', behavior: 'smooth' })
+      })
+    }
+  }
+
+  const handleRowDelete = async (record: JvCourseRecord) => {
+    if (!window.confirm(`Excluir definitivamente “${record.titulo}” e todas as suas aulas?`)) return
+    setRowDeletingId(record.id)
+    try {
+      await deleteCourse(record.id)
+      toast({ title: 'Curso excluído', description: `“${record.titulo}” foi removido.` })
+      if (selectedId === record.id) newCourse()
+      await reload()
+    } catch {
+      toast({
+        title: 'Erro ao excluir',
+        description: 'O curso não foi removido. Tente novamente.',
+        variant: 'destructive',
+      })
+    } finally {
+      setRowDeletingId(null)
+    }
   }
 
   if (courses === null) {
@@ -101,9 +130,11 @@ export function CourseEditorManager() {
             {courses.map((c) => (
               <li key={c.id}>
                 <CursoListRow
-                  record={c}
+                  course={c}
                   selected={c.id === selectedId}
                   onSelect={() => selectCourse(c)}
+                  onDelete={() => handleRowDelete(c)}
+                  deleting={rowDeletingId === c.id}
                 />
               </li>
             ))}

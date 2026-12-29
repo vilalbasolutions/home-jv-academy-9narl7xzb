@@ -5,6 +5,7 @@ import { FooterTrustBar } from '@/components/FooterTrustBar'
 import { AdminContentsPage } from '@/pages/AdminContentsPage'
 import { InvoicingTab } from '@/components/admin/InvoicingTab'
 import { AudiencesManager } from '@/components/admin/AudiencesManager'
+import { useNavigate } from 'react-router-dom'
 import { Button } from '@/components/ui/button'
 import { COURSES_DATA } from '@/data/courses'
 import { BellRing, BookOpen, Megaphone, Settings, Star } from 'lucide-react'
@@ -29,42 +30,54 @@ const TAB_LABELS: Record<AdminTab, string> = {
 
 /* ─── Aba: Gerir Cursos ────────────────────────────────────────────────── */
 
-const CoursesTab: React.FC = () => (
-  <section aria-labelledby="cursos-heading" className="space-y-4">
-    <h2 id="cursos-heading" className="font-serif text-xl font-bold text-coffee">
-      Cursos publicados
-    </h2>
-    <p className="max-w-2xl text-sm text-lead-muted">
-      O catálogo de formações é mantido no ficheiro de conteúdo oficial (
-      <code className="rounded bg-ivory-darker px-1">src/data/courses-data.ts</code>), aprovado pela
-      Dra. Jacqueline. Abaixo, a lista do que está publicado:
-    </p>
-    <ul className="grid grid-cols-1 gap-3 md:grid-cols-2">
-      {COURSES_DATA.map((course) => (
-        <li
-          key={course.slug}
-          className="flex items-center justify-between gap-3 rounded-xl border border-coffee/10 bg-white px-4 py-3"
-        >
-          <div className="min-w-0">
-            <p className="truncate text-sm font-semibold text-coffee">{course.title}</p>
-            <p className="text-xs text-lead-muted">
-              {course.hours}h · {course.level} ·{' '}
-              {course.price.toLocaleString('pt-PT', { style: 'currency', currency: 'EUR' })}
-            </p>
-          </div>
-          <Button
-            asChild
-            size="sm"
-            variant="outline"
-            className="shrink-0 rounded-lg border-gold text-gold-hover hover:bg-gold/10"
-          >
-            <Link to={`/curso/${course.slug}`}>Ver página</Link>
-          </Button>
-        </li>
-      ))}
-    </ul>
-  </section>
-)
+const CoursesTab: React.FC = () => {
+  const navigate = useNavigate()
+  return (
+    <div className="space-y-5">
+      <Button
+        type="button"
+        onClick={() => navigate('/admin/gestao-cursos')}
+        className="bg-[#D4933B] hover:bg-[#C2822F] text-white h-11"
+      >
+        Abrir Gestão de Cursos (Editor Completo)
+      </Button>
+      <section aria-labelledby="cursos-heading" className="space-y-4">
+        <h2 id="cursos-heading" className="font-serif text-xl font-bold text-coffee">
+          Cursos publicados
+        </h2>
+        <p className="max-w-2xl text-sm text-lead-muted">
+          O catálogo de formações é mantido no ficheiro de conteúdo oficial (
+          <code className="rounded bg-ivory-darker px-1">src/data/courses-data.ts</code>), aprovado
+          pela Dra. Jacqueline. Abaixo, a lista do que está publicado:
+        </p>
+        <ul className="grid grid-cols-1 gap-3 md:grid-cols-2">
+          {COURSES_DATA.map((course) => (
+            <li
+              key={course.slug}
+              className="flex items-center justify-between gap-3 rounded-xl border border-coffee/10 bg-white px-4 py-3"
+            >
+              <div className="min-w-0">
+                <p className="truncate text-sm font-semibold text-coffee">{course.title}</p>
+                <p className="text-xs text-lead-muted">
+                  {course.hours}h · {course.level} ·{' '}
+                  {course.price.toLocaleString('pt-PT', { style: 'currency', currency: 'EUR' })}
+                </p>
+              </div>
+              <Button
+                asChild
+                size="sm"
+                variant="outline"
+                className="shrink-0 rounded-lg border-gold text-gold-hover hover:bg-gold/10"
+              >
+                <Link to={`/curso/${course.slug}`}>Ver página</Link>
+              </Button>
+            </li>
+          ))}
+        </ul>
+      </section>
+    </div>
+  )
+}
 
 /* ─── Aba: Moderar Avaliações ──────────────────────────────────────────── */
 
