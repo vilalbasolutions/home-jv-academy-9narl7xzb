@@ -20,6 +20,9 @@ export interface JvCourseRecord {
   slug: string
   capa: string
   capaUrl?: string | null
+  video_intro?: string
+  video_intro_titulo?: string
+  video_intro_url?: string
   publicos: string[]
   formato: JvCourseFormat
   preco_eur: number

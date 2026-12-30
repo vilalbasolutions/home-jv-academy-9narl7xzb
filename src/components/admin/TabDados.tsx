@@ -129,6 +129,64 @@ export function TabDados({
         </div>
       </fieldset>
 
+      {/* Vídeo curto de introdução — ficheiro hospedado no Skip, público */}
+      <fieldset className="space-y-2">
+        <legend className="text-sm font-semibold text-[#452C26]">
+          Vídeo de introdução do curso (3 min, no Skip)
+        </legend>
+        <p className="text-xs text-[#452C26]/60">
+          Aparece na página pública do curso, antes do programa: o aluno vê o que a formação resolve
+          antes de comprar. MP4 ou WEBM até 500 MB; o envio acontece ao gravar.
+        </p>
+        <input
+          id="video-intro-upload"
+          type="file"
+          accept="video/mp4,video/webm"
+          className="block w-full cursor-pointer text-xs text-[#452C26]/70 file:mr-3 file:cursor-pointer file:rounded-lg file:border-0 file:bg-[#452C26]/5 file:px-3 file:py-2 file:text-xs file:font-semibold file:text-[#452C26] hover:file:bg-[#452C26]/10"
+          onChange={(e) => {
+            const file = e.target.files?.[0] ?? null
+            onChange({ videoIntroFile: file, videoIntroFileId: '' })
+            e.target.value = ''
+          }}
+        />
+        {form.videoIntroFile ? (
+          <p className="text-xs font-medium text-[#1E6F50]">
+            Selecionado: {form.videoIntroFile.name}
+          </p>
+        ) : form.videoIntroFileId ? (
+          <p className="text-xs text-[#452C26]/60">
+            Já existe um vídeo de introdução gravado para este curso.
+          </p>
+        ) : null}
+        <div className="space-y-1.5">
+          <Label htmlFor="curso-video-intro-titulo" className="text-[#452C26]">
+            Título mostrado por baixo do player
+          </Label>
+          <Input
+            id="curso-video-intro-titulo"
+            autoComplete="off"
+            value={form.videoIntroTitulo}
+            onChange={(e) => onChange({ videoIntroTitulo: e.target.value })}
+            placeholder="O que esta formação resolve — em três minutos"
+          />
+        </div>
+        <div className="space-y-1.5">
+          <Label htmlFor="curso-video-intro-url" className="text-[#452C26]">
+            Alternativa: link do vídeo de introdução
+          </Label>
+          <Input
+            id="curso-video-intro-url"
+            type="url"
+            inputMode="url"
+            autoComplete="off"
+            value={form.videoIntroUrl}
+            onChange={(e) => onChange({ videoIntroUrl: e.target.value })}
+            placeholder="https://youtube.com/watch?v=…"
+          />
+          <p className="text-xs text-[#452C26]/60">O ficheiro tem prioridade sobre o link.</p>
+        </div>
+      </fieldset>
+
       {/* Dados principais */}
       <div className="grid gap-4 sm:grid-cols-2">
         <div className="space-y-1.5 sm:col-span-2">

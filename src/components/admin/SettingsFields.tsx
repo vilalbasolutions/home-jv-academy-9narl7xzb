@@ -80,7 +80,77 @@ export const SettingsTextarea: React.FC<{
   </div>
 )
 
-/** Upload de imagem com miniatura do ficheiro já guardado (quando existir). */
+/** Upload de vídeo com pré-visualização: ficheiro hospedado no Skip. */
+export const SettingsVideoUpload: React.FC<{
+  id: string
+  label: string
+  currentFilename: string
+  recordId: string
+  onPick: (file: File | null) => void
+  hint?: string
+}> = ({ id, label, currentFilename, recordId, onPick, hint }) => {
+  const existingUrl = useMemo(
+    () => jvSettingsFileUrl(recordId, currentFilename),
+    [recordId, currentFilename],
+  )
+  const [picked, setPicked] = useState<{ name: string; url: string } | null>(null)
+
+  return (
+    <div className="space-y-1.5">
+      <Label htmlFor={id} className="text-sm font-semibold text-[#452C26]">
+        {label}
+      </Label>
+      <input
+        id={id}
+        type="file"
+        accept="video/mp4,video/webm"
+        className="block w-full cursor-pointer text-xs text-[#452C26]/70 file:mr-3 file:cursor-pointer file:rounded-lg file:border-0 file:bg-[#452C26]/5 file:px-3 file:py-2 file:text-xs file:font-semibold file:text-[#452C26] hover:file:bg-[#452C26]/10"
+        onChange={(e) => {
+          const file = e.target.files?.[0] ?? null
+          if (picked) URL.revokeObjectURL(picked.url)
+          setPicked(file ? { name: file.name, url: URL.createObjectURL(file) } : null)
+          onPick(file)
+        }}
+      />
+      <div className="w-full max-w-md aspect-video overflow-hidden rounded-xl border border-[#452C26]/15 bg-[#1E120F]">
+        {picked ? (
+          <video
+            src={picked.url}
+            controls
+            preload="metadata"
+            className="h-full w-full object-contain"
+            aria-label={`Pré-visualização de ${label}`}
+          >
+            O seu navegador não suporta a reprodução de vídeo.
+          </video>
+        ) : existingUrl ? (
+          <video
+            src={existingUrl}
+            controls
+            preload="metadata"
+            className="h-full w-full object-contain"
+            aria-label={`Vídeo guardado: ${label}`}
+          >
+            O seu navegador não suporta a reprodução de vídeo.
+          </video>
+        ) : (
+          <div className="flex h-full w-full flex-col items-center justify-center gap-1 text-center text-[#FAF8F5]/60">
+            <span className="text-[11px]">Sem vídeo — escolha um ficheiro MP4 acima</span>
+          </div>
+        )}
+      </div>
+      {picked ? (
+        <p className="truncate text-[11px] font-medium text-[#1E6F50]">
+          Selecionado: {picked.name} — o envio acontece ao gravar.
+        </p>
+      ) : currentFilename ? (
+        <p className="truncate text-[11px] text-[#452C26]/50">Atual: {currentFilename}</p>
+      ) : null}
+      {hint ? <p className="text-xs text-[#2D3748]/70">{hint}</p> : null}
+    </div>
+  )
+}
+
 export const SettingsImageUpload: React.FC<{
   id: string
   label: string

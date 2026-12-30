@@ -9,6 +9,7 @@ import {
   SettingsImageUpload,
   SettingsText,
   SettingsTextarea,
+  SettingsVideoUpload,
 } from '@/components/admin/SettingsFields'
 import { Button } from '@/components/ui/button'
 import { useToast } from '@/hooks/use-toast'
@@ -38,6 +39,8 @@ const EMPTY_PENDING: PendingFiles = {
   logoFile: null,
   heroPortraitFile: null,
   fallbackCourseCover: null,
+  welcomeVideoFile: null,
+  welcomeVideoPoster: null,
 }
 
 const LOADING_VIEW = (
@@ -131,6 +134,8 @@ export function AdminSettingsPage() {
         logoFile: _l,
         heroPortraitFile: _h,
         fallbackCourseCover: _c,
+        welcomeVideoFile: _v,
+        welcomeVideoPoster: _p,
         ...text
       } = settings
       const saved = await savePlatformSettings(settings.id, text, pendingFiles.current)
@@ -364,9 +369,29 @@ export function AdminSettingsPage() {
               onChange={(v) => setText('heroSubtitle', v)}
               rows={3}
             />
+            <SettingsVideoUpload
+              id="welcomeVideoFile"
+              label="Vídeo de Boas-Vindas (ficheiro no Skip)"
+              currentFilename={s.welcomeVideoFile}
+              recordId={s.id}
+              onPick={(file) => pickFile('welcomeVideoFile', file)}
+              hint="MP4 ou WEBM, até 500 MB. O vídeo fica hospedado no próprio Skip e é reproduzido na Home — recomendado: 12 minutos, 1080p, som limpo."
+            />
+            <SettingsImageUpload
+              id="welcomeVideoPoster"
+              label="Imagem de capa do vídeo (opcional)"
+              currentFilename={s.welcomeVideoPoster}
+              recordId={s.id}
+              previewAlt="Imagem de capa do vídeo de boas-vindas"
+              onPick={(file) => pickFile('welcomeVideoPoster', file)}
+            />
+            <p className="text-xs text-[#452C26]/60">
+              Se preferir um link externo (YouTube/Vimeo), preencha o campo abaixo. O ficheiro tem
+              prioridade sobre o link.
+            </p>
             <SettingsText
               id="welcomeVideoUrl"
-              label="Link do Vídeo de Boas-Vindas"
+              label="Alternativa: link do vídeo de boas-vindas"
               value={s.welcomeVideoUrl}
               onChange={(v) => setText('welcomeVideoUrl', v)}
               placeholder="https://youtube.com/watch?v=…"
@@ -384,6 +409,20 @@ export function AdminSettingsPage() {
               value={s.welcomeText}
               onChange={(v) => setText('welcomeText', v)}
               rows={5}
+            />
+            <SettingsText
+              id="leadMagnetTitle"
+              label="Título do bloco de captação de e-mail (aba Vídeos)"
+              value={s.leadMagnetTitle}
+              onChange={(v) => setText('leadMagnetTitle', v)}
+              placeholder="Receba um vídeo novo por semana"
+            />
+            <SettingsTextarea
+              id="leadMagnetText"
+              label="Texto do bloco de captação de e-mail"
+              value={s.leadMagnetText}
+              onChange={(v) => setText('leadMagnetText', v)}
+              rows={3}
             />
           </SettingsCard>
 

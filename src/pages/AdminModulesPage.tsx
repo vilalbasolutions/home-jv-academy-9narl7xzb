@@ -14,6 +14,7 @@ import {
   FileText,
   GraduationCap,
   Lock,
+  PlayCircle,
   Receipt,
   Settings,
   TrendingUp,
@@ -77,6 +78,15 @@ const CARDS: HubCard[] = [
         : c.lessons
           ? `${c.courses} Cursos · ${c.lessons} Aulas`
           : `${c.courses} Cursos`,
+  },
+  {
+    to: '/admin/videos',
+    title: 'Vídeos Gratuitos',
+    description: 'Os vídeos da Dra. que rodam no site, hospedados no Skip.',
+    icon: PlayCircle,
+    roles: ['super_admin', 'docente'],
+    linkLabel: 'Gerir vídeos',
+    chip: () => 'Aba pública /videos',
   },
   {
     to: '/admin/conteudos',

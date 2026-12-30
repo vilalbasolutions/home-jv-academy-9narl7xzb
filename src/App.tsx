@@ -20,6 +20,7 @@ import { AdminSettingsPage } from './pages/AdminSettingsPage'
 import { AdminModulesPage } from './pages/AdminModulesPage'
 import { AdminEmPreparacaoPage } from './pages/AdminEmPreparacaoPage'
 import { EstudioProducaoPage } from './pages/EstudioProducaoPage'
+import { AdminVideosPage } from './pages/AdminVideosPage'
 import { CheckoutPage } from './pages/CheckoutPage'
 import { CheckoutConfirmPage } from './pages/CheckoutConfirmPage'
 import { StudentAreaPage } from './pages/StudentAreaPage'
@@ -183,6 +184,7 @@ const App = () => (
           <Route path="/termos" element={pub(<TermsPage />)} />
           {/* Painel administrativo: bloqueado no domínio público de produção */}
           <Route path="/admin" element={safeGate(<AdminModulesPage />)} />
+          <Route path="/admin/videos" element={safeGate(<AdminVideosPage />)} />
           <Route path="/admin/conteudos" element={safeGate(<AdminContentsPage />)} />
           <Route path="/admin/gestao-cursos" element={safeGate(<CourseEditorPage />)} />
           <Route path="/admin/financeiro" element={safeGate(<FinanceiroPage />)} />

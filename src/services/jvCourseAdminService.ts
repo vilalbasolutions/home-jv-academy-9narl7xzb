@@ -21,6 +21,10 @@ export interface CourseFormState {
   publicos: string[]
   capaFile: File | null
   capaFileId: string
+  videoIntroFile: File | null
+  videoIntroFileId: string
+  videoIntroTitulo: string
+  videoIntroUrl: string
   subtitulo_vendas: string
   video_vendas_url: string
   video_vendas_file: File | null
@@ -65,6 +69,10 @@ export const emptyCourseForm = (): CourseFormState => ({
   publicos: [],
   capaFile: null,
   capaFileId: '',
+  videoIntroFile: null,
+  videoIntroFileId: '',
+  videoIntroTitulo: '',
+  videoIntroUrl: '',
   subtitulo_vendas: '',
   video_vendas_url: '',
   video_vendas_file: null,
@@ -90,6 +98,10 @@ export const courseFormFromRecord = (record: JvCourseRecord): CourseFormState =>
   publicos: record.publicos ?? [],
   capaFile: null,
   capaFileId: record.capa || '',
+  videoIntroFile: null,
+  videoIntroFileId: record.video_intro || '',
+  videoIntroTitulo: record.video_intro_titulo ?? '',
+  videoIntroUrl: record.video_intro_url ?? '',
   subtitulo_vendas: record.subtitulo_vendas ?? '',
   video_vendas_url: record.video_vendas_url ?? '',
   video_vendas_file: null,
@@ -193,6 +205,8 @@ export async function saveCourse(
     faq: form.faq.filter((f) => f.pergunta.trim()),
     certificado_ativo: form.certificado_ativo,
     certificado_texto: form.certificado_texto,
+    video_intro_titulo: form.videoIntroTitulo,
+    video_intro_url: form.videoIntroUrl,
   }
 
   let courseId = form.id
@@ -218,6 +232,18 @@ export async function saveCourse(
     await pb.collection('jv_courses').update(
       courseId,
       { video_vendas: form.video_vendas_file },
+      {
+        onUploadProgress: (bytes) =>
+          onVideoProgress?.(Math.round((bytes.loaded / (bytes.total || 1)) * 100)),
+      },
+    )
+  }
+
+  // Vídeo curto de introdução do curso (ficheiro hospedado no Skip, público)
+  if (form.videoIntroFile) {
+    await pb.collection('jv_courses').update(
+      courseId,
+      { video_intro: form.videoIntroFile },
       {
         onUploadProgress: (bytes) =>
           onVideoProgress?.(Math.round((bytes.loaded / (bytes.total || 1)) * 100)),

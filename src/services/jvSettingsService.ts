@@ -8,7 +8,12 @@ import pb from '@/lib/pocketbase/client'
  */
 
 /** Campos de ficheiro da coleção. */
-export type JvSettingsFileField = 'logoFile' | 'heroPortraitFile' | 'fallbackCourseCover'
+export type JvSettingsFileField =
+  | 'logoFile'
+  | 'heroPortraitFile'
+  | 'fallbackCourseCover'
+  | 'welcomeVideoFile'
+  | 'welcomeVideoPoster'
 
 /** Registro de configurações da plataforma. */
 export interface JvSettings {
@@ -36,8 +41,14 @@ export interface JvSettings {
   heroTitle: string
   heroSubtitle: string
   welcomeVideoUrl: string
+  welcomeVideoFile: string
+  welcomeVideoPoster: string
   welcomeTitle: string
   welcomeText: string
+  // Vídeos gratuitos (aba pública) — textos do bloco de captação de e-mail
+  leadMagnetTitle: string
+  leadMagnetText: string
+  freeVideos: string
   // Regras de Pontos JV (Parte 2A)
   pointsPer100PtsEur: number
   pointsPerEurSpent: number
@@ -86,8 +97,13 @@ export const JV_SETTINGS_DEFAULTS: Omit<JvSettings, 'id'> = {
   heroTitle: '',
   heroSubtitle: '',
   welcomeVideoUrl: '',
+  welcomeVideoFile: '',
+  welcomeVideoPoster: '',
   welcomeTitle: '',
   welcomeText: '',
+  leadMagnetTitle: '',
+  leadMagnetText: '',
+  freeVideos: '',
   ...JV_POINTS_RULES_DEFAULTS,
 }
 
@@ -131,7 +147,13 @@ export async function getPlatformSettings(): Promise<JvSettings> {
 /** Payload de texto enviável ao PocketBase (apenas campos de texto/URL). */
 export type JvSettingsTextPayload = Omit<
   JvSettings,
-  'id' | 'updated' | 'logoFile' | 'heroPortraitFile' | 'fallbackCourseCover'
+  | 'id'
+  | 'updated'
+  | 'logoFile'
+  | 'heroPortraitFile'
+  | 'fallbackCourseCover'
+  | 'welcomeVideoFile'
+  | 'welcomeVideoPoster'
 >
 
 /** Campos de ficheiro: File novo (upload) ou null (não tocar no existente). */
