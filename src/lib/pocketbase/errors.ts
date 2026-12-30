@@ -9,6 +9,8 @@ const PB_ERROR_PT: Record<string, string> = {
     'Sessão expirada. Inicie sessão novamente.',
   'Missing or invalid authentication token.': 'Sessão inválida. Inicie sessão novamente.',
   'You are not allowed to perform this request.': 'Não tem permissão para executar esta ação.',
+  'Only superusers can perform this action.':
+    'Ação restrita ao cargo super_admin. Inicie sessão com uma conta de administrador.',
   'The request is not allowed.': 'Ação não permitida.',
   'Only the owner can perform this action.': 'Apenas o próprio utilizador pode executar esta ação.',
   'User requires email verification. Check your inbox to verify your account.':
