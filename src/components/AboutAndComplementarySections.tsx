@@ -1,6 +1,7 @@
 import React from 'react'
 import { Link } from 'react-router-dom'
 import { ArrowRight, CheckCircle, PlayCircle } from 'lucide-react'
+import draJacquelineFoto from '../assets/centralizeapessoanafoto1798722155728-2208d.png'
 
 /**
  * Secções complementares da Home — Sobre a coordenação, conteúdo aberto e
@@ -32,8 +33,15 @@ export const AboutAndComplementarySections: React.FC = () => {
 
           <div className="relative grid grid-cols-1 gap-8 lg:grid-cols-12 lg:gap-12">
             <div className="flex flex-col items-start lg:col-span-4">
-              <div className="mb-5 flex h-28 w-28 items-center justify-center border border-[#DC9D42]/45 bg-[#2C1B17]">
-                <span className="font-serif text-[30px] leading-none text-[#DC9D42]">JV</span>
+              <div className="mb-5 h-36 w-36 overflow-hidden border border-[#DC9D42]/45 bg-[#2C1B17] sm:h-40 sm:w-40 lg:h-44 lg:w-44">
+                <img
+                  src={draJacquelineFoto}
+                  alt="Retrato da Dra. Jacqueline Jabour Vilalba"
+                  width={256}
+                  height={256}
+                  loading="lazy"
+                  className="h-full w-full object-cover"
+                />
               </div>
               <h3 className="font-serif text-[22px] leading-[1.2] text-[#FBF6EE]">
                 Dra. Jacqueline Jabour Vilalba
