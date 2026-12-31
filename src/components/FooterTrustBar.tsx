@@ -34,11 +34,12 @@ export const FooterTrustBar: React.FC = () => {
           <p className="text-sm sm:text-base text-[#2D3748] font-medium leading-relaxed max-w-4xl">
             {slogan || (
               <>
-                <span className="text-[#D4933B] font-bold">★</span>{' '}
-                <span className="font-semibold text-[#452C26]">4.9/5</span> Avaliação Geral dos
-                Alunos <span className="text-[#D4933B] mx-2 font-bold">•</span> Material de apoio e
-                modelos inclusos <span className="text-[#D4933B] mx-2 font-bold">•</span> Garantia
-                incondicional de 7 dias
+                <span className="text-[#DC9D42] font-bold">·</span>{' '}
+                <span className="font-semibold text-[#503030]">
+                  Minutas e modelos usados em tribunal
+                </span>{' '}
+                <span className="text-[#DC9D42] mx-2 font-bold">·</span> Acesso imediato, sem prazo{' '}
+                <span className="text-[#DC9D42] mx-2 font-bold">·</span> Dúvidas respondidas na sala
               </>
             )}
           </p>
@@ -106,7 +107,7 @@ export const FooterTrustBar: React.FC = () => {
             </Link>
           </nav>
           <div className="flex items-center gap-4">
-            <span>Ambiente Seguro &amp; Certificado</span>
+            <span>Conexão segura (HTTPS)</span>
             <span>© {new Date().getFullYear()} Todos os direitos reservados.</span>
           </div>
         </div>
