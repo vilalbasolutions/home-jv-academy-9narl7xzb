@@ -180,13 +180,20 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
           <div className="relative flex flex-col items-end justify-end overflow-visible pb-0">
             <div className="relative flex w-full flex-1 items-end justify-end overflow-hidden">
               {portraitUrl ? (
-                <img
-                  src={portraitUrl}
-                  alt={`Retrato de ${coordinator}, coordenação da JV - Academy`}
-                  className="relative z-[1] h-auto max-h-[420px] w-auto object-contain object-bottom drop-shadow-[0_22px_38px_rgba(0,0,0,0.45)] sm:max-h-[520px] lg:max-h-[600px] lg:h-auto lg:w-auto"
-                  decoding="async"
-                  fetchPriority="high"
-                />
+                <div className="relative z-[1] max-w-full">
+                  <img
+                    src={portraitUrl}
+                    alt={`Retrato de ${coordinator}, coordenação da JV - Academy`}
+                    className="block h-auto max-h-[420px] w-auto max-w-full object-contain object-bottom drop-shadow-[0_22px_38px_rgba(0,0,0,0.45)] sm:max-h-[520px] lg:max-h-[600px] lg:h-auto lg:w-auto"
+                    decoding="async"
+                    fetchPriority="high"
+                  />
+                  {/* Fade discreto na base da foto, na cor de fundo do hero (#2C1B17), para não haver corte reto. */}
+                  <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-[#2C1B17] to-transparent sm:h-20 lg:h-24"
+                  />
+                </div>
               ) : (
                 <div className="mb-4 flex w-full max-w-[280px] flex-col items-center justify-center gap-2 rounded-t-2xl border border-dashed border-[#DC9D42]/40 bg-[#DC9D42]/5 px-6 py-12 text-center">
                   <p className="text-xs leading-relaxed text-[#F7F1E7]/70">
