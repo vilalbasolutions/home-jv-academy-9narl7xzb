@@ -193,7 +193,7 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
                   <img
                     src={portraitUrl}
                     alt={`Retrato de ${coordinator}, coordenação da JV - Academy`}
-                    className="relative z-[1] h-auto max-h-[500px] w-auto object-contain object-bottom drop-shadow-[0_22px_38px_rgba(0,0,0,0.45)] sm:max-h-[600px] lg:h-full lg:max-h-none lg:w-auto"
+                    className="relative z-[1] h-auto max-h-[430px] w-auto object-contain object-bottom drop-shadow-[0_22px_38px_rgba(0,0,0,0.45)] sm:max-h-[500px] lg:max-h-[560px] lg:h-auto lg:w-auto"
                     decoding="async"
                     fetchPriority="high"
                   />
