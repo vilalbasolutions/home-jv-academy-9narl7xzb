@@ -193,6 +193,11 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
                     aria-hidden="true"
                     className="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-[#2C1B17] to-transparent sm:h-20 lg:h-24"
                   />
+                  {/* Linha fina dourada (mesma cor da borda) a fechar o fim da foto, com a largura da imagem. */}
+                  <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-x-0 bottom-0 z-[2] h-px bg-[#D4933B]/75"
+                  />
                 </div>
               ) : (
                 <div className="mb-4 flex w-full max-w-[280px] flex-col items-center justify-center gap-2 rounded-t-2xl border border-dashed border-[#DC9D42]/40 bg-[#DC9D42]/5 px-6 py-12 text-center">
