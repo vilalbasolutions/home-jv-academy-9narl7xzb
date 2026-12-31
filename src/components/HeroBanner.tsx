@@ -199,7 +199,7 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
               )}
             </div>
 
-            <div className="absolute bottom-[14px] left-0 right-0 z-[3] border-t border-[#DC9D42]/20 pt-1.5">
+            <div className="absolute bottom-[26px] left-0 right-0 z-[3] border-t border-[#DC9D42]/20 pt-1.5">
               <div className="text-[8px] uppercase tracking-[0.24em] leading-[1.2] text-[#F7F1E7]/50">
                 Coordenação
               </div>
