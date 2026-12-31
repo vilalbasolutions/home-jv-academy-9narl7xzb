@@ -59,16 +59,7 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
     >
       {/* Limite + centro. A altura acompanha o ecrã para o fundo ir até ao fim. */}
       <div className="relative mx-auto w-full max-w-[1240px] lg:min-h-[calc(100dvh-4rem)]">
-        {/* Luz quente por trás do retrato — some suavemente, sem faixa visível */}
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0"
-          style={{
-            background:
-              'radial-gradient(1100px 780px at 78% 32%, rgba(220,157,66,.10), transparent 78%),' +
-              'radial-gradient(900px 700px at 0% 100%, rgba(220,157,66,.05), transparent 80%)',
-          }}
-        />
+        {/* Fundo sólido: nenhum gradiente, para não deixar marca no fim. */}
 
         {/* Filete dourado: contém tudo. */}
         <div
