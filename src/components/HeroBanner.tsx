@@ -67,7 +67,7 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
           className="pointer-events-none absolute inset-2 z-20 border border-[#DC9D42]/35 sm:inset-3"
         />
 
-        <div className="relative z-10 grid w-full grid-cols-1 items-stretch gap-0 px-4 pt-7 pb-2 sm:px-7 lg:grid-cols-[minmax(0,1fr)_auto] lg:gap-6 lg:pt-8 lg:pb-2 lg:pl-8 lg:pr-6">
+        <div className="relative z-10 grid w-full grid-cols-1 items-stretch gap-0 px-4 pt-7 pb-2 sm:px-7 lg:grid-cols-[minmax(0,1fr)_auto] lg:gap-6 lg:pt-8 lg:pb-0 lg:pl-8 lg:pr-6">
           {/* ── COLUNA ESQUERDA ──────────────────────────────────────── */}
           <div className="flex min-w-0 flex-col justify-center py-4 lg:py-0 lg:justify-start">
             {/* Brasão + Academy */}
