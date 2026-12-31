@@ -177,7 +177,7 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
           </div>
 
           {/* ── RETRATO — encostado ao filete, com a legenda afastada da borda ── */}
-          <div className="relative flex flex-col items-end justify-end overflow-hidden pb-0">
+          <div className="relative flex flex-col items-end justify-end overflow-visible pb-0">
             <div className="relative flex w-full flex-1 items-end justify-end overflow-hidden">
               {portraitUrl ? (
                 <img
@@ -199,7 +199,7 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
               )}
             </div>
 
-            <div className="relative z-[3] w-full border-t border-[#DC9D42]/20 pt-1.5 pb-0 lg:-mb-3">
+            <div className="absolute bottom-[14px] left-0 right-0 z-[3] border-t border-[#DC9D42]/20 pt-1.5">
               <div className="text-[8px] uppercase tracking-[0.24em] leading-[1.2] text-[#F7F1E7]/50">
                 Coordenação
               </div>
