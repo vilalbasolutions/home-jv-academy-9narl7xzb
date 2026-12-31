@@ -10,12 +10,14 @@ import { cn } from '@/lib/utils'
 /**
  * Capa da Home — o desenho aprovado.
  *
- * O conjunto vive dentro de um limite (1440px) e fica sempre centrado: num
- * monitor ultra-largo a capa não se estica nem empurra a Dra. para o canto,
- * e não abre um vazio no meio. A Dra. encosta ao filete dourado com ~1 cm de
- * folga, e a coluna de texto fica imediatamente ao lado dela, sem buraco.
- *
- * O filete dourado contém tudo e nenhuma parte da fotografia o atravessa.
+ * Regras que esta versão garante:
+ *  - o fundo escuro vai até ao fim do ecrã: nada de faixa clara nem marca de
+ *    fim de degradê a meio da página;
+ *  - brasão e retrato ficam próximos do filete dourado (o recuo é pequeno);
+ *  - a legenda da coordenação tem folga até ao filete de baixo, para o nome
+ *    não encostar à borda;
+ *  - o conjunto vive dentro de um limite e fica centrado, para não fugir para
+ *    o canto num monitor largo.
  */
 
 const AREAS = [
@@ -38,8 +40,6 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
   const settings = usePlatformSettings()
   const { audiences } = useAudiences()
 
-  // Brasão e retrato vêm de Configurações; se faltarem, aparece o lugar
-  // reservado — nunca uma imagem inventada.
   const portraitUrl = jvSettingsFileUrl(settings.id, settings.heroPortraitFile)
   const logoUrl = jvSettingsFileUrl(settings.id, settings.logoFile)
 
@@ -57,28 +57,28 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
       aria-labelledby="capa-promessa"
       className="relative w-full overflow-hidden bg-[#2C1B17] text-[#F7F1E7]"
     >
-      {/* Limite + centro: o bloco nunca se estica numa tela larga. */}
-      <div className="relative mx-auto w-full max-w-[1200px] lg:h-[780px]">
-        {/* Luz quente por trás do retrato */}
+      {/* Limite + centro. A altura acompanha o ecrã para o fundo ir até ao fim. */}
+      <div className="relative mx-auto w-full max-w-[1240px] lg:min-h-[calc(100dvh-4rem)]">
+        {/* Luz quente por trás do retrato — some suavemente, sem faixa visível */}
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-0"
           style={{
             background:
-              'radial-gradient(700px 520px at 78% 28%, rgba(220,157,66,.16), transparent 64%),' +
-              'radial-gradient(560px 460px at 4% 88%, rgba(220,157,66,.08), transparent 60%)',
+              'radial-gradient(820px 620px at 80% 34%, rgba(220,157,66,.13), transparent 72%),' +
+              'radial-gradient(560px 460px at 2% 92%, rgba(220,157,66,.07), transparent 68%)',
           }}
         />
 
         {/* Filete dourado: contém tudo. */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-3 z-20 border border-[#DC9D42]/35 sm:inset-5"
+          className="pointer-events-none absolute inset-2 z-20 border border-[#DC9D42]/35 sm:inset-3"
         />
 
-        <div className="relative z-10 grid h-full w-full grid-cols-1 items-stretch gap-0 px-5 pt-5 pb-4 sm:px-10 sm:pb-5 lg:grid-cols-[minmax(0,1fr)_auto] lg:gap-10 lg:pb-5 lg:pl-12 lg:pr-10">
+        <div className="relative z-10 grid h-full w-full grid-cols-1 items-stretch gap-0 px-4 pt-7 pb-7 sm:px-7 lg:grid-cols-[minmax(0,1fr)_auto] lg:gap-6 lg:pt-8 lg:pb-6 lg:pl-8 lg:pr-6">
           {/* ── COLUNA ESQUERDA ──────────────────────────────────────── */}
-          <div className="flex min-w-0 flex-col justify-center py-2 lg:py-3">
+          <div className="flex min-w-0 flex-col justify-center py-4 lg:py-7">
             {/* Brasão + Academy */}
             <div className="flex items-center gap-4 sm:gap-5">
               <span className="flex shrink-0 items-center justify-center">
@@ -86,14 +86,14 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
                   <img
                     src={logoUrl}
                     alt="Brasão da JV - Academy"
-                    className="h-[84px] w-auto drop-shadow-[0_8px_20px_rgba(0,0,0,0.45)] sm:h-[120px] lg:h-[168px]"
+                    className="h-[86px] w-auto drop-shadow-[0_8px_20px_rgba(0,0,0,0.45)] sm:h-[124px] lg:h-[176px]"
                     decoding="async"
                     fetchPriority="high"
                   />
                 ) : null}
               </span>
               <span className="flex flex-col gap-1.5">
-                <span className="font-serif text-[40px] leading-[0.9] tracking-[0.005em] text-[#FBF8F3] sm:text-[58px] lg:text-[80px]">
+                <span className="font-serif text-[40px] leading-[0.9] tracking-[0.005em] text-[#FBF8F3] sm:text-[58px] lg:text-[82px]">
                   Academy
                 </span>
                 <span className="text-[8px] font-medium uppercase tracking-[0.4em] text-[#DC9D42] sm:text-[9px] lg:tracking-[0.44em]">
@@ -109,12 +109,12 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
 
             <p
               id="capa-promessa"
-              className="max-w-[540px] font-serif text-[18px] italic leading-[1.34] text-[#F2E9DC] sm:text-[21px] lg:text-[25px]"
+              className="max-w-[560px] font-serif text-[18px] italic leading-[1.34] text-[#F2E9DC] sm:text-[21px] lg:text-[25px]"
             >
               {promise}
             </p>
 
-            <p className="mt-3.5 max-w-[470px] text-[12.5px] font-light leading-[1.75] text-[#F7F1E7]/70 sm:text-[13.5px]">
+            <p className="mt-3.5 max-w-[520px] text-[12.5px] font-light leading-[1.75] text-[#F7F1E7]/70 sm:text-[13.5px]">
               {lede}
             </p>
 
@@ -137,7 +137,7 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
             </div>
 
             {/* Três áreas */}
-            <div className="mt-8 flex max-w-[540px] items-start gap-4 border-t border-[#FAF7F2]/[0.13] pt-4 sm:gap-6">
+            <div className="mt-8 flex max-w-[560px] items-start gap-4 border-t border-[#FAF7F2]/[0.13] pt-4 sm:gap-6">
               {AREAS.map((a) => (
                 <div key={a.nome} className="flex-1">
                   <div className="font-serif text-[14px] leading-[1.1] text-[#DC9D42] sm:text-[15px]">
@@ -185,23 +185,17 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
             ) : null}
           </div>
 
-          {/* ── RETRATO — encostado ao filete, ~1 cm de folga ─────────── */}
-          <div className="relative flex flex-col items-end justify-end overflow-hidden">
+          {/* ── RETRATO — encostado ao filete, com a legenda afastada da borda ── */}
+          <div className="relative flex flex-col items-end justify-end overflow-hidden pb-3">
             <div className="relative flex w-full flex-1 items-end justify-end overflow-hidden">
               {portraitUrl ? (
-                <>
-                  <img
-                    src={portraitUrl}
-                    alt={`Retrato de ${coordinator}, coordenação da JV - Academy`}
-                    className="relative z-[1] h-auto max-h-[430px] w-auto object-contain object-bottom drop-shadow-[0_22px_38px_rgba(0,0,0,0.45)] sm:max-h-[500px] lg:max-h-[560px] lg:h-auto lg:w-auto"
-                    decoding="async"
-                    fetchPriority="high"
-                  />
-                  <div
-                    aria-hidden="true"
-                    className="pointer-events-none absolute inset-x-0 bottom-0 z-[2] h-[48px] bg-gradient-to-t from-[#2C1B17] to-transparent"
-                  />
-                </>
+                <img
+                  src={portraitUrl}
+                  alt={`Retrato de ${coordinator}, coordenação da JV - Academy`}
+                  className="relative z-[1] h-auto max-h-[420px] w-auto object-contain object-bottom drop-shadow-[0_22px_38px_rgba(0,0,0,0.45)] sm:max-h-[520px] lg:max-h-[600px] lg:h-auto lg:w-auto"
+                  decoding="async"
+                  fetchPriority="high"
+                />
               ) : (
                 <div className="mb-4 flex w-full max-w-[280px] flex-col items-center justify-center gap-2 rounded-t-2xl border border-dashed border-[#DC9D42]/40 bg-[#DC9D42]/5 px-6 py-12 text-center">
                   <p className="text-xs leading-relaxed text-[#F7F1E7]/70">
@@ -214,7 +208,7 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
               )}
             </div>
 
-            <div className="relative z-[3] w-full border-t border-[#DC9D42]/20 pt-3 pb-0.5">
+            <div className="relative z-[3] mt-2 w-full border-t border-[#DC9D42]/20 pt-2.5 pb-2">
               <div className="text-[8px] uppercase tracking-[0.26em] text-[#F7F1E7]/50">
                 Coordenação
               </div>
