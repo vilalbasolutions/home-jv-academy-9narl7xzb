@@ -67,7 +67,7 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
           className="pointer-events-none absolute inset-2 z-20 border border-[#DC9D42]/35 sm:inset-3"
         />
 
-        <div className="relative z-10 grid w-full grid-cols-1 items-stretch gap-0 px-4 pt-7 pb-2 sm:px-7 lg:grid-cols-[minmax(0,1fr)_auto] lg:gap-6 lg:pt-8 lg:pb-0 lg:pl-8 lg:pr-6">
+        <div className="relative z-10 grid w-full grid-cols-1 items-stretch gap-0 px-4 pt-7 pb-8 sm:px-7 lg:grid-cols-[minmax(0,1fr)_auto] lg:gap-6 lg:pt-8 lg:pb-[26px] lg:pl-8 lg:pr-6">
           {/* ── COLUNA ESQUERDA ──────────────────────────────────────── */}
           <div className="flex min-w-0 flex-col justify-center py-4 lg:py-0 lg:justify-start">
             {/* Brasão + Academy */}
@@ -199,11 +199,11 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
               )}
             </div>
 
-            <div className="relative z-[3] w-full border-t border-[#DC9D42]/20 pt-0.5 pb-0">
-              <div className="text-[8px] uppercase tracking-[0.26em] leading-none text-[#F7F1E7]/50">
+            <div className="relative z-[3] w-full border-t border-[#DC9D42]/20 pt-1.5 pb-0">
+              <div className="text-[8px] uppercase tracking-[0.24em] leading-[1.2] text-[#F7F1E7]/50">
                 Coordenação
               </div>
-              <div className="mt-0.5 font-serif text-[12.5px] leading-none tracking-[0.02em] text-[#FBF6EE]/90 sm:text-[13.5px]">
+              <div className="mt-1 font-serif text-[13px] leading-[1.25] tracking-[0.02em] text-[#FBF6EE]/95 sm:text-[14px]">
                 {coordinator}
               </div>
             </div>
