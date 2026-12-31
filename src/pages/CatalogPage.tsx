@@ -75,9 +75,9 @@ const CatalogPage: React.FC = () => {
   }, [showcaseCourses, activeProfile, formatFilter, searchQuery])
 
   const metrics = [
-    { value: '★ 4.9/5', label: 'Avaliação' },
-    { value: 'Minutas', label: '& Checklists' },
-    { value: '+100 pts', label: 'Fidelidade JV' },
+    { value: 'Família', label: 'parental e alimentos' },
+    { value: 'Imigração', label: 'vistos e residência' },
+    { value: 'Criminal', label: 'instrução e recursos' },
   ]
 
   return (
@@ -96,7 +96,6 @@ const CatalogPage: React.FC = () => {
           {/* Coluna esquerda: selo, título e subtítulo */}
           <div className="lg:col-span-7">
             <span className="inline-flex items-center gap-1.5 rounded-full px-3 py-1 bg-[#D4933B]/15 border border-[#D4933B]/40 text-[#D4933B] text-[11px] font-semibold uppercase tracking-wider">
-              <span aria-hidden="true">★</span>
               CATÁLOGO DE FORMAÇÕES &amp; GUIAS
             </span>
 
