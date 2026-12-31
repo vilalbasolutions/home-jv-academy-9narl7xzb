@@ -1,184 +1,174 @@
 import React from 'react'
-import { Award, BookOpen, Users, Compass, CheckCircle } from 'lucide-react'
+import { Link } from 'react-router-dom'
+import { ArrowRight, CheckCircle, PlayCircle } from 'lucide-react'
+
+/**
+ * Secções complementares da Home — Sobre a coordenação, conteúdo aberto e
+ * mentoria.
+ *
+ * Regra aplicada aqui: nada de número ou prova que não exista. Saíram "mais de
+ * 15 anos de prática", "certificados reconhecidos" e os três PDFs gratuitos
+ * inventados (que nem eram das áreas do escritório). No lugar do conteúdo
+ * fictício, a secção aponta para o que está realmente publicado.
+ */
 
 export const AboutAndComplementarySections: React.FC = () => {
   return (
-    <div className="w-full bg-[#FAF8F5]">
-      {/* SEÇÃO: Sobre a Dra. Jacqueline */}
+    <div className="w-full bg-[#FAF7F2]">
+      {/* ── Sobre a coordenação ──────────────────────────────────────── */}
       <section
         id="sobre-dra-jacqueline"
-        className="max-w-7xl mx-auto py-16 sm:py-20 px-4 sm:px-6 lg:px-8 border-b border-[#452C26]/10"
+        className="mx-auto max-w-[1240px] border-b border-[#503030]/[0.16] px-5 py-16 sm:px-10 lg:px-14 lg:py-20"
       >
-        <div className="bg-[#452C26] text-white rounded-3xl p-8 sm:p-12 lg:p-14 relative overflow-hidden shadow-xl">
-          {/* Brilhos decorativos sutis */}
+        <div className="relative overflow-hidden bg-[#3B2621] px-6 py-10 text-[#F7F1E7] sm:px-10 sm:py-12 lg:px-14">
           <div
-            className="absolute top-0 right-0 w-80 h-80 rounded-full opacity-10 pointer-events-none"
-            style={{ background: 'radial-gradient(circle, #D4933B 0%, transparent 70%)' }}
             aria-hidden="true"
+            className="pointer-events-none absolute inset-0"
+            style={{
+              background:
+                'radial-gradient(600px 420px at 88% 12%, rgba(220,157,66,.14), transparent 62%)',
+            }}
           />
 
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
-            <div className="lg:col-span-4 flex flex-col items-center sm:items-start text-center sm:text-left">
-              <div className="w-40 h-40 sm:w-48 sm:h-48 rounded-2xl overflow-hidden border-2 border-[#D4933B]/50 shadow-2xl relative mb-4">
-                <img
-                  src="https://img.usecurling.com/p/480/480?q=lawyer%20female%20office&color=orange"
-                  alt="Dra. Jacqueline Jabour Vilalba"
-                  width={480}
-                  height={480}
-                  loading="lazy"
-                  decoding="async"
-                  className="w-full h-full object-cover"
-                />
+          <div className="relative grid grid-cols-1 gap-8 lg:grid-cols-12 lg:gap-12">
+            <div className="flex flex-col items-start lg:col-span-4">
+              <div className="mb-5 flex h-28 w-28 items-center justify-center border border-[#DC9D42]/45 bg-[#2C1B17]">
+                <span className="font-serif text-[30px] leading-none text-[#DC9D42]">JV</span>
               </div>
-              <h3 className="font-serif font-bold text-2xl text-white">
+              <h3 className="font-serif text-[22px] leading-[1.2] text-[#FBF6EE]">
                 Dra. Jacqueline Jabour Vilalba
               </h3>
-              <p className="text-sm text-[#D4933B] font-medium">
-                Coordenação Acadêmica &amp; Advogada
+              <p className="mt-1.5 text-[11px] uppercase tracking-[0.2em] text-[#DC9D42]">
+                Coordenação
               </p>
-              <div className="mt-3 flex items-center gap-2 text-xs text-[#EFE3D3]">
-                <Award className="w-4 h-4 text-[#D4933B]" />
-                <span>Mais de 15 anos de prática jurídica</span>
-              </div>
+              <p className="mt-3 text-[12px] leading-relaxed text-[#F7F1E7]/60">
+                Família · Imigração · Criminal
+              </p>
             </div>
 
-            <div className="lg:col-span-8 space-y-4 text-[#FAF8F5]/90 leading-relaxed font-sans text-sm sm:text-base">
-              <div className="text-xs font-bold tracking-widest text-[#D4933B] uppercase">
-                TRAJETÓRIA &amp; PROPÓSITO
+            <div className="space-y-4 lg:col-span-8">
+              <div className="text-[10px] font-medium uppercase tracking-[0.26em] text-[#DC9D42]">
+                Trajetória e propósito
               </div>
-              <h4 className="font-serif font-bold text-2xl sm:text-3xl text-white leading-tight">
-                Construindo pontes entre a doutrina rigorosa e o resultado concreto
+              <h4 className="max-w-[620px] font-serif text-[26px] leading-[1.2] text-[#FBF6EE] sm:text-[30px]">
+                A prática ensinada por quem a sustenta em tribunal
               </h4>
-              <p>
-                A <strong className="text-white">JV - Academy</strong> nasceu da constatação de que
-                o ensino jurídico tradicional muitas vezes isola o estudante e o profissional em
-                teorias distantes do balcão da vara, das audiências reais e da vida prática do
-                cidadão.
+              <p className="max-w-[620px] text-[13px] font-light leading-[1.85] text-[#F7F1E7]/75 sm:text-[14px]">
+                A JV - Academy nasceu de uma constatação simples: o ensino jurídico tradicional
+                afasta o profissional do que acontece no balcão da vara e na audiência real.
               </p>
-              <p>
-                Sob coordenação direta da{' '}
-                <strong className="text-white">Dra. Jacqueline Jabour Vilalba</strong>, cada
-                formação é desenhada com roteiros passo a passo, modelos de petição testados em
-                juízo, jurisprudência atualizada e uma visão humanizada voltada tanto para a
-                advocacia de alta performance quanto para a orientação segura de famílias e
-                imigrantes.
+              <p className="max-w-[620px] text-[13px] font-light leading-[1.85] text-[#F7F1E7]/75 sm:text-[14px]">
+                Sob coordenação da Dra. Jacqueline Jabour Vilalba, cada formação é construída a
+                partir de casos conduzidos — com os modelos usados em juízo e a leitura de quem
+                esteve do outro lado do processo.
               </p>
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-4 border-t border-white/10 text-xs sm:text-sm">
-                <div className="flex items-start gap-2">
-                  <CheckCircle className="w-4 h-4 text-[#D4933B] shrink-0 mt-0.5" />
-                  <span>Modelos Práticos &amp; Editáveis</span>
-                </div>
-                <div className="flex items-start gap-2">
-                  <CheckCircle className="w-4 h-4 text-[#D4933B] shrink-0 mt-0.5" />
-                  <span>Casos Reais Comentados</span>
-                </div>
-                <div className="flex items-start gap-2">
-                  <CheckCircle className="w-4 h-4 text-[#D4933B] shrink-0 mt-0.5" />
-                  <span>Certificados Reconhecidos</span>
-                </div>
+
+              <div className="grid grid-cols-1 gap-3 border-t border-[#FAF7F2]/[0.13] pt-5 sm:grid-cols-3">
+                {[
+                  'Minutas e modelos usados em tribunal',
+                  'Casos reais comentados',
+                  'Dúvidas respondidas na sala',
+                ].map((item) => (
+                  <div key={item} className="flex items-start gap-2 text-[12px] text-[#F7F1E7]/80">
+                    <CheckCircle
+                      className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#DC9D42]"
+                      aria-hidden="true"
+                    />
+                    <span className="leading-snug">{item}</span>
+                  </div>
+                ))}
               </div>
             </div>
           </div>
         </div>
       </section>
 
-      {/* SEÇÃO: Conteúdos Gratuitos */}
+      {/* ── Conteúdo aberto (sem inventar o que não existe) ──────────── */}
       <section
         id="conteudos-gratuitos"
-        className="max-w-7xl mx-auto py-16 px-4 sm:px-6 lg:px-8 border-b border-[#452C26]/10"
+        className="mx-auto max-w-[1240px] border-b border-[#503030]/[0.16] px-5 py-16 sm:px-10 lg:px-14"
       >
-        <div className="flex flex-col md:flex-row md:items-end justify-between mb-10 gap-4">
+        <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
           <div>
-            <div className="text-xs font-bold tracking-widest text-[#D4933B] uppercase">
-              ACERVO ABERTO
+            <div className="text-[10px] font-medium uppercase tracking-[0.26em] text-[#DC9D42]">
+              Conteúdo aberto
             </div>
-            <h3 className="font-serif font-bold text-3xl text-[#452C26] mt-1">
-              Conteúdos Gratuitos
+            <h3 className="mt-2.5 font-serif text-[28px] leading-[1.12] text-[#503030] sm:text-[34px]">
+              Antes de comprar, veja como trabalhamos
             </h3>
-            <p className="text-[#2D3748] text-sm sm:text-base mt-2 max-w-xl">
-              Artigos, pareceres e guias práticos em PDF para atualizar sua biblioteca jurídica.
+            <p className="mt-2 max-w-[520px] text-[12.5px] leading-[1.75] text-[#7C736B]">
+              Vídeos curtos e material de leitura, sem inscrição. É a forma mais honesta de mostrar
+              o método: o visitante vê antes de pagar.
             </p>
           </div>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          <div className="bg-white p-6 rounded-2xl border border-[#452C26]/10 shadow-sm space-y-3">
-            <div className="w-9 h-9 rounded-lg bg-[#D4933B]/15 text-[#D4933B] flex items-center justify-center">
-              <BookOpen className="w-5 h-5" />
+        <div className="mt-8 grid grid-cols-1 gap-5 sm:grid-cols-2">
+          <Link
+            to="/videos"
+            className="group flex items-start justify-between gap-6 border border-[#503030]/[0.16] bg-white px-6 py-6 transition-colors hover:border-[#DC9D42] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#DC9D42] focus-visible:ring-inset"
+          >
+            <div>
+              <PlayCircle className="h-5 w-5 text-[#DC9D42]" aria-hidden="true" />
+              <h4 className="mt-3 font-serif text-[19px] leading-[1.25] text-[#503030]">
+                Vídeos gratuitos
+              </h4>
+              <p className="mt-1.5 text-[12px] leading-relaxed text-[#7C736B]">
+                Temas de Família, Imigração e Criminal explicados pela coordenação, dentro do site.
+              </p>
             </div>
-            <div className="text-xs font-bold text-[#D4933B] uppercase">GUIA EM PDF</div>
-            <h4 className="font-serif font-bold text-lg text-[#452C26]">
-              Checklist Essencial da Petição Trabalhista 2025
-            </h4>
-            <p className="text-xs text-[#2D3748]/80 leading-relaxed">
-              Os 12 pontos de atenção obrigatórios pós-reforma para evitar preliminares de inépcia.
-            </p>
-            <div className="pt-2 text-xs font-semibold text-[#1E6F50]">
-              Disponível Gratuitamente
-            </div>
-          </div>
+            <ArrowRight
+              className="mt-1 h-4 w-4 shrink-0 text-[#DC9D42] transition-transform group-hover:translate-x-0.5 motion-reduce:transition-none motion-reduce:group-hover:translate-x-0"
+              aria-hidden="true"
+            />
+          </Link>
 
-          <div className="bg-white p-6 rounded-2xl border border-[#452C26]/10 shadow-sm space-y-3">
-            <div className="w-9 h-9 rounded-lg bg-[#D4933B]/15 text-[#D4933B] flex items-center justify-center">
-              <Compass className="w-5 h-5" />
+          <Link
+            to="/conteudos-gratuitos"
+            className="group flex items-start justify-between gap-6 border border-[#503030]/[0.16] bg-white px-6 py-6 transition-colors hover:border-[#DC9D42] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#DC9D42] focus-visible:ring-inset"
+          >
+            <div>
+              <CheckCircle className="h-5 w-5 text-[#DC9D42]" aria-hidden="true" />
+              <h4 className="mt-3 font-serif text-[19px] leading-[1.25] text-[#503030]">
+                Artigos e guias
+              </h4>
+              <p className="mt-1.5 text-[12px] leading-relaxed text-[#7C736B]">
+                Leitura de apoio sobre os temas que aparecem nas formações.
+              </p>
             </div>
-            <div className="text-xs font-bold text-[#D4933B] uppercase">MAPA DE IMIGRAÇÃO</div>
-            <h4 className="font-serif font-bold text-lg text-[#452C26]">
-              Manual de Regularização de Residência em Portugal
-            </h4>
-            <p className="text-xs text-[#2D3748]/80 leading-relaxed">
-              Visão geral de prazos, agendamentos na AIMA e documentação exigida para brasileiros.
-            </p>
-            <div className="pt-2 text-xs font-semibold text-[#1E6F50]">
-              Disponível Gratuitamente
-            </div>
-          </div>
-
-          <div className="bg-white p-6 rounded-2xl border border-[#452C26]/10 shadow-sm space-y-3">
-            <div className="w-9 h-9 rounded-lg bg-[#D4933B]/15 text-[#D4933B] flex items-center justify-center">
-              <Users className="w-5 h-5" />
-            </div>
-            <div className="text-xs font-bold text-[#D4933B] uppercase">DIREITO DE FAMÍLIA</div>
-            <h4 className="font-serif font-bold text-lg text-[#452C26]">
-              Cartilha de Direitos da Mãe Gestante e Lactante
-            </h4>
-            <p className="text-xs text-[#2D3748]/80 leading-relaxed">
-              Orientações claras para resguardar a estabilidade no emprego e os benefícios
-              previdenciários.
-            </p>
-            <div className="pt-2 text-xs font-semibold text-[#1E6F50]">
-              Disponível Gratuitamente
-            </div>
-          </div>
+            <ArrowRight
+              className="mt-1 h-4 w-4 shrink-0 text-[#DC9D42] transition-transform group-hover:translate-x-0.5 motion-reduce:transition-none motion-reduce:group-hover:translate-x-0"
+              aria-hidden="true"
+            />
+          </Link>
         </div>
       </section>
 
-      {/* SEÇÃO: Mentoria */}
-      <section id="mentoria" className="max-w-7xl mx-auto py-16 px-4 sm:px-6 lg:px-8">
-        <div className="bg-gradient-to-br from-[#F0E6D8] to-[#FAF8F5] rounded-3xl p-8 sm:p-12 border border-[#D4933B]/30 flex flex-col md:flex-row items-center justify-between gap-8">
-          <div className="space-y-3 max-w-2xl text-center md:text-left">
-            <div className="text-xs font-bold tracking-widest text-[#D4933B] uppercase">
-              ACOMPANHAMENTO INDIVIDUALIZADO
+      {/* ── Mentoria ─────────────────────────────────────────────────── */}
+      <section id="mentoria" className="mx-auto max-w-[1240px] px-5 py-16 sm:px-10 lg:px-14">
+        <div className="flex flex-col items-start justify-between gap-7 border border-[#DC9D42]/35 bg-[#F2ECE3] px-6 py-9 sm:px-10 md:flex-row md:items-center">
+          <div className="max-w-[560px]">
+            <div className="text-[10px] font-medium uppercase tracking-[0.26em] text-[#DC9D42]">
+              Acompanhamento individual
             </div>
-            <h3 className="font-serif font-bold text-2xl sm:text-3xl text-[#452C26]">
-              Mentoria Estratégica com a Dra. Jacqueline Jabour Vilalba
+            <h3 className="mt-2.5 font-serif text-[24px] leading-[1.2] text-[#503030] sm:text-[28px]">
+              Mentoria com a Dra. Jacqueline Jabour Vilalba
             </h3>
-            <p className="text-sm text-[#2D3748] leading-relaxed">
-              Sessões exclusivas de mentoria para advogados em transição de carreira, estruturação
-              de escritório ou condução de casos complexos em Direito de Família e Imigração.
+            <p className="mt-2 text-[12.5px] leading-[1.75] text-[#7C736B]">
+              Sessões para advogados em transição de carreira, para estruturar o escritório ou para
+              conduzir casos complexos de Família e Imigração.
             </p>
           </div>
-          <div className="shrink-0">
-            <a
-              href="https://wa.me/?text=Ol%C3%A1%2C+gostaria+de+informa%C3%A7%C3%B5es+sobre+a+Mentoria+da+Dra.+Jacqueline+Jabour+Vilalba"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 bg-[#452C26] hover:bg-[#36221E] text-white px-6 py-3.5 rounded-xl font-semibold text-sm shadow-md transition-all"
-            >
-              <span>Consultar Vagas de Mentoria</span>
-              <span className="sr-only">(abre em nova aba)</span>
-            </a>
-          </div>
+          <a
+            href="https://wa.me/?text=Ol%C3%A1%2C+gostaria+de+informa%C3%A7%C3%B5es+sobre+a+Mentoria+da+Dra.+Jacqueline+Jabour+Vilalba"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex shrink-0 items-center gap-2 rounded-[2px] border border-[#3B2621] bg-[#3B2621] px-6 py-3.5 text-[10.5px] font-medium uppercase tracking-[0.16em] text-[#FBF8F4] transition-colors hover:bg-[#503030]"
+          >
+            Consultar vagas
+            <span className="sr-only">(abre em nova aba)</span>
+            <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+          </a>
         </div>
       </section>
     </div>

@@ -47,9 +47,6 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
   const settings = usePlatformSettings()
   const { audiences } = useAudiences()
 
-  const portraitUrl = jvSettingsFileUrl(settings.id, settings.heroPortraitFile)
-  const logoUrl = jvSettingsFileUrl(settings.id, settings.logoFile)
-
   const promise =
     settings.heroTitle.trim() ||
     'Família, Imigração e Criminal — a prática ensinada por quem a sustenta em tribunal.'

@@ -19,7 +19,7 @@ export const COURSES_DATA: Course[] = [
     hours: 64,
     level: 'Intermediário',
     price: 1497,
-    installments: 'ou 12x de R$ 149,40',
+    installments: 'ou 12 × 124,75 €',
     rating: 4.9,
     ratingCount: 186,
     pointsJV: 150,
@@ -77,29 +77,7 @@ export const COURSES_DATA: Course[] = [
         ],
       },
     ],
-    reviews: [
-      {
-        studentName: 'Marta S.',
-        profile: 'advogado',
-        stars: 5,
-        comment:
-          'As minutas comentadas valeram o investimento sozinhas. Ganhei confiança para assumir varas de família e já venci a primeira audição de conciliação.',
-      },
-      {
-        studentName: 'Rui P.',
-        profile: 'advogado',
-        stars: 5,
-        comment:
-          'Explicação clara do processo de regulamentação provisória — parte que sempre me intimidou. A Dra. Jacqueline responde às dúvidas rapidamente.',
-      },
-      {
-        studentName: 'Sofia C.',
-        profile: 'familia-maes',
-        stars: 4,
-        comment:
-          'Como mãe em processo judicial, finalmente entendi o que cada passo significa. Linguagem acessível sem perder rigor.',
-      },
-    ],
+    reviews: [],
     boxTheme: {
       spineColor: '#2B1A16',
       frontGradient: ['#452C26', '#1E120F'],
@@ -108,7 +86,7 @@ export const COURSES_DATA: Course[] = [
       iconType: 'scales',
     },
     teacherBio:
-      'Advogada com atuação dedicada ao Direito de Família e Sucessões, coordenadora acadêmica da JV - Academy. Especialista em processos de responsabilidade parental, alimentos e jurisdição voluntária, une a prática forense diária à didática objetiva que já formou centenas de colegas e famílias.',
+      'Advogada com atuação dedicada ao Direito de Família e Sucessões, coordenadora académica da JV - Academy. Especialista em processos de responsabilidade parental, alimentos e jurisdição voluntária, une a prática forense diária à didática clara que caracteriza as suas formações.',
   },
 
   // 2. Regulação Parental — Direito de Família
@@ -129,7 +107,7 @@ export const COURSES_DATA: Course[] = [
     hours: 48,
     level: 'Intermediário',
     price: 1197,
-    installments: 'ou 12x de R$ 119,40',
+    installments: 'ou 12 × 99,75 €',
     rating: 4.8,
     ratingCount: 142,
     pointsJV: 120,
@@ -186,29 +164,7 @@ export const COURSES_DATA: Course[] = [
         ],
       },
     ],
-    reviews: [
-      {
-        studentName: 'Ana L.',
-        profile: 'advogado',
-        stars: 5,
-        comment:
-          'O módulo sobre residência alternada mudou a forma como estrutura os meus pedidos. Já obtive duas homologações com o plano modelo.',
-      },
-      {
-        studentName: 'Carla M.',
-        profile: 'familia-maes',
-        stars: 5,
-        comment:
-          'Enquanto mãe, entendi finalmente como funciona a mediação e o que esperar do tribunal. Recomendo a outras famílias.',
-      },
-      {
-        studentName: 'Tiago F.',
-        profile: 'advogado',
-        stars: 4,
-        comment:
-          'Excelente conteúdo, seria ainda melhor com mais casos práticos de tribunais do interior. Ainda assim, o guia de calendários é ouro.',
-      },
-    ],
+    reviews: [],
     boxTheme: {
       spineColor: '#1F3A2E',
       frontGradient: ['#2E5240', '#173026'],
@@ -217,7 +173,7 @@ export const COURSES_DATA: Course[] = [
       iconType: 'family',
     },
     teacherBio:
-      'Advogada e coordenadora acadêmica da JV - Academy, especialista em responsabilidade parental, mediação familiar e planos de parentalidade. Conduz famílias e colegas de profissão por acordos e litígios com foco no superior interesse da criança, com linguagem clara e estratégia comprovada em tribunal.',
+      'Advogada e coordenadora académica da JV - Academy, especialista em responsabilidade parental, mediação familiar e planos de parentalidade. Conduz famílias e colegas de profissão por acordos e litígios com foco no superior interesse da criança, com linguagem clara e estratégia testada em tribunal.',
   },
 
   // 3. Ações Judiciais — Direito de Família
@@ -238,7 +194,7 @@ export const COURSES_DATA: Course[] = [
     hours: 72,
     level: 'Avançado',
     price: 1897,
-    installments: 'ou 12x de R$ 189,30',
+    installments: 'ou 12 × 158,08 €',
     rating: 4.9,
     ratingCount: 98,
     pointsJV: 180,
@@ -295,22 +251,7 @@ export const COURSES_DATA: Course[] = [
         ],
       },
     ],
-    reviews: [
-      {
-        studentName: 'Bruno A.',
-        profile: 'advogado',
-        stars: 5,
-        comment:
-          'A formação mais completa em litígio familiar que já fiz. Os modelos de articulado probatório são prontamente utilizáveis.',
-      },
-      {
-        studentName: 'Helena R.',
-        profile: 'advogado',
-        stars: 5,
-        comment:
-          'A Dra. Jacqueline desmonta cada fase com calma e detalhe. Senti-me preparada para a minha primeira audiência final de divórcio.',
-      },
-    ],
+    reviews: [],
     boxTheme: {
       spineColor: '#3B231D',
       frontGradient: ['#51322A', '#2D1B17'],
@@ -319,7 +260,7 @@ export const COURSES_DATA: Course[] = [
       iconType: 'shield',
     },
     teacherBio:
-      'Advogada contenciosa com larga experiência em ações de divórcio, alimentos, guarda e filiação, coordenadora acadêmica da JV - Academy. Domina a tramitação forense completa — da petição inicial à audiência final — e ensina a técnica de sustentação oral e produção de peças que resiste ao crivo judicial.',
+      'Advogada contenciosa com experiência em ações de divórcio, alimentos, guarda e filiação, coordenadora académica da JV - Academy. Domina a tramitação forense completa — da petição inicial à audiência final — e ensina a técnica de sustentação oral e a produção de peças que resistem ao crivo judicial.',
   },
 
   // 4. Transcrições — Direito de Família
@@ -340,7 +281,7 @@ export const COURSES_DATA: Course[] = [
     hours: 36,
     level: 'Iniciante',
     price: 797,
-    installments: 'ou 12x de R$ 79,50',
+    installments: 'ou 12 × 66,42 €',
     rating: 4.8,
     ratingCount: 204,
     pointsJV: 90,
@@ -397,29 +338,7 @@ export const COURSES_DATA: Course[] = [
         ],
       },
     ],
-    reviews: [
-      {
-        studentName: 'Diego M.',
-        profile: 'imigrante',
-        stars: 5,
-        comment:
-          'Consegui transcrever meu casamento de São Paulo sem advogado, seguindo o guia. Passei na Conservatória de primeira.',
-      },
-      {
-        studentName: 'Inês T.',
-        profile: 'advogado',
-        stars: 5,
-        comment:
-          'Excelente para quem atende imigrantes. A lista de documentos por tipo de transcrição já virou material padrão no meu escritório.',
-      },
-      {
-        studentName: 'Paulo V.',
-        profile: 'imigrante',
-        stars: 4,
-        comment:
-          'Muito bom conteúdo. Gostaria de mais exemplos para países fora da Convenção de Haia, mas o material resolveu meu processo.',
-      },
-    ],
+    reviews: [],
     boxTheme: {
       spineColor: '#15332B',
       frontGradient: ['#1E6F50', '#0F3A29'],
@@ -428,7 +347,7 @@ export const COURSES_DATA: Course[] = [
       iconType: 'passport',
     },
     teacherBio:
-      'Advogada especialista em Registo Civil e transcrições de atos estrangeiros, coordenadora acadêmica da JV - Academy. Orienta imigrantes e colegas de profissão pelos processos da Conservatória — casamentos, nascimentos e divórcios celebrados no estrangeiro — com o passo a passo que evita indeferimentos comuns.',
+      'Advogada especialista em Registo Civil e transcrições de atos estrangeiros, coordenadora académica da JV - Academy. Orienta imigrantes e colegas de profissão pelos processos da Conservatória — casamentos, nascimentos e divórcios celebrados no estrangeiro — com o passo a passo que evita indeferimentos comuns.',
   },
 
   // 5. Habilitações — Direito de Família
@@ -449,7 +368,7 @@ export const COURSES_DATA: Course[] = [
     hours: 28,
     level: 'Intermediário',
     price: 647,
-    installments: 'ou 12x de R$ 64,50',
+    installments: 'ou 12 × 53,92 €',
     rating: 4.7,
     ratingCount: 76,
     pointsJV: 70,
@@ -494,22 +413,7 @@ export const COURSES_DATA: Course[] = [
         ],
       },
     ],
-    reviews: [
-      {
-        studentName: 'Rita N.',
-        profile: 'advogado',
-        stars: 5,
-        comment:
-          'Processo de habilitação que ia desmoronando no meu escritório foi resolvido com a minuta e o checklist do curso.',
-      },
-      {
-        studentName: 'Jorge D.',
-        profile: 'advogado',
-        stars: 4,
-        comment:
-          'Conteúdo objetivo e direto ao ponto. Faltou apenas mais jurisprudência das relações, mas resolve 95% dos casos práticos.',
-      },
-    ],
+    reviews: [],
     boxTheme: {
       spineColor: '#36221E',
       frontGradient: ['#4A2E27', '#251613'],
@@ -518,7 +422,7 @@ export const COURSES_DATA: Course[] = [
       iconType: 'briefcase',
     },
     teacherBio:
-      'Advogada com prática consolidada em habilitações legais, autorizações judiciais e inventários envolvendo menores, coordenadora acadêmica da JV - Academy. Ensina a instruir pedidos à prova de indeferimento, com as minutas e os documentos que o juiz espera receber em cada fase.',
+      'Advogada com prática consolidada em habilitações legais, autorizações judiciais e inventários envolvendo menores, coordenadora académica da JV - Academy. Ensina a instruir pedidos à prova de indeferimento, com as minutas e os documentos que o juiz espera receber em cada fase.',
   },
 
   // 6. Guia Prático: Formulário de Visto / Residência
@@ -539,7 +443,7 @@ export const COURSES_DATA: Course[] = [
     hours: 12,
     level: 'Iniciante',
     price: 297,
-    installments: 'ou 3x de R$ 99,00',
+    installments: 'ou 3 × 99,00 €',
     rating: 4.9,
     ratingCount: 412,
     pointsJV: 40,
@@ -596,36 +500,7 @@ export const COURSES_DATA: Course[] = [
         ],
       },
     ],
-    reviews: [
-      {
-        studentName: 'Juliana B.',
-        profile: 'imigrante',
-        stars: 5,
-        comment:
-          'Fiz meu pedido D7 sozinha seguindo o guia campo por campo. Aprovado em 3 semanas sem nenhum pedido de correção.',
-      },
-      {
-        studentName: 'Marcelo O.',
-        profile: 'imigrante',
-        stars: 5,
-        comment:
-          'O checklist da AIMA é sensacional — sabia exatamente o que levar ao agendamento. Economizei meses de idas e vindas.',
-      },
-      {
-        studentName: 'Fernanda K.',
-        profile: 'imigrante',
-        stars: 5,
-        comment:
-          'Material direto, sem enrolação. A parte de reagrupamento familiar resolveu o caso da minha filha menor.',
-      },
-      {
-        studentName: 'Eduardo S.',
-        profile: 'imigrante',
-        stars: 4,
-        comment:
-          'Muito prático. Seria útil atualizar a parte de taxas anualmente, mas o passo a passo continua correto.',
-      },
-    ],
+    reviews: [],
     boxTheme: {
       spineColor: '#0F2C24',
       frontGradient: ['#175A42', '#0A3527'],
@@ -634,6 +509,6 @@ export const COURSES_DATA: Course[] = [
       iconType: 'passport',
     },
     teacherBio:
-      'Advogada especialista em imigração e vistos para Portugal, coordenadora acadêmica da JV - Academy. Guia imigrantes campo a campo pelos formulários de visto e de autorização de residência na AIMA, com exemplos reais e as respostas certas quando o pedido trava ou é recusado.',
+      'Advogada especialista em imigração e vistos para Portugal, coordenadora académica da JV - Academy. Guia imigrantes campo a campo pelos formulários de visto e de autorização de residência na AIMA, com exemplos reais e as respostas certas quando o pedido trava ou é recusado.',
   },
 ]
