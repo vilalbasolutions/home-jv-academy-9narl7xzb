@@ -65,8 +65,8 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
           className="pointer-events-none absolute inset-0"
           style={{
             background:
-              'radial-gradient(820px 620px at 80% 34%, rgba(220,157,66,.13), transparent 72%),' +
-              'radial-gradient(560px 460px at 2% 92%, rgba(220,157,66,.07), transparent 68%)',
+              'radial-gradient(1100px 780px at 78% 32%, rgba(220,157,66,.10), transparent 78%),' +
+              'radial-gradient(900px 700px at 0% 100%, rgba(220,157,66,.05), transparent 80%)',
           }}
         />
 
@@ -78,7 +78,7 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
 
         <div className="relative z-10 grid h-full w-full grid-cols-1 items-stretch gap-0 px-4 pt-7 pb-7 sm:px-7 lg:grid-cols-[minmax(0,1fr)_auto] lg:gap-6 lg:pt-8 lg:pb-6 lg:pl-8 lg:pr-6">
           {/* ── COLUNA ESQUERDA ──────────────────────────────────────── */}
-          <div className="flex min-w-0 flex-col justify-center py-4 lg:py-7">
+          <div className="flex min-w-0 flex-col justify-center py-4 lg:py-0 lg:justify-start">
             {/* Brasão + Academy */}
             <div className="flex items-center gap-4 sm:gap-5">
               <span className="flex shrink-0 items-center justify-center">
@@ -186,7 +186,7 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
           </div>
 
           {/* ── RETRATO — encostado ao filete, com a legenda afastada da borda ── */}
-          <div className="relative flex flex-col items-end justify-end overflow-hidden pb-3">
+          <div className="relative flex flex-col items-end justify-end overflow-hidden pb-10">
             <div className="relative flex w-full flex-1 items-end justify-end overflow-hidden">
               {portraitUrl ? (
                 <img
