@@ -1,6 +1,6 @@
 import React, { useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
-import { BookOpen, Menu, X, ArrowRight } from 'lucide-react'
+import { Menu, X, ArrowRight } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { smoothScrollTo } from '@/components/SmoothScroll'
 import { usePlatformSettings } from '@/hooks/use-platform-settings'
@@ -22,6 +22,7 @@ type NavLink = {
 
 const NAV_LINKS: NavLink[] = [
   { label: 'Cursos', to: '/cursos', kind: 'route' },
+  { label: 'Vídeos', to: '/videos', kind: 'route' },
   { label: 'Conteúdos Gratuitos', to: '/conteudos-gratuitos', kind: 'route' },
   { label: 'Mentoria', to: '/', targetId: 'mentoria' },
   { label: 'Sobre Nós', to: '/', targetId: 'sobre-dra-jacqueline' },
@@ -108,9 +109,8 @@ export const Header: React.FC<HeaderProps> = ({ onOpenStudentArea, onOpenEnrollM
             </>
           ) : (
             <>
-              <BookOpen className="w-9 h-9 text-[#D4933B]" strokeWidth={1.75} aria-hidden="true" />
               <span className="font-serif font-semibold text-lg text-[#F5EFE6] tracking-wide">
-                {platformName}
+                JV <span className="text-[#D4933B]">Academy</span>
               </span>
             </>
           )}

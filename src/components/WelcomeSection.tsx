@@ -3,6 +3,7 @@ import { Sparkles } from 'lucide-react'
 import { useInView } from '@/hooks/useInView'
 import { usePlatformSettings } from '@/hooks/use-platform-settings'
 import { extractYoutubeId, youtubeEmbedUrl } from '@/services/freeContents'
+import { jvSettingsFileUrl } from '@/services/jvSettingsService'
 
 /**
  * Secção de Boas-Vindas da Home — fundo Marfim #FAF8F5, layout editorial.
@@ -21,11 +22,15 @@ export const WelcomeSection: React.FC = () => {
   const { ref, inView } = useInView<HTMLDivElement>()
   const settings = usePlatformSettings()
 
-  const videoUrl = settings.welcomeVideoUrl.trim()
+  // O vídeo de boas-vindas pode vir como FICHEIRO hospedado no Skip
+  // (welcomeVideoFile, preferido) ou como link externo (welcomeVideoUrl).
+  const videoFileUrl = jvSettingsFileUrl(settings.id, settings.welcomeVideoFile)
+  const posterUrl = jvSettingsFileUrl(settings.id, settings.welcomeVideoPoster)
+  const videoUrl = videoFileUrl ?? settings.welcomeVideoUrl.trim()
   if (!videoUrl) return null
 
-  const ytId = extractYoutubeId(videoUrl)
-  const vimeoId = ytId ? null : extractVimeoId(videoUrl)
+  const ytId = videoFileUrl ? null : extractYoutubeId(videoUrl)
+  const vimeoId = ytId || videoFileUrl ? null : extractVimeoId(videoUrl)
   const isEmbed = Boolean(ytId || vimeoId)
 
   const title = settings.welcomeTitle.trim() || 'Uma Mensagem de Boas-Vindas da Coordenação'
@@ -76,6 +81,7 @@ export const WelcomeSection: React.FC = () => {
                   width={1280}
                   height={720}
                   playsInline
+                  poster={posterUrl ?? undefined}
                   aria-label={`Mensagem de boas-vindas de ${coordinator}`}
                 >
                   <source src={videoUrl} />

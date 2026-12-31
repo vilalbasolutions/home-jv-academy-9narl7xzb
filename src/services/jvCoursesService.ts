@@ -20,6 +20,7 @@ export interface JvCourseRecord {
   slug: string
   capa: string
   capaUrl?: string | null
+  videoIntroUrlResolvido?: string | null
   video_intro?: string
   video_intro_titulo?: string
   video_intro_url?: string
@@ -125,6 +126,9 @@ export function mapRecordToCourse(record: Record<string, unknown>): JvCourseReco
   return {
     ...rec,
     capaUrl,
+    videoIntroUrlResolvido: rec.video_intro
+      ? pb.files.getURL({ collectionId, collectionName: 'jv_courses' }, String(rec.video_intro))
+      : null,
     publicos: (rec.publicos as string[]) ?? [],
     preco_eur: Number(rec.preco_eur ?? 0),
     preco_promocional_eur:

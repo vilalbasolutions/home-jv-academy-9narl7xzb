@@ -1,10 +1,21 @@
 import React from 'react'
 import { Link } from 'react-router-dom'
-import { Star, Clock, BookOpen, CheckCircle2 } from 'lucide-react'
+import { ArrowRight } from 'lucide-react'
 import type { Course } from '@/data/courses'
 import { useAudiences } from '@/hooks/use-audiences'
 import { profileDescriptions } from '@/lib/audienceDescriptions'
-import { useSettingsFileUrl } from '@/hooks/use-settings-file'
+
+/**
+ * Catálogo de formações — lista editorial numerada, como aprovado.
+ *
+ * Uma grelha de cartões iguais não distingue nada e obriga a ler seis vezes a
+ * mesma moldura. A lista mostra o número, o título, o que a formação entrega,
+ * a duração e o preço em euros, alinhados numa linha — dá para comparar com o
+ * olho, sem abrir.
+ *
+ * Saíram daqui, por não existirem: avaliação por estrelas, "garantia de 7
+ * dias" e certificação. O preço deixou de ser R$ e passou a € (pt-PT).
+ */
 
 interface CoursesShowcaseProps {
   courses: Course[]
@@ -12,186 +23,148 @@ interface CoursesShowcaseProps {
   onClearFilter: () => void
 }
 
+const euro = (value: number) =>
+  new Intl.NumberFormat('pt-PT', {
+    style: 'currency',
+    currency: 'EUR',
+    minimumFractionDigits: 0,
+    maximumFractionDigits: 2,
+  }).format(value)
+
 export const CoursesShowcase: React.FC<CoursesShowcaseProps> = ({
   courses,
   selectedProfile,
   onClearFilter,
 }) => {
-  // Nome do público ativo (label do banco) para o "Filtro ativo: X"
   const { audiences } = useAudiences()
   const activeAudience = audiences.find((a) => a.slug === selectedProfile)
-  // Capa padrão configurada em jv_settings (fallback para cursos sem capa própria)
-  const fallbackCoverUrl = useSettingsFileUrl('fallbackCourseCover')
 
   return (
-    <section id="cursos" className="w-full bg-[#FAF8F5] py-10 px-6 border-b border-[#452C26]/10">
-      <div className="max-w-[1200px] mx-auto">
-        {/* Cabeçalho da Seção */}
-        <div className="text-center max-w-3xl mx-auto mb-10 space-y-3">
-          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#D4933B]/15 border border-[#D4933B]/30 text-[#452C26] text-xs font-bold tracking-wider uppercase font-sans">
-            <BookOpen className="w-3.5 h-3.5 text-[#D4933B]" />
-            <span>CATÁLOGO ACADÊMICO</span>
-          </div>
-
-          <h2 className="font-serif font-bold text-3xl sm:text-4xl lg:text-[2.6rem] text-[#452C26] tracking-tight leading-tight">
-            Formações em Destaque
-          </h2>
-
-          <p className="text-[#2D3748] text-base sm:text-lg max-w-2xl mx-auto leading-relaxed">
-            Programas completos com metodologia prática e material didático exclusivo.
-          </p>
-
-          {/* Feedback se houver filtro ativo */}
-          {activeAudience && (
-            <div className="pt-2 flex items-center justify-center gap-2">
-              <span className="text-xs font-semibold text-[#2D3748] bg-white border border-[#D4933B]/40 px-3 py-1 rounded-full shadow-sm">
-                Filtro ativo: <strong className="text-[#452C26]">{activeAudience.nome}</strong>
-              </span>
-              <button
-                type="button"
-                onClick={onClearFilter}
-                className="text-xs text-[#D4933B] hover:text-[#BE7F2F] font-semibold underline underline-offset-2 ml-1"
-              >
-                Limpar filtro
-              </button>
+    <section
+      id="cursos"
+      aria-labelledby="catalogo-titulo"
+      className="w-full border-b border-[#503030]/[0.16] bg-[#FAF7F2] px-5 py-16 sm:px-10 sm:py-20 lg:px-14 lg:py-[84px]"
+    >
+      <div className="mx-auto max-w-[1240px]">
+        {/* Cabeçalho da secção: título à esquerda, leitura à direita */}
+        <div className="flex flex-col items-start justify-between gap-6 border-b border-[#503030]/[0.16] pb-6 sm:flex-row sm:items-end">
+          <div>
+            <div className="text-[10px] font-medium uppercase tracking-[0.26em] text-[#DC9D42]">
+              Catálogo
             </div>
-          )}
-
-          {activeAudience && (
-            <p className="text-xs sm:text-sm text-[#2D3748]/80 italic max-w-xl mx-auto">
-              {profileDescriptions[activeAudience.slug] ??
-                `Formações selecionadas para: ${activeAudience.nome}.`}
-            </p>
-          )}
-        </div>
-
-        {/* Grade de 3 colunas desktop, 2 tablet, 1 mobile */}
-        <div
-          className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"
-          role="list"
-          aria-label="Lista de cursos disponíveis"
-        >
-          {courses.map((course) => (
-            <Link
-              key={course.id}
-              to={`/curso/${course.slug}`}
-              role="listitem"
-              aria-label={`Ver detalhes do curso ${course.title}`}
-              className="group bg-white rounded-xl border border-[#D4933B]/20 shadow-sm hover:shadow-md transition-shadow duration-300 flex flex-col justify-between overflow-hidden"
+            <h2
+              id="catalogo-titulo"
+              className="mt-2.5 font-serif text-[30px] leading-[1.1] text-[#503030] sm:text-[36px]"
             >
-              {/* TOPO DO CARTÃO: capa editorial 16:9 — capa própria, capa padrão de jv_settings ou placeholder editorial */}
-              {course.capaUrl || fallbackCoverUrl ? (
-                <div className="relative w-full aspect-video overflow-hidden bg-[#EFE8DF]">
-                  <img
-                    src={course.capaUrl || fallbackCoverUrl!}
-                    alt={`Capa do curso ${course.title}`}
-                    loading="lazy"
-                    decoding="async"
-                    width={640}
-                    height={360}
-                    className="h-full w-full object-cover object-center transition-transform duration-300 group-hover:scale-105 motion-reduce:transition-none motion-reduce:group-hover:scale-100"
-                  />
-                </div>
-              ) : (
-                <div
-                  className="relative w-full aspect-video overflow-hidden bg-[#452C26]"
-                  role="img"
-                  aria-label={`Capa editorial do curso ${course.title}`}
-                >
-                  {/* Detalhes dourados decorativos */}
-                  <div className="absolute inset-x-0 top-0 h-1 bg-[#D4933B]" aria-hidden="true" />
-                  <div
-                    className="absolute inset-x-0 bottom-0 h-1 bg-[#D4933B]"
-                    aria-hidden="true"
-                  />
-                  <div
-                    className="absolute -top-10 -right-10 w-40 h-40 rounded-full border-[1.5px] border-[#D4933B]/40 pointer-events-none"
-                    aria-hidden="true"
-                  />
-                  <div
-                    className="absolute bottom-2 left-4 w-12 h-px bg-[#D4933B]/60"
-                    aria-hidden="true"
-                  />
-                  <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 px-6 text-center">
-                    <span className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#D4933B] font-sans">
-                      {course.tag}
-                    </span>
-                    <span className="font-serif font-bold text-lg sm:text-xl text-[#FAF8F5] leading-snug line-clamp-3">
-                      {course.title}
-                    </span>
-                  </div>
-                </div>
-              )}
-
-              {/* CORPO DO CARTÃO */}
-              <div className="p-5 flex-1 flex flex-col justify-between">
-                <div>
-                  {/* Etiqueta dourada superior (público-alvo/categoria) */}
-                  <span className="inline-block text-[11px] font-semibold text-[#D4933B] uppercase tracking-wider font-sans">
-                    {course.profileLabel}
-                  </span>
-
-                  {/* Título serifado castanho */}
-                  <h3 className="font-serif font-bold text-lg text-[#452C26] mt-1 leading-snug line-clamp-2">
-                    {course.title}
-                  </h3>
-
-                  {/* Coordenação + estrelas douradas + carga horária */}
-                  <div className="text-xs text-[#2D3748]/75 mt-2 space-y-1">
-                    <p>Coordenação: Dra. Jacqueline Jabour Vilalba</p>
-                    <div className="flex items-center gap-2 flex-wrap">
-                      <div
-                        className="flex items-center gap-0.5"
-                        aria-label={`Avaliação ${course.rating} de 5 estrelas`}
-                      >
-                        {[...Array(5)].map((_, i) => (
-                          <Star
-                            key={i}
-                            className="w-3.5 h-3.5 fill-[#D4933B] text-[#D4933B]"
-                            aria-hidden="true"
-                          />
-                        ))}
-                      </div>
-                      <span className="inline-flex items-center gap-1">
-                        <Clock className="w-3 h-3 text-[#D4933B]" aria-hidden="true" />
-                        <span>{course.hours}h</span>
-                      </span>
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              {/* RODAPÉ DO CARTÃO: preço à esquerda, botão verde à direita */}
-              <div className="px-5 py-3.5 bg-[#FAF8F5]/60 border-t border-[#D4933B]/15 flex items-center justify-between gap-3">
-                <div className="font-bold text-lg text-[#452C26] font-sans">
-                  R$ {course.price.toLocaleString('pt-BR')}
-                </div>
-
-                <span className="inline-flex items-center justify-center gap-1.5 bg-[#1E6F50] group-hover:bg-[#17583f] text-white text-xs font-semibold h-9 px-4 rounded-md transition-colors shrink-0">
-                  Matricule-se Agora
-                </span>
-              </div>
-            </Link>
-          ))}
+              Formações
+            </h2>
+          </div>
+          <p className="max-w-[320px] text-[12.5px] leading-[1.7] text-[#7C736B] sm:text-right">
+            Cada formação entrega o processo completo: as peças, os prazos e a leitura de quem já
+            conduziu o caso.
+          </p>
         </div>
 
-        {/* Bônus / Garantia extra inclusa */}
-        <div className="mt-10 max-w-4xl mx-auto bg-white rounded-2xl p-6 sm:p-8 border border-[#D4933B]/25 shadow-sm flex flex-col sm:flex-row items-center justify-between gap-6 text-center sm:text-left">
-          <div className="space-y-1">
-            <div className="text-xs font-bold tracking-widest text-[#D4933B] uppercase">
-              COMPROMISSO DE QUALIDADE JV - ACADEMY
+        {/* Filtro ativo */}
+        {activeAudience ? (
+          <div className="flex flex-wrap items-center gap-3 pt-5">
+            <span className="text-[11px] text-[#2B211E]">
+              A mostrar:{' '}
+              <strong className="font-semibold text-[#503030]">{activeAudience.nome}</strong>
+            </span>
+            <button
+              type="button"
+              onClick={onClearFilter}
+              className="text-[11px] text-[#DC9D42] underline underline-offset-2 hover:text-[#b8802f]"
+            >
+              Ver todas
+            </button>
+            {profileDescriptions[activeAudience.slug] ? (
+              <span className="text-[11px] italic text-[#7C736B]">
+                {profileDescriptions[activeAudience.slug]}
+              </span>
+            ) : null}
+          </div>
+        ) : null}
+
+        {/* Lista numerada */}
+        {courses.length === 0 ? (
+          <p className="py-14 text-center text-sm text-[#7C736B]">
+            Nenhuma formação nesta seleção.{' '}
+            <button type="button" onClick={onClearFilter} className="underline">
+              Ver todas
+            </button>
+          </p>
+        ) : (
+          <ul role="list" className="mt-2">
+            {courses.map((course, index) => {
+              const numero = String(index + 1).padStart(2, '0')
+              return (
+                <li key={course.id}>
+                  <Link
+                    to={`/curso/${course.slug}`}
+                    className="group grid grid-cols-[28px_1fr] items-center gap-x-4 gap-y-2 border-b border-[#503030]/[0.16] px-1 py-5 transition-colors hover:bg-[#F2ECE3]/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#DC9D42] focus-visible:ring-inset sm:grid-cols-[42px_1fr_150px_110px_20px] sm:gap-x-6"
+                  >
+                    {/* Número */}
+                    <span className="self-start pt-1 text-[10.5px] tracking-[0.08em] text-[#B5A79B] sm:self-center sm:pt-0">
+                      {numero}
+                    </span>
+
+                    {/* Título + entrega */}
+                    <span className="min-w-0">
+                      <span className="block font-serif text-[17px] leading-[1.28] text-[#503030] sm:text-[20px]">
+                        {course.title}
+                      </span>
+                      <span className="mt-1 block text-[11px] leading-relaxed text-[#7C736B] sm:text-[11.5px]">
+                        {course.profileLabel}
+                        {course.tag ? ` · ${course.tag}` : ''}
+                      </span>
+                    </span>
+
+                    {/* Meta: duração e formato */}
+                    <span className="col-start-2 text-[11px] leading-[1.7] text-[#6A605A] sm:col-start-auto">
+                      {course.hours}h
+                      <span className="mt-0.5 block text-[10px] text-[#9A8F87]">
+                        {course.hours > 0 ? 'Acesso imediato' : 'Sob consulta'}
+                      </span>
+                    </span>
+
+                    {/* Preço em euros */}
+                    <span className="col-start-2 text-left font-serif text-[17px] text-[#503030] sm:col-start-auto sm:text-right sm:text-[18px]">
+                      {euro(course.price)}
+                    </span>
+
+                    {/* Seta */}
+                    <span className="hidden justify-end text-[#DC9D42] sm:flex" aria-hidden="true">
+                      <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5 motion-reduce:transition-none motion-reduce:group-hover:translate-x-0" />
+                    </span>
+                  </Link>
+                </li>
+              )
+            })}
+          </ul>
+        )}
+
+        {/* Nota de rodapé — o que está incluído, sem promessa vazia */}
+        <div className="mt-8 flex flex-col items-start justify-between gap-4 border border-[#503030]/[0.16] bg-white px-6 py-5 sm:flex-row sm:items-center">
+          <div>
+            <div className="text-[10px] font-semibold uppercase tracking-[0.2em] text-[#DC9D42]">
+              Em todas as formações
             </div>
-            <div className="font-serif font-bold text-lg sm:text-xl text-[#452C26]">
-              Todos os cursos incluem banco de petições e minutas editáveis
+            <div className="mt-1.5 font-serif text-[16px] text-[#503030] sm:text-[18px]">
+              Minutas, checklists e modelos usados em tribunal
             </div>
-            <p className="text-xs sm:text-sm text-[#2D3748]">
-              Acesso imediato à plataforma com suporte a dúvidas direto da coordenação jurídica.
+            <p className="mt-1 text-[12px] text-[#7C736B]">
+              Acesso imediato, sem prazo, com atualizações incluídas e dúvidas respondidas na sala.
             </p>
           </div>
-          <div className="shrink-0 flex items-center gap-2 text-xs font-bold text-[#1E6F50] bg-[#1E6F50]/10 px-4 py-2 rounded-xl border border-[#1E6F50]/20">
-            <CheckCircle2 className="w-4 h-4 text-[#1E6F50]" />
-            <span>Garantia 7 Dias</span>
-          </div>
+          <Link
+            to="/cursos"
+            className="inline-flex shrink-0 items-center gap-2 rounded-[2px] border border-[#3B2621] bg-[#3B2621] px-6 py-3 text-[10.5px] font-medium uppercase tracking-[0.16em] text-[#FBF8F4] transition-colors hover:bg-[#503030]"
+          >
+            Ver o catálogo completo
+            <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+          </Link>
         </div>
       </div>
     </section>

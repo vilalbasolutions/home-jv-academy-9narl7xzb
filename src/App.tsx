@@ -21,6 +21,7 @@ import { AdminModulesPage } from './pages/AdminModulesPage'
 import { AdminEmPreparacaoPage } from './pages/AdminEmPreparacaoPage'
 import { EstudioProducaoPage } from './pages/EstudioProducaoPage'
 import { AdminVideosPage } from './pages/AdminVideosPage'
+import { VideosPage } from './pages/VideosPage'
 import { CheckoutPage } from './pages/CheckoutPage'
 import { CheckoutConfirmPage } from './pages/CheckoutConfirmPage'
 import { StudentAreaPage } from './pages/StudentAreaPage'
@@ -172,6 +173,7 @@ const App = () => (
           <Route path="/" element={pub(<Index />)} />
           <Route path="/cursos" element={pub(<CatalogPage />)} />
           <Route path="/curso/:slug" element={pub(<CourseDetailPage />)} />
+          <Route path="/videos" element={pub(<VideosPage />)} />
           <Route path="/conteudos-gratuitos" element={pub(<FreeContentsPage />)} />
           <Route path="/conteudo/:slug" element={pub(<ContentDetailPage />)} />
           <Route path="/checkout/:cursoId" element={pub(<CheckoutPage />)} />

@@ -1,12 +1,37 @@
 import React from 'react'
-import { Star, ArrowRight, MessageSquare, Check, ExternalLink } from 'lucide-react'
-import { Button } from '@/components/ui/button'
+import { ArrowRight } from 'lucide-react'
 import { smoothScrollTo } from '@/components/SmoothScroll'
 import type { ProfileFilter } from '@/lib/profile-match'
-import { cn } from '@/lib/utils'
 import { usePlatformSettings } from '@/hooks/use-platform-settings'
 import { useAudiences } from '@/hooks/use-audiences'
 import { jvSettingsFileUrl } from '@/services/jvSettingsService'
+import { cn } from '@/lib/utils'
+
+/**
+ * Capa da Home — executa o desenho aprovado:
+ *  - brasão grande + "Academy" na mesma linha de base (o "JV" já está no brasão);
+ *  - filete dourado que CONTÉM tudo, sem nada a atravessá-lo;
+ *  - retrato da Dra. dentro do filete, com a legenda da coordenação por baixo;
+ *  - as três áreas (Família · Imigração · Criminal) no lugar das medalhas.
+ *
+ * Nada aqui é inventado: avaliação por estrelas e "certificação" saíram porque
+ * não existem. O que fica são factos verificáveis do produto.
+ */
+
+const AREAS = [
+  {
+    nome: 'Família',
+    detalhe: 'Responsabilidades parentais, alimentos e filiação',
+  },
+  {
+    nome: 'Imigração',
+    detalhe: 'Vistos, residência e registos de estrangeiros',
+  },
+  {
+    nome: 'Criminal',
+    detalhe: 'Instrução, julgamento e recursos',
+  },
+] as const
 
 interface HeroBannerProps {
   selectedProfile: ProfileFilter | null
@@ -21,201 +46,186 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
 }) => {
   const settings = usePlatformSettings()
   const { audiences } = useAudiences()
+
   const portraitUrl = jvSettingsFileUrl(settings.id, settings.heroPortraitFile)
-  const heroBadge = settings.heroBadgeText.trim() || '★ DO DIREITO TEÓRICO À PRÁTICA DE EXCELÊNCIA'
-  const heroTitle = settings.heroTitle.trim() || 'Domine a Prática Jurídica com Autoridade'
-  const heroSubtitle =
+  const logoUrl = jvSettingsFileUrl(settings.id, settings.logoFile)
+
+  const promise =
+    settings.heroTitle.trim() ||
+    'Família, Imigração e Criminal — a prática ensinada por quem a sustenta em tribunal.'
+  const lede =
     settings.heroSubtitle.trim() ||
-    'Formações práticas, guias objetivos e mentoria especializada com a Dra. Jacqueline Jabour Vilalba.'
+    'Formações gravadas, minutas comentadas e mentoria conduzidas pela Dra. Jacqueline Jabour Vilalba.'
   const coordinator = settings.coordinatorName.trim() || 'Dra. Jacqueline Jabour Vilalba'
-  // WhatsApp real quando há número configurado; senão mantém o modal atual.
-  const whatsappHref =
-    settings.whatsappNumber.trim() !== ''
-      ? `https://wa.me/${settings.whatsappNumber.replace(/\D/g, '')}?text=${encodeURIComponent(
-          settings.whatsappDefaultMessage.trim() ||
-            'Olá! Gostaria de falar com um consultor da JV - Academy.',
-        )}`
-      : null
 
   return (
-    <section id="topo" className="relative w-full bg-[#452C26] text-white overflow-hidden">
-      {/* Linhas geométricas douradas finas (opacidade 0.08) nas extremidades laterais */}
-      <svg
-        className="absolute inset-y-0 left-0 h-full w-40 lg:w-64 pointer-events-none select-none opacity-[0.08]"
-        viewBox="0 0 256 450"
-        preserveAspectRatio="none"
+    <section
+      id="topo"
+      aria-labelledby="capa-promessa"
+      className="relative w-full overflow-hidden bg-[#2C1B17] text-[#F7F1E7]"
+    >
+      {/* Luz quente vinda de trás do retrato — muito discreta */}
+      <div
         aria-hidden="true"
-        focusable="false"
-      >
-        <g fill="none" stroke="#D4933B" strokeWidth="1">
-          <line x1="0" y1="0" x2="256" y2="450" />
-          <line x1="0" y1="90" x2="256" y2="540" />
-          <line x1="0" y1="180" x2="256" y2="630" />
-          <line x1="0" y1="270" x2="256" y2="720" />
-          <line x1="0" y1="360" x2="256" y2="810" />
-          <line x1="40" y1="0" x2="40" y2="450" />
-          <line x1="120" y1="0" x2="120" y2="450" />
-        </g>
-      </svg>
-      <svg
-        className="absolute inset-y-0 right-0 h-full w-40 lg:w-64 pointer-events-none select-none opacity-[0.08]"
-        viewBox="0 0 256 450"
-        preserveAspectRatio="none"
+        className="pointer-events-none absolute inset-0"
+        style={{
+          background:
+            'radial-gradient(760px 560px at 74% 30%, rgba(220,157,66,.17), transparent 64%),' +
+            'radial-gradient(620px 500px at 6% 86%, rgba(220,157,66,.09), transparent 60%)',
+        }}
+      />
+
+      {/* Filete dourado: contém tudo. Nada passa por cima dele. */}
+      <div
         aria-hidden="true"
-        focusable="false"
-      >
-        <g fill="none" stroke="#D4933B" strokeWidth="1">
-          <line x1="256" y1="0" x2="0" y2="450" />
-          <line x1="256" y1="90" x2="0" y2="540" />
-          <line x1="256" y1="180" x2="0" y2="630" />
-          <line x1="256" y1="270" x2="0" y2="720" />
-          <line x1="256" y1="360" x2="0" y2="810" />
-          <line x1="216" y1="0" x2="216" y2="450" />
-          <line x1="136" y1="0" x2="136" y2="450" />
-        </g>
-      </svg>
+        className="pointer-events-none absolute inset-4 z-20 border border-[#DC9D42]/35 sm:inset-6"
+      />
 
-      <div className="relative z-10 max-w-[1200px] mx-auto px-6 grid grid-cols-1 lg:grid-cols-12 items-end gap-8 pt-8 lg:pt-10">
-        {/* COLUNA ESQUERDA */}
-        <div className="lg:col-span-7 pb-10">
-          {/* Selo */}
-          <span className="inline-flex px-3 py-1 rounded-full bg-[#D4933B]/15 border border-[#D4933B]/40 text-[#D4933B] text-[11px] font-semibold uppercase">
-            {heroBadge}
-          </span>
-
-          {/* Título */}
-          <h1 className="font-serif text-3xl sm:text-4xl lg:text-[42px] leading-[1.15] font-bold text-white mt-3">
-            {heroTitle}
-          </h1>
-
-          {/* Subtítulo */}
-          <p className="text-sm sm:text-[15px] text-[#E8DFD5]/85 leading-relaxed mt-3 max-w-[540px]">
-            {heroSubtitle}
-          </p>
-
-          {/* Coordenação */}
-          <div className="flex items-center gap-2 mt-3 text-xs text-[#D4933B] font-medium">
-            <span>Coordenação: {coordinator}</span>
-            <span aria-hidden="true" className="tracking-tight">
-              ★★★★★
+      <div className="relative z-10 mx-auto grid w-full max-w-[1240px] grid-cols-1 items-stretch gap-0 px-5 pt-14 pb-10 sm:px-10 lg:h-[826px] lg:grid-cols-[1.06fr_.94fr] lg:px-14 lg:pb-14">
+        {/* ── COLUNA ESQUERDA ────────────────────────────────────────── */}
+        <div className="flex flex-col justify-center py-6 lg:py-11">
+          {/* Brasão + Academy: o "JV" já está no brasão, não se repete */}
+          <div className="flex items-center gap-4 sm:gap-6 lg:gap-7">
+            <span className="flex shrink-0 items-center justify-center">
+              {logoUrl ? (
+                <img
+                  src={logoUrl}
+                  alt="Brasão da JV - Academy"
+                  className="h-[92px] w-auto drop-shadow-[0_8px_20px_rgba(0,0,0,0.45)] sm:h-[132px] lg:h-[196px]"
+                  decoding="async"
+                  fetchPriority="high"
+                />
+              ) : null}
             </span>
-            <span className="sr-only">Avaliação 5 de 5 estrelas</span>
+            <span className="flex flex-col gap-1.5">
+              <span className="font-serif text-[42px] leading-[0.9] tracking-[0.005em] text-[#FBF8F3] sm:text-[64px] lg:text-[88px]">
+                Academy
+              </span>
+              <span className="text-[8px] font-medium uppercase tracking-[0.42em] text-[#DC9D42] sm:text-[9px] lg:tracking-[0.46em]">
+                Formação jurídica
+              </span>
+            </span>
           </div>
 
-          {/* Botões */}
-          <div className="mt-5 flex flex-wrap gap-3">
-            <Button
-              asChild
-              className="bg-[#D4933B] hover:bg-[#c2822e] text-[#2A1915] font-semibold h-10 px-5 rounded-md text-xs uppercase"
-            >
-              <a
-                href="#cursos"
-                onClick={(e) => smoothScrollTo(e, 'cursos')}
-                className="inline-flex items-center gap-2"
-              >
-                <span>CONHECER CURSOS</span>
-                <ArrowRight className="w-4 h-4" aria-hidden="true" />
-              </a>
-            </Button>
+          <div
+            aria-hidden="true"
+            className="mt-7 mb-6 h-px w-full bg-gradient-to-r from-[#DC9D42]/90 to-transparent"
+          />
 
-            {whatsappHref ? (
-              <Button
-                asChild
-                variant="outline"
-                className="border border-[#F5EFE6]/30 hover:border-[#D4933B] bg-transparent text-[#F5EFE6] hover:bg-transparent hover:text-[#F5EFE6] h-10 px-5 rounded-md text-xs transition-all"
+          <p
+            id="capa-promessa"
+            className="max-w-[520px] font-serif text-[19px] italic leading-[1.36] text-[#F2E9DC] sm:text-[22px] lg:text-[26px]"
+          >
+            {promise}
+          </p>
+
+          <p className="mt-4 max-w-[460px] text-[13px] font-light leading-[1.78] text-[#F7F1E7]/70 sm:text-[14px]">
+            {lede}
+          </p>
+
+          <div className="mt-8 flex flex-wrap items-center gap-6">
+            <a
+              href="#cursos"
+              onClick={(e) => smoothScrollTo(e, 'cursos')}
+              className="inline-flex items-center gap-2.5 rounded-[2px] bg-[#DC9D42] px-7 py-3.5 text-[10.5px] font-medium uppercase tracking-[0.16em] text-[#3B2621] transition-colors hover:bg-[#e8ab55] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#DC9D42] focus-visible:ring-offset-2 focus-visible:ring-offset-[#2C1B17]"
+            >
+              Ver formações
+              <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+            </a>
+            <button
+              type="button"
+              onClick={onOpenConsultantModal}
+              className="border-b border-[#FAF7F2]/30 pb-0.5 text-[10.5px] uppercase tracking-[0.14em] text-[#F7F1E7]/85 transition-colors hover:border-[#DC9D42] hover:text-[#F7F1E7] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#DC9D42]"
+            >
+              Falar com a coordenação
+            </button>
+          </div>
+
+          {/* Três áreas — factos verificáveis, não medalhas */}
+          <div className="mt-9 flex max-w-[520px] items-start gap-4 border-t border-[#FAF7F2]/[0.13] pt-5 sm:gap-6">
+            {AREAS.map((a) => (
+              <div key={a.nome} className="flex-1">
+                <div className="font-serif text-[15px] leading-[1.1] text-[#DC9D42] sm:text-[16px]">
+                  {a.nome}
+                </div>
+                <div className="mt-1.5 text-[9px] leading-[1.55] text-[#F7F1E7]/50 sm:text-[9.5px]">
+                  {a.detalhe}
+                </div>
+              </div>
+            ))}
+          </div>
+
+          {/* Seletor de perfil — discreto, no fim */}
+          {audiences.length > 0 ? (
+            <div className="mt-7">
+              <div className="mb-2.5 text-[9px] font-semibold uppercase tracking-[0.22em] text-[#DC9D42]/80">
+                Escolha o seu perfil
+              </div>
+              <div
+                role="group"
+                aria-label="Filtrar formações por perfil"
+                className="flex flex-wrap gap-2"
               >
-                <a href={whatsappHref} target="_blank" rel="noopener noreferrer">
-                  <MessageSquare className="w-4 h-4 mr-2 text-[#D4933B]" aria-hidden="true" />
-                  Falar com Consultor
-                  <ExternalLink className="w-3 h-3 ml-1 opacity-60" aria-hidden="true" />
-                </a>
-              </Button>
+                {audiences.map((audience) => {
+                  const isActive = selectedProfile === audience.slug
+                  return (
+                    <button
+                      key={audience.slug}
+                      type="button"
+                      onClick={() => onSelectProfile(audience.slug)}
+                      aria-pressed={isActive}
+                      className={cn(
+                        'inline-flex h-8 items-center rounded-full border px-3.5 text-[11px] transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#DC9D42] focus-visible:ring-offset-2 focus-visible:ring-offset-[#2C1B17] motion-reduce:transition-none',
+                        isActive
+                          ? 'border-[#DC9D42] bg-[#DC9D42] font-semibold text-[#3B2621]'
+                          : 'border-[#F5EFE6]/25 bg-transparent font-medium text-[#F5EFE6]/85 hover:border-[#DC9D42]/70',
+                      )}
+                    >
+                      {audience.nome}
+                    </button>
+                  )
+                })}
+              </div>
+            </div>
+          ) : null}
+        </div>
+
+        {/* ── RETRATO — dentro do filete, com legenda por baixo ──────── */}
+        <div className="relative mx-0 flex flex-col items-center justify-end overflow-hidden lg:mx-1.5 lg:ml-3">
+          <div className="relative flex w-full flex-1 items-end justify-center overflow-hidden">
+            {portraitUrl ? (
+              <>
+                <img
+                  src={portraitUrl}
+                  alt={`Retrato de ${coordinator}, coordenação da JV - Academy`}
+                  className="relative z-[1] h-auto max-h-[560px] w-auto object-contain object-bottom drop-shadow-[0_22px_38px_rgba(0,0,0,0.4)] sm:max-h-[640px] lg:h-full lg:max-h-full"
+                  decoding="async"
+                  fetchPriority="high"
+                />
+                {/* Base desvanecida para o retrato assentar no fundo */}
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-x-0 bottom-0 z-[2] h-[70px] bg-gradient-to-t from-[#2C1B17] to-transparent"
+                />
+              </>
             ) : (
-              <Button
-                type="button"
-                variant="outline"
-                onClick={onOpenConsultantModal}
-                className="border border-[#F5EFE6]/30 hover:border-[#D4933B] bg-transparent text-[#F5EFE6] hover:bg-transparent hover:text-[#F5EFE6] h-10 px-5 rounded-md text-xs transition-all"
-              >
-                <MessageSquare className="w-4 h-4 mr-2 text-[#D4933B]" aria-hidden="true" />
-                Falar com Consultor
-              </Button>
+              <div className="mb-4 flex w-full max-w-[300px] flex-col items-center justify-center gap-2 rounded-t-2xl border border-dashed border-[#DC9D42]/40 bg-[#DC9D42]/5 px-6 py-14 text-center">
+                <p className="text-xs leading-relaxed text-[#F7F1E7]/70">Retrato da coordenação</p>
+                <p className="text-[10px] leading-relaxed text-[#F7F1E7]/45">
+                  Carregue a fotografia em Configurações → Identidade da marca
+                </p>
+              </div>
             )}
           </div>
 
-          {/* Seletor de perfil */}
-          <div className="mt-6 pt-4 border-t border-[#D4933B]/15">
-            <div className="text-[11px] font-bold tracking-[0.18em] text-[#D4933B] uppercase mb-3">
-              ESCOLHA O SEU PERFIL:
+          <div className="relative z-[3] w-full border-t border-[#DC9D42]/20 pt-3.5 pb-0.5">
+            <div className="text-[8.5px] uppercase tracking-[0.26em] text-[#F7F1E7]/50">
+              Coordenação
             </div>
-            <div
-              role="group"
-              aria-label="Filtrar cursos por perfil"
-              className="flex flex-wrap gap-2"
-            >
-              {audiences.map((audience) => {
-                const isActive = selectedProfile === audience.slug
-                return (
-                  <button
-                    key={audience.slug}
-                    type="button"
-                    onClick={() => onSelectProfile(audience.slug)}
-                    aria-pressed={isActive}
-                    className={cn(
-                      'inline-flex items-center h-8 px-3.5 rounded-full text-xs border transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D4933B] focus-visible:ring-offset-2 focus-visible:ring-offset-[#452C26] motion-reduce:transition-none',
-                      isActive
-                        ? 'bg-[#D4933B] text-[#2A1915] border-[#D4933B] font-semibold'
-                        : 'bg-transparent text-[#F5EFE6] border-[#F5EFE6]/30 hover:border-[#D4933B] font-medium',
-                    )}
-                  >
-                    {audience.nome}
-                  </button>
-                )
-              })}
+            <div className="mt-1 font-serif text-[13px] tracking-[0.02em] text-[#FBF6EE]/90 sm:text-[14px]">
+              {coordinator}
             </div>
           </div>
-
-          {/* Linha inferior de benefícios */}
-          <div className="mt-5 flex flex-wrap gap-4 text-[11px] text-[#E8DFD5]/75">
-            <span className="inline-flex items-center gap-1.5">
-              <Check className="w-3.5 h-3.5 text-[#D4933B]" strokeWidth={2.5} aria-hidden="true" />
-              Certificação Válida
-            </span>
-            <span className="inline-flex items-center gap-1.5">
-              <Check className="w-3.5 h-3.5 text-[#D4933B]" strokeWidth={2.5} aria-hidden="true" />
-              Acesso Imediato
-            </span>
-            <span className="inline-flex items-center gap-1.5">
-              <Check className="w-3.5 h-3.5 text-[#D4933B]" strokeWidth={2.5} aria-hidden="true" />
-              Modelos Editáveis
-            </span>
-          </div>
-        </div>
-
-        {/* COLUNA DIREITA — retrato PNG transparente integrado à base */}
-        <div className="lg:col-span-5 flex justify-center lg:justify-end self-end">
-          {portraitUrl ? (
-            <img
-              src={portraitUrl}
-              alt={`Retrato de ${coordinator}, coordenação da JV - Academy`}
-              width={360}
-              height={420}
-              decoding="async"
-              fetchPriority="high"
-              className="max-h-[420px] w-auto object-contain object-bottom bg-transparent"
-              style={{
-                maskImage: 'linear-gradient(to top, transparent 0%, black 10%, black 100%)',
-                WebkitMaskImage: 'linear-gradient(to top, transparent 0%, black 10%, black 100%)',
-              }}
-            />
-          ) : (
-            <div className="w-[300px] h-[360px] rounded-t-2xl border border-dashed border-[#D4933B]/35 bg-[#D4933B]/5 flex flex-col items-center justify-center text-center p-6">
-              <p className="text-sm text-[#E8DFD5]/75">
-                Retrato da Dra. Jacqueline (carregar PNG sem fundo em Configurações → Identidade &
-                Home)
-              </p>
-            </div>
-          )}
         </div>
       </div>
     </section>

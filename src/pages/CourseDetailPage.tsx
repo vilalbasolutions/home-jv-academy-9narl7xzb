@@ -3,18 +3,13 @@ import { Link, useParams } from 'react-router-dom'
 import {
   ChevronLeft,
   ChevronDown,
-  Star,
   Clock,
-  BarChart,
   Check,
   FileText,
-  Award,
   Sparkles,
-  Users,
   Zap,
   ShieldCheck,
   Download,
-  FileBadge,
   Coins,
   X,
 } from 'lucide-react'
@@ -26,22 +21,18 @@ import { COURSES_DATA, FORMAT_LABELS, PROFILE_LABELS, type Course } from '@/data
 import { EnrollIntentModal } from '@/components/EnrollIntentModal'
 import { CoursePresentationVideo } from '@/components/CoursePresentationVideo'
 import { useCourseVideo } from '@/hooks/use-course-video'
+import { useCourseIntroVideo } from '@/hooks/use-course-intro-video'
 
 /* ─── Sub-componentes ──────────────────────────────────────────────────── */
 
-const GoldStars: React.FC<{ rating: number; className?: string }> = ({ rating, className }) => (
-  <span className={cn('inline-flex items-center gap-0.5', className)} aria-hidden="true">
-    {[1, 2, 3, 4, 5].map((i) => (
-      <Star
-        key={i}
-        className={cn(
-          'w-4 h-4',
-          i <= Math.round(rating) ? 'fill-[#D4933B] text-[#D4933B]' : 'text-[#D4933B]/35',
-        )}
-      />
-    ))}
-  </span>
-)
+/** Preço em euros, no formato português (não em R$). */
+const euroCurso = (value: number) =>
+  new Intl.NumberFormat('pt-PT', {
+    style: 'currency',
+    currency: 'EUR',
+    minimumFractionDigits: 0,
+    maximumFractionDigits: 2,
+  }).format(value)
 
 const ModuleAccordion: React.FC<{ modules: Course['modules'] }> = ({ modules }) => {
   const [openModule, setOpenModule] = useState<number | null>(0)
@@ -118,10 +109,10 @@ const ModuleAccordion: React.FC<{ modules: Course['modules'] }> = ({ modules }) 
 const PurchaseCard: React.FC<{ course: Course; onEnroll: () => void }> = ({ course, onEnroll }) => {
   const inclusions = [
     { icon: Zap, label: 'Acesso imediato ao conteúdo' },
-    { icon: FileBadge, label: 'Certificado em PDF' },
-    { icon: Download, label: 'Materiais de Apoio (PDFs, minutas e checklists)' },
-    { icon: ShieldCheck, label: 'Garantia de 7 dias' },
-    { icon: Coins, label: `Acúmulo de ${course.pointsJV} Pontos de Fidelidade JV` },
+    { icon: Download, label: 'Minutas, checklists e modelos usados em tribunal' },
+    { icon: FileText, label: 'Materiais de apoio em PDF' },
+    { icon: ShieldCheck, label: 'Atualizações incluídas, sem prazo de acesso' },
+    { icon: Coins, label: `Acumula ${course.pointsJV} pontos JV ao concluir` },
   ]
 
   return (
@@ -138,8 +129,8 @@ const PurchaseCard: React.FC<{ course: Course; onEnroll: () => void }> = ({ cour
         <div className="text-[11px] uppercase tracking-wider text-[#2D3748]/70 font-medium">
           Investimento
         </div>
-        <div className="font-bold text-3xl text-[#452C26] tracking-tight">
-          R$ {course.price.toLocaleString('pt-BR')}
+        <div className="font-serif font-bold text-3xl text-[#452C26] tracking-tight">
+          {euroCurso(course.price)}
         </div>
         {course.installments && (
           <div className="text-xs text-[#2D3748]/80 mt-0.5">{course.installments}</div>
@@ -158,13 +149,13 @@ const PurchaseCard: React.FC<{ course: Course; onEnroll: () => void }> = ({ cour
       <Button
         type="button"
         onClick={onEnroll}
-        className="w-full bg-[#1E6F50] hover:bg-[#175A42] text-white font-bold text-sm sm:text-base h-12 py-3.5 rounded-xl shadow-md transition-all hover:scale-[1.02] active:scale-[0.98] focus-visible:ring-[#1E6F50]"
+        className="w-full bg-[#3B2621] hover:bg-[#503030] text-[#FBF8F4] font-semibold text-xs uppercase tracking-[0.14em] h-12 rounded-[2px] shadow-sm transition-colors focus-visible:ring-[#DC9D42]"
       >
-        GARANTIR MINHA VAGA AGORA →
+        Inscrever-me nesta formação
       </Button>
 
       <p className="text-[11px] text-center text-[#2D3748]/70">
-        Compra segura · Garantia incondicional de 7 dias
+        Pagamento seguro · acesso imediato após a confirmação
       </p>
     </div>
   )
@@ -176,7 +167,7 @@ export const CourseDetailPage: React.FC = () => {
   const { slug } = useParams<{ slug: string }>()
   const [enrollOpen, setEnrollOpen] = useState(false)
   const { videoUrl, loading: videoLoading } = useCourseVideo(slug)
-
+  const intro = useCourseIntroVideo(slug)
   const course = COURSES_DATA.find((c) => c.slug === slug)
 
   if (!course) {
@@ -252,19 +243,17 @@ export const CourseDetailPage: React.FC = () => {
                   {course.subtitle}
                 </p>
 
-                <div className="flex items-center gap-2 flex-wrap">
-                  <GoldStars rating={course.rating} />
-                  <span className="text-white font-bold text-sm">{course.rating.toFixed(1)}</span>
-                  <span className="text-[#FAF8F5]/70 text-sm">
-                    ({course.ratingCount} avaliações)
-                  </span>
-                  <span className="text-[#D4933B]/60 mx-1" aria-hidden="true">
-                    •
-                  </span>
+                <div className="flex items-center gap-3 flex-wrap">
                   <span className="flex items-center gap-1.5 text-sm text-[#FAF8F5]/85">
                     <Clock className="w-4 h-4 text-[#D4933B]" aria-hidden="true" />
-                    {course.hours}h de conteúdo
+                    {course.hours > 0
+                      ? `${course.hours} horas de conteúdo`
+                      : 'Duração sob consulta'}
                   </span>
+                  <span className="text-[#D4933B]/60" aria-hidden="true">
+                    ·
+                  </span>
+                  <span className="text-sm text-[#FAF8F5]/85">Acesso imediato</span>
                 </div>
 
                 <p className="text-sm text-[#FAF8F5]/85">
@@ -280,13 +269,33 @@ export const CourseDetailPage: React.FC = () => {
                 </div>
               </div>
 
-              {/* Direita: vídeo de apresentação da Dra. Jacqueline */}
+              {/* Direita: vídeo de introdução do curso (hospedado no Skip) */}
               <div className="lg:col-span-5 w-full">
-                <CoursePresentationVideo
-                  videoUrl={videoUrl}
-                  title={course.title}
-                  loading={videoLoading}
-                />
+                {intro.url ? (
+                  <figure className="w-full">
+                    <div className="relative aspect-video w-full overflow-hidden rounded-xl border border-[#DC9D42]/45 bg-[#1E120F]">
+                      <video
+                        src={intro.url}
+                        controls
+                        preload="metadata"
+                        playsInline
+                        className="h-full w-full object-contain"
+                        aria-label={`Vídeo de introdução da formação ${course.title}`}
+                      >
+                        O seu navegador não suporta a reprodução de vídeo.
+                      </video>
+                    </div>
+                    <figcaption className="mt-2.5 text-[11px] leading-relaxed text-[#FAF8F5]/65">
+                      {intro.titulo || 'Introdução à formação, com a coordenação'}
+                    </figcaption>
+                  </figure>
+                ) : (
+                  <CoursePresentationVideo
+                    videoUrl={videoUrl}
+                    title={course.title}
+                    loading={videoLoading}
+                  />
+                )}
               </div>
             </div>
           </div>
@@ -358,23 +367,15 @@ export const CourseDetailPage: React.FC = () => {
                     aria-hidden="true"
                   />
                   <div className="flex flex-col sm:flex-row items-center sm:items-start gap-6 relative">
-                    <div className="w-28 h-28 sm:w-36 sm:h-36 rounded-2xl overflow-hidden border-2 border-[#D4933B]/50 shadow-2xl shrink-0">
-                      <img
-                        src="https://img.usecurling.com/p/480/480?q=lawyer%20female%20office&color=orange"
-                        alt="Dra. Jacqueline Jabour Vilalba"
-                        width={480}
-                        height={480}
-                        loading="lazy"
-                        decoding="async"
-                        className="w-full h-full object-cover"
-                      />
+                    <div className="w-28 h-28 sm:w-36 sm:h-36 rounded-2xl overflow-hidden border-2 border-[#D4933B]/50 shadow-2xl shrink-0 bg-[#3B2621] flex items-center justify-center">
+                      <span className="font-serif text-2xl text-[#DC9D42]">JV</span>
                     </div>
                     <div className="space-y-2.5 text-center sm:text-left">
                       <h3 className="font-serif font-bold text-xl text-white">
                         Dra. Jacqueline Jabour Vilalba
                       </h3>
                       <p className="text-xs text-[#D4933B] font-bold uppercase tracking-wider">
-                        Coordenação Acadêmica &amp; Advogada
+                        Coordenação Académica &amp; Advogada
                       </p>
                       <p className="text-sm text-[#FAF8F5]/90 leading-relaxed">
                         {course.teacherBio}
@@ -384,43 +385,33 @@ export const CourseDetailPage: React.FC = () => {
                 </div>
               </section>
 
-              {/* Avaliações e depoimentos */}
-              <section aria-labelledby="avaliacoes">
+              {/* O que está incluído — sem promessa que não se cumpra */}
+              <section aria-labelledby="incluido">
                 <h2
-                  id="avaliacoes"
+                  id="incluido"
                   className="font-serif font-bold text-2xl sm:text-3xl text-[#452C26] mb-5"
                 >
-                  Avaliações dos Alunos
+                  O que está incluído
                 </h2>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-                  {course.reviews.map((t) => (
-                    <figure
-                      key={t.studentName}
-                      className="bg-white rounded-2xl border border-[#452C26]/10 shadow-sm p-5 space-y-3"
+                <ul className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  {[
+                    'Minutas, checklists e modelos usados em tribunal',
+                    'Aulas gravadas com a leitura de quem conduziu o caso',
+                    'Dúvidas respondidas na sala da formação',
+                    'Acesso imediato, sem prazo, com atualizações incluídas',
+                  ].map((item) => (
+                    <li
+                      key={item}
+                      className="flex items-start gap-2.5 border border-[#452C26]/10 bg-white p-4 text-sm text-[#2D3748]"
                     >
-                      <GoldStars rating={t.stars} />
-                      <blockquote className="text-sm text-[#2D3748] leading-relaxed">
-                        “{t.comment}”
-                      </blockquote>
-                      <figcaption className="flex items-center gap-2.5 pt-1">
-                        <span className="w-9 h-9 rounded-full bg-[#452C26] text-[#D4933B] font-serif font-bold text-sm flex items-center justify-center shrink-0">
-                          {t.studentName
-                            .split(' ')
-                            .map((n) => n[0])
-                            .slice(0, 2)
-                            .join('')}
-                        </span>
-                        <div>
-                          <div className="text-sm font-bold text-[#452C26]">{t.studentName}</div>
-                          <div className="text-xs text-[#2D3748]/75 flex items-center gap-1">
-                            <Users className="w-3 h-3 text-[#D4933B]" aria-hidden="true" />
-                            {PROFILE_LABELS[t.profile]}
-                          </div>
-                        </div>
-                      </figcaption>
-                    </figure>
+                      <Check
+                        className="w-4 h-4 text-[#D4933B] shrink-0 mt-0.5"
+                        aria-hidden="true"
+                      />
+                      <span className="leading-snug">{item}</span>
+                    </li>
                   ))}
-                </div>
+                </ul>
               </section>
             </div>
 
