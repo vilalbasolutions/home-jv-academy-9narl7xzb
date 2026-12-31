@@ -32,7 +32,7 @@ export const AboutAndComplementarySections: React.FC = () => {
           />
 
           <div className="relative grid grid-cols-1 gap-8 lg:grid-cols-12 lg:gap-12">
-            <div className="flex flex-col items-start lg:col-span-4">
+            <div className="flex flex-col items-center text-center lg:col-span-4">
               <div className="mb-5 h-36 w-36 overflow-hidden border border-[#DC9D42]/45 bg-[#2C1B17] sm:h-40 sm:w-40 lg:h-44 lg:w-44">
                 <img
                   src={draJacquelineFoto}
