@@ -192,22 +192,22 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
           ) : null}
         </div>
 
-        {/* ── RETRATO — dentro do filete, com legenda por baixo ──────── */}
-        <div className="relative mx-0 flex flex-col items-center justify-end overflow-hidden lg:mx-1.5 lg:ml-3">
+        {/* ── RETRATO — grande, encostado ao filete dourado (≈1 cm) ───── */}
+        <div className="relative flex flex-col items-center justify-end overflow-hidden">
           <div className="relative flex w-full flex-1 items-end justify-center overflow-hidden">
             {portraitUrl ? (
               <>
                 <img
                   src={portraitUrl}
                   alt={`Retrato de ${coordinator}, coordenação da JV - Academy`}
-                  className="relative z-[1] h-auto max-h-[560px] w-auto object-contain object-bottom drop-shadow-[0_22px_38px_rgba(0,0,0,0.4)] sm:max-h-[640px] lg:h-full lg:max-h-full"
+                  className="relative z-[1] h-auto max-h-[520px] w-auto object-contain object-bottom drop-shadow-[0_22px_38px_rgba(0,0,0,0.45)] sm:max-h-[620px] lg:h-full lg:max-h-none lg:w-auto"
                   decoding="async"
                   fetchPriority="high"
                 />
                 {/* Base desvanecida para o retrato assentar no fundo */}
                 <div
                   aria-hidden="true"
-                  className="pointer-events-none absolute inset-x-0 bottom-0 z-[2] h-[70px] bg-gradient-to-t from-[#2C1B17] to-transparent"
+                  className="pointer-events-none absolute inset-x-0 bottom-0 z-[2] h-[54px] bg-gradient-to-t from-[#2C1B17] to-transparent"
                 />
               </>
             ) : (
