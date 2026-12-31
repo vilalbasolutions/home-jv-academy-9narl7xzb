@@ -58,7 +58,7 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
       className="relative w-full overflow-hidden bg-[#2C1B17] text-[#F7F1E7]"
     >
       {/* Limite + centro: o bloco nunca se estica numa tela larga. */}
-      <div className="relative mx-auto w-full max-w-[1440px] lg:h-[790px]">
+      <div className="relative mx-auto w-full max-w-[1200px] lg:h-[780px]">
         {/* Luz quente por trás do retrato */}
         <div
           aria-hidden="true"
