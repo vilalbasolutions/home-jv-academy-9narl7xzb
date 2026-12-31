@@ -128,9 +128,9 @@ export const Course3DBox: React.FC<Course3DBoxProps> = ({ course, className = ''
             <div className="relative z-10 flex items-center justify-between pt-1 border-t border-white/10 text-[8px] text-[#FAF8F5]/70 font-sans">
               <span className="flex items-center gap-1">
                 <span className="w-1.5 h-1.5 rounded-full bg-[#D4933B]" />
-                {course.hours}h Certificada
+                {course.hours}h
               </span>
-              <span className="font-semibold text-[#D4933B]">Edição 2025</span>
+              <span className="font-semibold text-[#D4933B]">Acesso imediato</span>
             </div>
           </div>
         </div>
